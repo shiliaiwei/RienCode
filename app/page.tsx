@@ -1,2 +1,2 @@
-import LearnScreen from "@/components/LearnScreen";
-export default function Page() { return <LearnScreen />; }
+import HomePage from "@/components/HomePage";
+export default function Page() { return <HomePage />; }

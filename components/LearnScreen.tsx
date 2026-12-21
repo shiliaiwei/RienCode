@@ -28,7 +28,7 @@ export default function LearnScreen() {
   return (
     <main>
       <header>
-        <img src="/logo.png" alt="RienCode" style={{height:28,width:"auto"}} /><span>HTML</span><span>CSS</span><span>JavaScript</span>
+        <img src="/logo-white.png" alt="RienCode" style={{height:32,width:"auto",display:"block",background:"#ffffff"}} /><span>HTML</span><span>CSS</span><span>JavaScript</span>
         <span className="sp" />
         <button onClick={() => setLang(lang === "en" ? "kh" : "en")}>{lang === "en" ? "ខ្មែរ" : "English"}</button>
         <button>Login with Google</button><button>Login with GitHub</button>
