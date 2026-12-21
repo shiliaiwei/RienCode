@@ -1,0 +1,18 @@
+.login-page{min-height:100vh;background:#0a0618;color:#fff;font-family:"Funnel Display",sans-serif;position:relative;overflow:hidden;display:grid;place-items:center;padding:32px}
+.login-page .arc{position:absolute;left:50%;top:-62vw;width:150vw;height:95vw;transform:translateX(-50%);border-radius:50%;box-shadow:inset 0 -18px 34px #fff,inset 0 -34px 70px #ffabfd,inset 0 -80px 140px #ff3afa;opacity:.95}
+.login-card{position:relative;z-index:2;width:min(430px,100%);text-align:center;padding:44px 38px;border:1px solid rgba(255,171,253,.35);border-radius:28px;background:rgba(16,8,38,.72);backdrop-filter:blur(18px);box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.login-card img{height:34px;width:auto;margin:0 auto 26px;display:block}
+.login-card h1{font-size:42px;line-height:1.05;margin:0 0 12px;font-weight:700}
+.login-card p{color:rgba(238,230,255,.78);font-size:17px;line-height:1.5;margin:0 0 28px}
+.login-card form{display:grid;gap:12px}
+.login-card button{height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:#fff;color:#111827;font:600 17px "Funnel Display",sans-serif;cursor:pointer}
+.login-card button.ghost{background:transparent;color:#fff}
+.login-card button:hover{transform:translateY(-1px)}
+.login-note{margin-top:22px!important;font-size:14px!important}
+.login-sphere{width:92px;height:92px;margin:26px auto 0;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700;color:#ffabfd;background:radial-gradient(circle at 50% 18%,rgba(255,255,255,.75),rgba(255,58,250,.18) 42%,rgba(10,6,24,.9) 78%);box-shadow:inset 0 -14px 28px #ff3afa,0 18px 40px rgba(255,58,250,.25)}
+.profile-page{min-height:100vh;background:#0a0618;color:#fff;font-family:"Funnel Display",sans-serif;padding:44px}
+.profile-page img.logo{height:30px;width:auto}
+.profile-card{max-width:760px;margin:70px auto;padding:40px;border:1px solid rgba(255,171,253,.3);border-radius:28px;background:rgba(255,255,255,.04)}
+.profile-card h1{font-size:48px;margin:0 0 10px}.profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+.profile-grid div{padding:22px;border-radius:18px;background:rgba(255,255,255,.06)}.profile-grid b{font-size:34px;display:block}
+.profile-page a{color:#ffabfd}

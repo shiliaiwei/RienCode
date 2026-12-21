@@ -1,0 +1,42 @@
+import { boolean, integer, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import type { AdapterAccountType } from "next-auth/adapters";
+
+export const users = pgTable("user", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  name: text("name"), email: text("email").unique(), emailVerified: timestamp("emailVerified", { mode: "date" }),
+  image: text("image"), xp: integer("xp").notNull().default(0), level: integer("level").notNull().default(1),
+  streak: integer("streak").notNull().default(0), createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export const accounts = pgTable("account", {
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  type: text("type").$type<AdapterAccountType>().notNull(), provider: text("provider").notNull(),
+  providerAccountId: text("providerAccountId").notNull(), refresh_token: text("refresh_token"), access_token: text("access_token"),
+  expires_at: integer("expires_at"), token_type: text("token_type"), scope: text("scope"), id_token: text("id_token"), session_state: text("session_state"),
+}, (t) => [primaryKey({ columns: [t.provider, t.providerAccountId] })]);
+export const sessions = pgTable("session", {
+  sessionToken: text("sessionToken").primaryKey(), userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  expires: timestamp("expires", { mode: "date" }).notNull(),
+});
+export const verificationTokens = pgTable("verificationToken", {
+  identifier: text("identifier").notNull(), token: text("token").notNull(), expires: timestamp("expires", { mode: "date" }).notNull(),
+}, (t) => [primaryKey({ columns: [t.identifier, t.token] })]);
+export const progress = pgTable("progress", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  lessonId: text("lessonId").notNull(), completed: boolean("completed").notNull().default(false),
+  score: integer("score").notNull().default(0), xpEarned: integer("xpEarned").notNull().default(0),
+  savedCode: text("savedCode"), updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+}, (t) => [uniqueIndex("progress_user_lesson").on(t.userId, t.lessonId)]);
+export const dailyPractice = pgTable("daily_practice", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  day: text("day").notNull(), completed: boolean("completed").notNull().default(false), xpEarned: integer("xpEarned").notNull().default(0),
+}, (t) => [uniqueIndex("daily_user_day").on(t.userId, t.day)]);
+export const badges = pgTable("badge", {
+  id: text("id").primaryKey(), name: text("name").notNull(), icon: text("icon").notNull(), description: text("description"),
+});
+export const userBadges = pgTable("user_badge", {
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  badgeId: text("badgeId").notNull().references(() => badges.id, { onDelete: "cascade" }),
+  earnedAt: timestamp("earnedAt").defaultNow().notNull(),
+}, (t) => [primaryKey({ columns: [t.userId, t.badgeId] })]);

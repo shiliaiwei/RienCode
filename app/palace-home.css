@@ -133,3 +133,5 @@
 .ph-footer-glyph:hover,.ph-footer-glyph:focus-visible{transform:translateY(-4px) scale(1.18);color:#ffb8fe;text-shadow:0 0 26px rgba(255,58,250,.95);outline:none}
 @media (max-width:760px){.ph-footer-cols{grid-template-columns:1fr;gap:30px;margin-top:52px}.ph-footer-logo{margin-top:44px}}
 @media (prefers-reduced-motion:reduce){.ph-footer-glyph{transition:none}.ph-footer-glyph:hover{transform:none}}
+
+.palace-home .sign-in-link{color:rgba(238,230,255,.85);font-size:15px;font-weight:600;text-decoration:none;margin-left:28px}.palace-home .sign-in-link:hover{color:#fff;text-decoration:underline}

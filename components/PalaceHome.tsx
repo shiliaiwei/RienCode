@@ -191,7 +191,7 @@ export default function PalaceHome() {
         <header className="palace-bar">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="brand-logo" src="/logo-dark-transparent.png" alt="RienCode" width={1167} height={217} />
-          <span className="meta">HTML · CSS · JavaScript</span>
+          <span className="meta">HTML · CSS · JavaScript</span><a className="sign-in-link" href="/login">Sign in</a>
         </header>
         <div className="palace-copy">
           <h1>Step into your<br />Code Palace</h1>
@@ -295,7 +295,7 @@ export default function PalaceHome() {
         <div className="ph-footer-bar">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="brand-logo" src="/logo-dark-transparent.png" alt="RienCode" width={1167} height={217} />
-          <span className="meta">HTML · CSS · JavaScript</span>
+          <span className="meta">HTML · CSS · JavaScript</span><a className="sign-in-link" href="/login">Sign in</a>
         </div>
       </footer>
     </main>
