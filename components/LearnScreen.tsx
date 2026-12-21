@@ -30,11 +30,11 @@ export default function LearnScreen() {
       <header>
         <img src="/logo-white.png" alt="RienCode" style={{height:32,width:"auto",display:"block",background:"#ffffff"}} /><span>HTML</span><span>CSS</span><span>JavaScript</span>
         <span className="sp" />
-        <button onClick={() => setLang(lang === "en" ? "kh" : "en")}>{lang === "en" ? "ខ្មែរ" : "English"}</button>
+        <button onClick={() => setLang(lang === "en" ? "kh" : "en")}>{lang === "en" ? <span lang="km">ខ្មែរ</span> : "English"}</button>
         <button>Login with Google</button><button>Login with GitHub</button>
       </header>
       <section className="grid">
-        <aside>
+        <aside lang={lang === "kh" ? "km" : "en"}>
           <p className="label">HTML · Lesson 1 · {lesson.xp} XP</p>
           <h1>{lang === "en" ? lesson.title : lesson.titleKh}</h1>
           <ol>{lesson.steps.map((s) => <li key={s}>{s}</li>)}</ol>

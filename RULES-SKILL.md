@@ -1,54 +1,69 @@
-# RienCode Rules Skill
+# RienCode Rules Skill (AI Unslop)
 
-Read this file before any RienCode work. All rules live here, not only in chat.
-
-## Hard Rules
-- Local only. Commit local only. Never push without user command.
-- Repo: public https://github.com/shiliaiwei/riencode (plan stored there; app code local until commanded)
-- Domain: https://riencode.eu.cc and https://www.riencode.eu.cc
-- Description: RienCode is a code learning platform to learn HTML, CSS and JavaScript step by step, practice live on one screen, track progress and earn rewards.
-- Never create any account without explicit command.
-- Screenshot local first, confirm before any push/deploy.
+Use this skill before any RienCode design, code, lesson, auth, or push work.
+Full memory: `AGENTS.md` in this project root. This file is the short enforced checklist.
+If a generic design habit conflicts with these rules, these rules win.
 
 ## Product
-- Name: RienCode (unique, no exact learning platform found 2026-12-22)
-- Learn HTML first, then CSS, then JavaScript.
-- English + Khmer. Simple English.
-- PC first, responsive phone.
-- VS Code dark theme colors. Dark mode.
-- One screen, no switching: Lesson left, Code center, Preview right.
-- Monaco Editor: VS Code color, line numbers, pretty print (format), autocomplete, snippets/shortcuts (type shortcut, dropdown select).
-- Live preview in sandbox iframe.
-- Actions: Check answer, Hint, Reset, Next lesson, Auto save.
-- Search lesson, bookmark.
 
-## Lessons (standard order, W3Schools-style grouping)
-- HTML: 7 groups, about 60 lessons: Basic, Text, Links/Images, Tables/Lists, Forms, Media, Advanced
-- CSS: 8 groups, about 80 lessons: Basic, Text, Box, Layout, Flex, Grid, Responsive, Animation
-- JavaScript: 9 groups, about 120 lessons: Basic, Data, Function, Object, Array, DOM, Event, Async, Advanced
+- RienCode: learn HTML, CSS, JavaScript step by step, practice live on one screen, track progress, earn rewards.
+- One screen: Lesson | Code | Preview. No switching to practice.
+- Domain https://www.riencode.eu.cc — Repo `shiliaiwei/riencode` — English + Khmer, simple English.
+- HTML first, then CSS, then JavaScript. PC first, responsive phone.
 
-## Stack
-- Next.js + TypeScript, Vercel hosting
-- Neon Postgres on Vercel, Drizzle ORM
-- Auth.js login: Google + GitHub (simple login)
-- Tables: users, lessons, progress, daily_practice, badges, user_badges
-- Profile: name, photo, level, XP, streak, badge icon, profile label
-- Progress: lesson done, score, code saved, last practice, daily practice, streak, reward claim
-- Reward: XP per lesson, level up, badge per group finish, leaderboard, certificate later
-- SEO: lesson pages, sitemap, fast pages
+## Must
 
-## Auth Config Needed (user provides via secure flow, never in chat)
-### GitHub login
-- Create GitHub OAuth App (user account settings, Developer settings)
-- Homepage URL: https://www.riencode.eu.cc
-- Callback: https://www.riencode.eu.cc/api/auth/callback/github
-- Local callback: http://localhost:3000/api/auth/callback/github (second app or add)
-- Need: Client ID + Client Secret -> env AUTH_GITHUB_ID, AUTH_GITHUB_SECRET
-### Google login
-- Google Cloud Console project, OAuth consent screen, Web client
-- Authorized origin: https://www.riencode.eu.cc and http://localhost:3000
-- Redirect: https://www.riencode.eu.cc/api/auth/callback/google and http://localhost:3000/api/auth/callback/google
-- Need: Client ID + Client Secret -> env AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET
-### Common
-- AUTH_SECRET (generated, stored in Vercel env / .env.local, never committed)
-- DATABASE_URL from Neon (Vercel integration), never committed
+- Courses public: view and learn **without login**. Login only saves progress, XP, streak, rewards.
+- White-background logo PNG (`public/logo-white.png`), one line: Rien `#111827`, i dot `#E11D48`, Code `#0B6DE0`.
+- Brand 3 only (`#111827`, `#0B6DE0`, `#E11D48`) + white/gray. Solid colors only.
+- Real HTML5/CSS3/JavaScript logos in real colors (only color exception).
+- English Funnel Display headings + Familjen Grotesk body, no Inter. Khmer Google Sans only, every Khmer string `lang="km"`. JetBrains Mono code editor/snippets only, never UI.
+- Airbnb-inspired clean white layout: sticky white nav, category row, rounded hero, listing-style course cards.
+- Language switch: Primer Octicons GlobeIcon 24 language icon + `EN · ខ្មែរ`.
+- Icons minimal: Primer Octicons `@primer/octicons-react` 16/24 for category, star, language only.
+- One main CTA only: hero **Start Lesson 1**. Course card whole-card link, plain "View course" text.
+- Monaco VS Code dark, line numbers, autocomplete, snippets, pretty print, sandbox iframe preview.
+- Lesson actions: Check answer, Hint, Reset, Next lesson, Auto save.
+- Screenshot PC first (plus phone), show user, wait approval before push.
+- Verify typecheck + build + home 200 + `/learn` 200 public before reporting done.
+- Push only on user command: one batch, name repo `shiliaiwei/riencode`, watch CI + CodeQL + Dependabot/Secret Scanning to green, verify Vercel READY + live 200.
+
+- UI inspiration skill: `.agents/skills/ui-libraries-unslop/SKILL.md` (10 libraries + Scrolltide bookmark, inspiration only, 1 foundation per screen, license check, never paid assets or paid prompts).
+- Animation skill: `.agents/skills/animation-toolkit/SKILL.md` (10 tools: Lottie, Motion, Manim, Remotion Skills, Anime.js, Konva, Motion Canvas, Two.js, TweenJS, AffectUI; Motion first UI, 200ms, reduced motion, brand 3, license check).
+
+## Never
+
+- No README in project root or repo root. Never re-add `README.md`.
+- No login wall on course, lesson, or `/learn`.
+- No logo icon, slash, extra text, end dot, ring, border, shadow, or frame. Never crop the final **e**. Never black-Rien logo on dark header.
+- No extra accent color, no coral, no gradient, glow, or glass.
+- No Google Sans for English, no JetBrains Mono for UI/Khmer.
+- No icons everywhere, no decorative icons, no emoji icons, no Lucide, no Font Awesome, no hearts on cards.
+- No label pills/badges ("Free to start", "No login needed" pill, XP pill, course badges). Plain text only.
+- No CTA everywhere: no header "Start learning", no final CTA section, no repeated CTA buttons.
+- No header search pill. No stats strip. No hero "View course" link. No "Check answer" button in hero preview.
+- No eyebrow label over hero headline. No fake names, ratings, counts, or long marketing text.
+- No push, deploy, account creation, or file cleanup without explicit user command.
+- No secret in chat, code, docs, memory, or git. User pastes OAuth secrets in Vercel only.
+- No direct Vercel deploy. GitHub push only; Vercel auto-deploys.
+- No claim login works before live Google/GitHub callback test.
+
+## Curriculum
+
+- HTML: 7 groups, about 60 lessons (Basic, Text, Links/Images, Tables/Lists, Forms, Media, Advanced). Focus HTML first.
+- CSS: 8 groups, about 80 lessons (Basic, Text, Box, Layout, Flex, Grid, Responsive, Animation).
+- JavaScript: 9 groups, about 120 lessons (Basic, Data, Function, Object, Array, DOM, Event, Async, Advanced).
+
+## Stack and Auth
+
+- Next.js + TypeScript, Vercel, Neon Postgres via Vercel integration (automatic `DATABASE_URL`), Drizzle.
+- Auth.js: Google + GitHub. Callbacks `https://www.riencode.eu.cc/api/auth/callback/github` and `https://www.riencode.eu.cc/api/auth/callback/google`.
+- Env names only: `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_SECRET`, `DATABASE_URL`.
+- Tables: `users`, `lessons`, `progress`, `daily_practice`, `badges`, `user_badges`.
+- Profile name/photo/level/XP/streak; progress lesson/score/saved code/last practice; daily practice, badges, leaderboard, certificate later.
+
+## Report Style
+
+- Short. What changed, impact, live link https://www.riencode.eu.cc.
+- End with short Q&A: what next, one clear choice.
+- Geist Mono Highlight (https://geist-mono-highlight.vercel.app) code only: experimental language-agnostic color font, 6 themes, no JS highlighting, approximate. Local `public/fonts/GeistMonoHighlight.woff2`, `font-kerning:none`, `"THME" 1`, `font-palette:dark` on dark code / `light` on light. JetBrains Mono fallback/logo only, never UI. Monaco editor keeps VS Code dark theme (Geist not forced into Monaco, token colors would conflict).
