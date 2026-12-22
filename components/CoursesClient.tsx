@@ -5,10 +5,10 @@ import { Badge, Button, Input, LayerCard, Meter, Text } from "@cloudflare/kumo";
 import { BookmarkSimple, Certificate, Clock, Coins, GraduationCap, Heart, Lightning, MagnifyingGlass, Play, Stack, Trophy } from "@phosphor-icons/react";
 import { curriculum } from "@/lib/curriculum";
 
-type Module={id:string;course:string;logo:string;name:string;lessons:number;category:string;difficulty:string;tier:string;type:string;state:string;status:string;time:string;xp:number};
+type Module={id:string;course:string;logo:string;color:string;name:string;lessons:number;category:string;difficulty:string;tier:string;type:string;state:string;status:string;time:string;xp:number};
 const modules:Module[]=curriculum.flatMap(c=>c.groups.map((g,i)=>{
   const lessons=("lessons" in g?g.lessons.length:(g as any).count) as number;
-  return {id:`${c.key}-${g.name}`,course:c.name,logo:c.logo,name:g.name,lessons,category:c.name,
+  return {id:`${c.key}-${g.name}`,course:c.name,logo:c.logo,color:c.key==="html"?"#FF7A45":c.key==="css"?"#3EA6FF":"#FFC800",name:g.name,lessons,category:c.name,
     difficulty:i<2?"Beginner":i<5?"Intermediate":"Advanced",tier:`Tier ${Math.min(3,Math.floor(i/3)+1)}`,
     type:i%3===2?"Project":"Lesson",state:"Free",status:"Not started",time:`${lessons*12} min`,xp:lessons*10};
 }));
@@ -57,14 +57,14 @@ export default function CoursesClient(){
   return <div className="grid gap-6">
     <div className="flex flex-wrap gap-2 border-b border-kumo-line pb-3">
       {([["modules","Modules"],["paths","Paths"],["certifications","Certifications"]] as const).map(([k,label])=>(
-        <Button key={k} variant={tab===k?"primary":"ghost"} onClick={()=>setTab(k)}>{label}</Button>))}
+        <button key={k} onClick={()=>setTab(k)} className={tab===k?"yt-chip-active":"yt-chip"}>{label}</button>))}
     </div>
 
     {tab==="modules"&&<>
       <div className="flex flex-wrap items-center gap-3">
         <Text as="h2" variant="heading" size="lg">Modules</Text><span className="flex-1"/>
-        <Button variant={view==="all"?"primary":"secondary"} onClick={()=>setView("all")}>All</Button>
-        <Button variant={view==="favourite"?"primary":"secondary"} onClick={()=>setView("favourite")}><Heart size={16}/>Favourite</Button>
+        <button className={view==="all"?"yt-chip-active":"yt-chip"} onClick={()=>setView("all")}>All</button>
+        <button className={view==="favourite"?"yt-chip-active flex items-center gap-1":"yt-chip flex items-center gap-1"} onClick={()=>setView("favourite")}><Heart size={20}/>Favourite</button>
       </div>
       <LayerCard className="kumo-double p-4"><div className="grid gap-3">
         <div className="flex items-center gap-2"><MagnifyingGlass size={16}/><Input aria-label="Search modules" placeholder="Search modules" value={q} onChange={(e:any)=>setQ(e.target.value)}/></div>
@@ -80,11 +80,11 @@ export default function CoursesClient(){
       <Text variant="secondary" size="sm">{shown.length} modules, HTML, CSS, JavaScript</Text>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {shown.map(m=>(
-          <LayerCard key={m.id} className="kumo-double overflow-hidden"><div className="grid">
-            <div className="flex items-center justify-center bg-kumo-base py-8"><img src={m.logo} alt="" width={72} height={72}/></div>
+          <LayerCard key={m.id} className="kumo-double lesson-card overflow-hidden" style={{"--hue":m.color} as React.CSSProperties}><div className="grid">
+            <div className="lesson-card-art flex items-center justify-center py-8"><img className="lesson-card-logo" src={m.logo} alt="" width={72} height={72}/></div>
             <div className="grid gap-3 p-5">
               <div className="flex items-start gap-2"><div><Text variant="heading">{m.name}</Text>
-                <Text variant="secondary" size="sm">{m.course}, {m.lessons} lessons</Text></div><span className="flex-1"/>
+                <Text variant="secondary" size="sm"><span className="course-label">{m.course}</span>, {m.lessons} lessons</Text></div><span className="flex-1"/>
                 <button aria-label={`Favourite ${m.name}`} onClick={()=>toggleFav(m.id)}><Heart size={20} weight={favs.includes(m.id)?"fill":"regular"}/></button></div>
               <div className="flex flex-wrap gap-2">
                 <Badge variant="secondary"><Lightning size={16}/> {m.difficulty}</Badge>
@@ -94,7 +94,7 @@ export default function CoursesClient(){
               </div>
               <div className="flex items-center gap-2"><Badge variant="secondary">Free</Badge><span className="flex-1"/>
                 <Button variant="ghost" aria-label={`Bookmark ${m.name}`} onClick={()=>toggleFav(m.id)}><BookmarkSimple size={16} weight={favs.includes(m.id)?"fill":"regular"}/></Button>
-                <Link href={"/courses/"+m.course.toLowerCase()}><Button variant="primary"><Play size={16}/>Start</Button></Link></div>
+                <Link href={"/courses/"+m.course.toLowerCase()}><Button variant="primary" className="start-btn"><Play size={16}/>Start</Button></Link></div>
             </div>
           </div></LayerCard>))}
       </div>
@@ -115,7 +115,7 @@ export default function CoursesClient(){
           <div className="flex items-start gap-3"><img src={c.logo} alt="" width={44} height={44}/>
             <div><Text variant="heading">{c.name}</Text><Text variant="secondary" size="sm">{c.desc}</Text></div></div>
           <div className="flex gap-2"><Badge variant="secondary"><Certificate size={16}/> Certificate</Badge><Badge variant="secondary"><Trophy size={16}/> Free</Badge></div>
-          <div><Link href="/quiz"><Button variant="primary"><Play size={16}/>Start</Button></Link></div>
+          <div><Link href="/quiz"><Button variant="primary" className="start-btn"><Play size={16}/>Start</Button></Link></div>
         </div></LayerCard>))}</div>
     </>}
   </div>;

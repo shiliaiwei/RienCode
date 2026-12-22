@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { cities, tier } from "@/lib/league";
+import { auth } from "@/auth";
+import { users } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
+import { cities } from "@/lib/league";
 import KumoShell from "@/components/KumoShell";
 export const dynamic = "force-dynamic";
 const tabs = ["Points", "Rewards", "Claims", "Cities", "Schools", "Leagues"];
@@ -35,6 +38,10 @@ export default async function Page({
           ? sql`division`
           : null;
   const label = active === "Schools" ? sql`min(school)` : (group ?? sql`alias`);
+  const session = await auth();
+  if (db && session?.user?.id) { try { const [me] = await db.select().from(users).where(eq(users.id, session.user.id)).limit(1);
+    if (me && !me.leagueAlias) await db.update(users).set({ leagueAlias: me.username || me.name || "Learner", leagueCity: me.leagueCity || "Phnom Penh" }).where(eq(users.id, me.id));
+  } catch {} }
   let rows: Row[] = [],
     offline = !db;
   let totals = { members: 0, points: 0, rewards: 0, claims: 0 };
@@ -42,7 +49,7 @@ export default async function Page({
     try {
       const members = sql`WITH members AS (
  SELECT u.id, u."leagueAlias" alias,u."leagueCity" city,u."leagueSchool" school,u.xp points,u.level,
- CASE WHEN u.level>=10 THEN 'Master' WHEN u.level>=7 THEN 'Expert' WHEN u.level>=5 THEN 'Advanced' WHEN u.level>=3 THEN 'Builder' WHEN u.level>=2 THEN 'Explorer' ELSE 'Beginner' END division,
+ CASE WHEN u.level>=10 THEN 'Master' WHEN u.level>=7 THEN 'Expert' WHEN u.level>=5 THEN 'Elite' WHEN u.level>=3 THEN 'Pro' WHEN u.level>=2 THEN 'Explorer' ELSE 'Beginner' END division,
  coalesce(sum(p.steps),0)::int rewards,count(p."claimedAt")::int claims
  FROM "user" u LEFT JOIN progress p ON u.id=p."userId"
  WHERE u."leagueAlias" IS NOT NULL AND u."leagueCity" IN (${sql.join(
@@ -65,8 +72,8 @@ export default async function Page({
     <KumoShell title="Leaderboard">
       <main className="mx-auto grid w-full max-w-4xl gap-6 px-5 py-8">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-semibold">Cambodia league</h1>
-          <Link className="underline" href="/profile">
+          <h1 className="flex items-center gap-3 text-3xl font-semibold"><img src="/flags/cambodia.svg" alt="Cambodia flag" width={54} height={36} className="cambodia-flag"/>Cambodia league · Auto-joined</h1>
+          <Link className="reward-claim-text underline" href="/profile">
             My rewards & membership
           </Link>
         </header>
@@ -74,7 +81,7 @@ export default async function Page({
           {Object.entries(totals).map(([k, n]) => (
             <div
               key={k}
-              className="rounded-xl border border-kumo-line bg-kumo-base p-4 capitalize"
+              className="reward-claim-text rounded-xl border border-kumo-line bg-kumo-base p-4 capitalize"
             >
               <strong className="block text-2xl">
                 {offline ? "—" : n.toLocaleString()}
@@ -89,8 +96,8 @@ export default async function Page({
               key={t}
               aria-current={t === active ? "page" : undefined}
               className={
-                "rounded-full border border-kumo-line px-4 py-2 " +
-                (active === t ? "bg-emerald-300 text-black" : "")
+                "leaderboard-tab rounded-full border border-kumo-line px-4 py-2 " +
+                (active === t ? "logo-active-tab" : "")
               }
               href={"/leaderboard?by=" + t}
             >
@@ -113,15 +120,15 @@ export default async function Page({
                   >
                     <span>{i + 1}</span>
                     <div className="min-w-0 flex-1 break-words">
-                      <strong>{r.label}</strong>
+                      <strong className="reward-claim-text">{r.label}</strong>
                       <div className="text-sm">
                         {group
                           ? r.members +
                             (r.members === 1 ? " member" : " members")
-                          : tier(r.level)[0] + " · Level " + r.level}
+                          : "Level " + r.level}
                       </div>
                     </div>
-                    <strong>
+                    <strong className="reward-claim-text">
                       {r[metric].toLocaleString()}{" "}
                       {metric === "points"
                         ? "XP"

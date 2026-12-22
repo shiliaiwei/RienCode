@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-primary.png" alt="" style={{ height: 160, width: "auto", display: "block" }} />
         </Link>
-        <LayerCard className="kumo-double w-full p-6" style={{ background: "#242F40" }}>
+        <LayerCard className="kumo-double w-full p-6" style={{ background: "#272727" }}>
           <div className="grid gap-3">
             <h1 style={{color:"white",fontSize:22,fontWeight:600,textAlign:"center"}}>{target.startsWith("/dashboard/practice/") ? "Sign in to practice" : "Sign in to RienCode"}</h1>
             <form className="w-full" action={async () => { "use server"; await signIn("google", { redirectTo: target }); }}>

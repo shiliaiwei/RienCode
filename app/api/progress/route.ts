@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq, and, sql, desc, getTableColumns } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { progress, activity } from "@/lib/db/schema";
+import { progress, activity, users } from "@/lib/db/schema";
 import { assertSameOrigin, readJsonBody } from "@/lib/security";
 import { grade, known } from "@/lib/assess";
 import { activities, pageNames } from "@/lib/activity";
@@ -54,8 +54,9 @@ export async function GET(req: Request) {
         .from(activity)
         .where(and(eq(activity.userId, uid), eq(activity.action, "visit")))
     : [];
+  const [me]=await db.select({xp:users.xp,level:users.level,streak:users.streak}).from(users).where(eq(users.id,uid)).limit(1);
   return NextResponse.json(
-    { saved: true, progress: rows, recent, siteSeconds: other?.seconds ?? 0 },
+    { saved: true, user: me||null, progress: rows, recent, siteSeconds: other?.seconds ?? 0 },
     { headers },
   );
 }

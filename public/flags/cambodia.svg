@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-label="Flag of Cambodia">
+<rect width="900" height="150" fill="#032ea1"/><rect y="150" width="900" height="300" fill="#e00025"/><rect y="450" width="900" height="150" fill="#032ea1"/>
+<g fill="#fff">
+<path d="M250 405h400l-18-28H268zM282 377h336l-14-24H296zM315 353h270l-12-22H327z"/>
+<path d="M450 178l18 48 8 127h-52l8-127zM432 226h36l-4-24h-28zM438 202h24l-12-34z"/>
+<path d="M365 235l15 40 7 78h-44l7-78zM350 275h30l-3-20h-24zM355 255h20l-10-28z"/>
+<path d="M535 235l15 40 7 78h-44l7-78zM520 275h30l-3-20h-24zM525 255h20l-10-28z"/>
+<path d="M300 282l12 32 6 39h-36l6-39zM289 314h22l-2-16h-18zM293 298h14l-7-22z"/>
+<path d="M600 282l12 32 6 39h-36l6-39zM589 314h22l-2-16h-18zM593 298h14l-7-22z"/>
+<rect x="338" y="318" width="224" height="35"/><rect x="382" y="292" width="136" height="26"/>
+</g></svg>

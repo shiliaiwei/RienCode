@@ -2,7 +2,7 @@ export const activities = {
   visit: "Opened page",
   daily: "Daily bonus",
   quiz: "Checked quiz",
-  view: "Read lesson",
+  view: "Hands-on lesson",
   start: "Opened workspace",
   draft: "Saved draft",
   hint: "Opened hint",

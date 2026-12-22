@@ -83,7 +83,7 @@ export default function MyLearning() {
             {[
               ["Active time", site + read + practice],
               ["Practice", practice],
-              ["Reading", read],
+              ["Hands-on", read],
               ["Other pages", site],
             ].map(([name, seconds]) => (
               <div

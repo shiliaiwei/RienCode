@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -86,14 +87,20 @@ export default function Practice({
     "practice",
   );
   const done = steps === 2;
+  const router = useRouter();
+  const percent = steps * 50;
   useEffect(() => {
     try {
       mute(localStorage.getItem("practice-muted") === "1");
     } catch {}
   }, []);
+  useEffect(() => { setHint(false); }, [steps]);
+  useEffect(() => { if (done && !claimed && !claiming) void claim(); }, [done, claimed]);
   useEffect(() => {
-    setHint(false);
-  }, [steps]);
+    if (!done || !claimed) return;
+    const t = setTimeout(() => router.push(index + 1 === total ? "/profile" : practiceAddress(key, index + 1)), 2800);
+    return () => clearTimeout(t);
+  }, [done, claimed, index, total, key, router]);
   function sound() {
     mute(!muted);
     try {
@@ -144,7 +151,7 @@ export default function Practice({
           {muted ? <SpeakerSlash size={19} /> : <SpeakerHigh size={19} />}
         </button>
       </header>
-      <section className="ws-task" aria-label="Current mission">
+      <section className={"ws-task" + (done ? " ws-complete" : "")} aria-label="Current mission">
         <div className="ws-target">
           {done ? <CheckCircle size={27} /> : <Target size={27} />}
         </div>
@@ -158,30 +165,23 @@ export default function Practice({
             <span>{done ? (claimed ? "15 XP" : "10 XP") : "+5 XP"}</span>
           </div>
           <h1>{done ? "Lesson complete" : tasks[steps]}</h1>
+          <div className="ws-progress" aria-label={"Mission progress " + percent + " percent"}><i style={{ width: percent + "%" }} /><b>{percent}%</b></div>
         </div>
         <div className="ws-actions">
           {!done ? (
             <button
               className="ws-secondary"
               aria-expanded={hint}
-              onClick={() => {
-                if (!hint) record("hint");
-                setHint(!hint);
-              }}
+              onMouseEnter={() => { if (!hint) record("hint"); setHint(true); }}
+              onMouseLeave={() => setHint(false)}
+              onFocus={() => setHint(true)}
+              onClick={() => { if (!hint) record("hint"); setHint(!hint); }}
             >
               <Lightbulb size={18} />
               Hint
             </button>
           ) : (
-            !claimed && (
-              <button
-                className="ws-secondary"
-                disabled={claiming}
-                onClick={claim}
-              >
-                Claim 5 XP
-              </button>
-            )
+<span className="ws-auto-claim">{claimed ? "Auto-claimed +5 XP" : "Auto-claiming XP..."}</span>
           )}
           {done ? (
             <Link
@@ -203,7 +203,7 @@ export default function Practice({
           )}
         </div>
         {hint && (
-          <aside className="ws-hint">
+          <aside className="ws-hint" onCopy={(e) => e.preventDefault()} onCut={(e) => e.preventDefault()} onContextMenu={(e) => e.preventDefault()} onMouseEnter={() => setHint(true)} onMouseLeave={() => setHint(false)}>
             <button aria-label="Close hint" onClick={() => setHint(false)}>
               <X size={16} />
             </button>

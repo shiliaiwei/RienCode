@@ -1,66 +1,26 @@
 import MyLearning from "@/components/MyLearning";
 import {auth} from "@/auth";
 import Link from "next/link";
-import { Badge, Button, LayerCard, Text } from "@cloudflare/kumo";
-import { ArrowRight, BookOpen, CalendarCheck, CheckCircle, Code, Eye, Flame, FolderOpen, Play, Question, SignIn, Trophy } from "@phosphor-icons/react/dist/ssr";
+import { redirect } from "next/navigation";
+import { LayerCard, Text } from "@cloudflare/kumo";
+import { BookOpen, Code, Eye } from "@phosphor-icons/react/dist/ssr";
 import KumoShell from "@/components/KumoShell";
 
-const courses = [
-  { name: "HTML", logo: "/logos/html5.svg", lessons: "About 60 lessons", groups: "7 groups", text: "Build the structure of every web page, step by step.", badge: "Start here" },
-  { name: "CSS", logo: "/logos/css3.svg", lessons: "About 80 lessons", groups: "8 groups", text: "Style, layout, Flex, Grid, responsive design and animation.", badge: "Next" },
-  { name: "JavaScript", logo: "/logos/javascript.svg", lessons: "About 120 lessons", groups: "9 groups", text: "Make pages move, react and work with real data.", badge: "Then" },
-];
 
 export default async function Page() {
   const session=await auth();
+  if(!session?.user?.id) redirect("/login?callbackUrl=%2Fdashboard");
   return (
     <KumoShell title="Dashboard">
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-6 py-8">
-        {session?.user?.id?<MyLearning/>:<><LayerCard className="kumo-double p-8">
-          <div className="grid gap-4">
-            <Text as="h1" variant="heading" size="lg">Learn HTML, CSS and JavaScript step by step</Text>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/learn"><Button variant="primary"><Play size={16} />Start Lesson 1 <ArrowRight size={16} /></Button></Link>
-              <Link href="/profile"><Button variant="secondary"><SignIn size={16} />My profile</Button></Link>
-            </div>
-          </div>
-        </LayerCard>
-
-        <div className="grid gap-4 md:grid-cols-3">
-          {courses.map((c) => (
-            <LayerCard key={c.name} className="kumo-double p-6">
-              <div className="grid gap-3">
-                <div className="flex items-center justify-between">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.logo} alt={`${c.name} logo`} width={44} height={44} />
-                  <Badge variant="secondary">{c.badge}</Badge>
-                </div>
-                <Text as="h2" variant="heading" size="lg">{c.name}</Text>
-                <Text as="p" variant="secondary" size="sm">{c.lessons}, {c.groups}</Text>
-                <div><Link href={"/courses/"+c.name.toLowerCase()}><Button variant="secondary"><BookOpen size={16} />View course</Button></Link></div>
-              </div>
-            </LayerCard>
-          ))}
-        </div>
-
-        </>}
-        <LayerCard className="kumo-double p-6">
-          <div className="grid gap-4">
-            <Text as="h2" variant="heading" size="lg">One screen. No switching.</Text>
-            <div className="grid gap-4 md:grid-cols-3">
-              <div className="grid gap-1"><BookIcon /><Text variant="heading">1. Read the lesson</Text></div>
-              <div className="grid gap-1"><Code size={20} /><Text variant="heading">2. Write code</Text></div>
-              <div className="grid gap-1"><Eye size={20} /><Text variant="heading">3. See it live</Text></div>
-            </div>
-          </div>
-        </LayerCard>
-
-        <div className="grid gap-4 md:grid-cols-4">
-          <LayerCard className="kumo-double p-6"><div className="grid gap-2"><CalendarCheck size={20} /><Text variant="heading">Daily practice</Text><div><Link href="/daily"><Button variant="secondary">Open daily</Button></Link></div></div></LayerCard>
-          <LayerCard className="kumo-double p-6"><div className="grid gap-2"><Question size={20} /><Text variant="heading">Quiz</Text><div><Link href="/quiz"><Button variant="secondary">Open quiz</Button></Link></div></div></LayerCard>
-          <LayerCard className="kumo-double p-6"><div className="grid gap-2"><FolderOpen size={20} /><Text variant="heading">Projects</Text><div><Link href="/projects"><Button variant="secondary">Open projects</Button></Link></div></div></LayerCard>
-          <LayerCard className="kumo-double p-6"><div className="grid gap-2"><Trophy size={20} /><Text variant="heading">Leaderboard</Text><div><Link href="/leaderboard"><Button variant="secondary">Open leaderboard</Button></Link></div></div></LayerCard>
-        </div>
+        <MyLearning/>
+        <LayerCard className="kumo-double p-6"><div className="grid gap-4">
+          <Text as="h2" variant="heading" size="lg">One screen. No switching.</Text>
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-1"><BookOpen size={24}/><Text variant="heading">1. Hands-on lesson</Text></div>
+            <div className="grid gap-1"><Code size={24}/><Text variant="heading">2. Write code</Text></div>
+            <div className="grid gap-1"><Eye size={24}/><Text variant="heading">3. See it live</Text></div>
+          </div></div></LayerCard>
       </div>
     </KumoShell>
   );

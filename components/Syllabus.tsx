@@ -105,7 +105,7 @@ export default function Syllabus({
               >
                 <span>{String(i + 1).padStart(2, "0")}</span>
                 <b>{r.title}</b>
-                <strong>{marks[lessonId(course, i)] || "Read lesson"}</strong>
+                <strong className="hands-on">{marks[lessonId(course, i)] || "Hands-on"}</strong>
               </Link>
             ) : null,
           )}

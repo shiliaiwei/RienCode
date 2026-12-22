@@ -1,4 +1,63 @@
+## 2026-12-22 Cambodia flag + sidebar bigger (user)
+- Real Cambodia flag icon `public/flags/cambodia.svg` beside Cambodia league/region. Sidebar Dashboard/Courses/Leaderboard icon 36px, title 21px, gap/padding bigger, row 64px.
+
+## 2026-12-22 reward/claim text (user)
+- Reward, claim, city, school and leaderboard tab text: white bold only, never green. Keep screen neat.
+
+## 2026-12-22 sidebar collapse/top icons (user)
+- Sidebar brand bigger: logo 56px, RienCode title 27px; nav icon 32px, text 19px, row 58px.
+- Sidebar collapse/expand icon rail via top trigger, state saved in localStorage; collapsed hides title/nav/footer text.
+- Top right avatar + settings icon only, no border/ring/shadow; signed-in photo plain circle, guest user icon.
+
+## 2026-12-22 logo-color active + level badge (user, supersedes green/mango/black-grey active)
+- Active menu/button/chip/tab colors align with primary logo only: blue #006FE8, hover #0080F0, cyan #00D5C8 border/icon, white text. Never green or mango for active states.
+- Level badge beside full name: italic tier name, same 17px font size as full name, animated single-border light loop + icon pulse, no shadow, reduced-motion off.
+
+## 2026-12-22 profile left/stats active fix (user, supersedes centered identity + green/mango stats)
+- Profile full name, username, location always left aligned, top to bottom: full name, username center row between, location.
+- Level label beside full name smaller, matched to name; no shadow.
+- Course stats This week/Total active button black/grey only, no mango, no green.
+
+## 2026-12-22 level/sidebar/active fix (user)
+- Level label beside full name: single metal border only, no double ring, no inner fire ring on label (avatar fire ring kept). Tier color filled inside icon circle.
+- Profile identity grouped center: full name + level, username centered between name and location, location centered.
+- Sidebar logo bigger (44px) with padding, title 22px bold, nav icon 28px, text 17px, row 52px.
+- Active button Apple green #34C759, mango #FFB340 border, bold (sidebar active + active chip).
+
+## 2026-12-22 level label fix (user, supersedes level name pin)
+- No shadow at all on level label, avatar ring, profile hero. No LV text, no pin icon. Tier name only (crown/metal icon + name).
+- Tier label shown one place only: after full name in profile hero. Rank stack ladder (Beginner, Explorer, Pro, Elite, Expert, Master) kept in rank card. No label in sidebar, topbar, stats, leaderboard.
+- Metal premium colors: Beginner Bronze #CD7F32, Explorer Silver #C0C0C0, Pro Rose Gold #E0A899, Elite Gold #E8B84B, Expert Platinum #E5E4E2, Master Crown Gold #FFD700.
+- Slow fire loop animation inside label border and avatar ring border (7s linear, reduced-motion off).
+
+## 2026-12-22 profile/card fix (user)
+- Avatar/profile ring flat double border in tier color, no sky/glow shadow. Username always under full name, never inline.
+- Course stats filter simple: two full buttons This week / Total only, less CTA.
+- Course color psychology: HTML orange #FF7A45 energy, CSS blue #3EA6FF trust, JavaScript gold #FFC800 optimism; labels, bars, card borders use course color.
+- Start button Apple blue #0071E3, mango #FFB340 border/icon, rich active state.
+- Lesson/module cards copy homepage premium card: panel #0c161f, rim border, radius 18, hover course-color border + corner brackets grow, logo lift.
+
+## 2026-12-22 level name pin (user)
+- Avatar ring kept. Premium level name label pin beside avatar/profile/leaderboard: LV number + highlighted tier name, pin icon, premium double border + tier-color glow, hover lift.
+- 6 levels: Beginner gray #AAAAAA (LV1), Explorer blue #3EA6FF (LV2), Pro orange #FF9600 (LV3), Elite green #58CC02 (LV5), Expert purple #D09AFF (LV7), Master gold #FFC800 (LV10). Single source lib/league.ts levelTiers/levelTier, component components/LevelPin.tsx.
+
+## 2026-12-22 sidebar/avatar/stats (user, supersedes Sign-in sidebar)
+- Sidebar: no Sign in button ever (dashboard is signed-in). Only Dashboard/Courses/Leaderboard, YouTube size text 16px, icon 24px, row 48px.
+- Top right avatar + settings gear: quick hover tooltip Profile/Settings. Avatar border ring by level standard (Beginner gray, Explorer blue, Builder orange, Advanced green, Expert purple, Master gold), animated rotating ring, hover zoom, fire badge when streak active. Same ring profile hero.
+- Profile Course stats filter: This week/Total XP, All/HTML/CSS/JavaScript, rank, region, per course complete vs remain + certificate progress bar.
+
 # RienCode — Agent Memory (AI Unslop)
+## 2026-12-22 dashboard focus (user, supersedes sidebar/settings)
+- Sidebar simple only: Dashboard, Courses, Leaderboard, Sign in when guest. No Learn code label, daily/quiz/projects/resources/settings/profile/my-learning/course-list menus.
+- Profile avatar top right. Settings is dialog popup from top right; email only in settings, editable with provider verification policy; username/profile/notification/2FA protect account there. Profile page never shows email.
+- Active tabs/chips YouTube style white #F1F1F1 on black text, never blue. Dashboard requires sign in, redirect callback.
+- Gamify colors: streak fire Duolingo orange #FF9600 fill, XP gold #FFC800, level green #58CC02, lessons Chess green #81B64C.
+
+## 2026-12-22 evening redesign (user, supersedes lesson-public)
+- YouTube dark color system (2026-12-22, supersedes #0B121F/#242F40 app colors): background #0F0F0F, search #121212 border #303030, surface/sidebar cards #212121, description/chips #272727, hover #3F3F3F, text #F1F1F1, secondary/description metadata #AAAAAA, link #3EA6FF. Icons YouTube size 24px sidebar/nav, 20px buttons. Kumo double ring kept.
+- Read renamed **Hands-on** everywhere, green bold. Lesson entry unauthenticated redirects to sign in (Google/GitHub), callback preserved.
+- Mission 1 of 2 bold, progress 0-100%, hint hover/focus, hint cannot copy. Complete: animation, auto-claim XP to profile, auto next lesson.
+- Full HTML syntax shown, write inside body, CSS/JavaScript links. Profile hero stats. Leaderboard auto-join signed-in user. Sidebar hides Sign in when signed in, shows user. Settings optional 2FA toggle.
 
 ## Primary homepage and learning rules
 Read `.agents/skills/riencode-learning/SKILL.md` first. It supersedes conflicting historical homepage, branding, access and layout notes below. The App Router homepage has an interactive LiDAR hero without a toolbar and exactly three language cards. All course outlines stay public. Lesson reading at /learn and /learn/[course]/[step] is public. Require server authentication only for hands-on coding in /dashboard/practice/[course]/[step]. Preserve the selected practice destination and personal progress. The remaining site keeps its existing navigation and account design.

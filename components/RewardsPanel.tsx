@@ -42,10 +42,10 @@ export default function RewardsPanel({ data }: { data: ProfileData }) {
     }
   }
   return (
-    <section className="my-6 grid gap-4 rounded-2xl border border-kumo-line bg-kumo-base p-5">
+    <section className="reward-claim-panel my-6 grid gap-4 rounded-2xl border border-kumo-line bg-kumo-base p-5">
       <div className="flex flex-wrap justify-between gap-3">
         <strong style={{ color: tier(data.level)[1] }}>
-          Level {data.level} · {tier(data.level)[0]}
+          Level {data.level}
         </strong>
         <span>
           {data.xp} XP · {100 - (data.xp % 100)} XP to next level
@@ -78,7 +78,7 @@ export default function RewardsPanel({ data }: { data: ProfileData }) {
                 {lessons.get(h.lessonId)?.track.name} ·{" "}
                 {lessons.get(h.lessonId)?.drill.title}
                 <button
-                  className="shrink-0 rounded-md bg-blue-600 px-3 py-2 text-white"
+                  className="reward-claim-text shrink-0 rounded-md bg-blue-600 px-3 py-2"
                   disabled={busy}
                   onClick={() => save("claim", h.lessonId)}
                 >
@@ -90,8 +90,8 @@ export default function RewardsPanel({ data }: { data: ProfileData }) {
         </details>
       )}
       <div className="flex flex-wrap justify-between gap-2">
-        <strong>Cambodia league</strong>
-        <Link className="underline" href="/leaderboard">
+        <strong className="cambodia-region"><img src="/flags/cambodia.svg" alt="Cambodia flag" width={36} height={24}/>Cambodia league</strong>
+        <Link className="reward-claim-text underline" href="/leaderboard">
           View rankings
         </Link>
       </div>
@@ -146,7 +146,7 @@ export default function RewardsPanel({ data }: { data: ProfileData }) {
           <div className="flex gap-4">
             <button
               disabled={busy}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-white"
+              className="reward-claim-text rounded-lg bg-blue-600 px-4 py-2"
             >
               {data.league.city ? "Update" : "Join league"}
             </button>

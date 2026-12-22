@@ -23,5 +23,5 @@ export default function ReadingMark({
       } catch {}
     }
   }, [id, owner]);
-  return failed ? <small>Reading time could not sync.</small> : null;
+  return failed ? <small>Hands-on time could not sync.</small> : null;
 }
