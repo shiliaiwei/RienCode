@@ -94,7 +94,7 @@ export default function CoursesClient(){
               </div>
               <div className="flex items-center gap-2"><Badge variant="secondary">Free</Badge><span className="flex-1"/>
                 <Button variant="ghost" aria-label={`Bookmark ${m.name}`} onClick={()=>toggleFav(m.id)}><BookmarkSimple size={16} weight={favs.includes(m.id)?"fill":"regular"}/></Button>
-                <Link href="/learn"><Button variant="primary"><Play size={16}/>Start</Button></Link></div>
+                <Link href={"/courses/"+m.course.toLowerCase()}><Button variant="primary"><Play size={16}/>Start</Button></Link></div>
             </div>
           </div></LayerCard>))}
       </div>

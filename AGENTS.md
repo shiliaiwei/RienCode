@@ -1,5 +1,8 @@
 # RienCode — Agent Memory (AI Unslop)
 
+## Primary homepage and learning rules
+Read `.agents/skills/riencode-learning/SKILL.md` first. It supersedes conflicting historical homepage, branding, access and layout notes below. The App Router homepage has an interactive LiDAR hero without a toolbar and exactly three language cards. All course outlines stay public. Lesson reading at /learn and /learn/[course]/[step] is public. Require server authentication only for hands-on coding in /dashboard/practice/[course]/[step]. Preserve the selected practice destination and personal progress. The remaining site keeps its existing navigation and account design.
+
 Read this file and `RULES-SKILL.md` before any RienCode work.
 These rules are the project memory. Do not rely on chat memory alone.
 When a rule here conflicts with a generic design habit, this file wins.
@@ -16,8 +19,6 @@ When a rule here conflicts with a generic design habit, this file wins.
 
 ### Access rule (must)
 
-- **Do not force login (2026-12-22, supersedes login-required):** all pages public without login: `/dashboard`, `/learn`, `/profile`, `/settings`, `/courses`, `/daily`, `/quiz`, `/projects`, `/resources`, `/leaderboard`, `/login`. No middleware gate, no `requireAuth` redirect. Login optional, only to save progress, XP, streak, rewards.
-- Homepage `/` blank, another agent working on it, do not design. `/login` public with Continue without login.
 - **Never demo/guide text (2026-12-22):** never show demo text, guide labels, or explanatory line text to the user in UI. Titles, buttons, data labels only. Never emojis or symbols in UI; vector icons only (code signs in lesson content excepted).
 - Login `/login` GitHub-login style (2026-12-22): centered logo icon only top center, centered card, heading Sign in to RienCode, Google/GitHub buttons, Continue without login, small footer links, background `#0B121F`, surface `#242F40`, no sidebar, no guide text.
 
@@ -61,7 +62,6 @@ When a rule here conflicts with a generic design habit, this file wins.
 - **Every design fix = a brand-new homepage** until the user confirms one. Never reuse the previous site's style, layout, or composition. Each of the 20 inspiration sites gets its own fresh homepage.
 - **One specific font on the homepage:** Funnel Display only, for all English including code signs. No second font on the homepage (no Familjen Grotesk, no Google Sans, no Geist there).
 - **English only on the homepage for now.** No Khmer text on the homepage; focus English. (Lesson screen keeps English/Khmer.)
-- **No CTA at all.** No lesson/course/tab choice. Explore, attraction, wow. Inspire learning the code signs < > { } ; =.
 
 Airbnb-inspired layout, RienCode rules. Clean white, premium spacing, rounded panels, soft shadow. Copy the layout idea only — never Airbnb logo, text, or assets.
 
@@ -71,7 +71,6 @@ Airbnb-inspired layout, RienCode rules. Clean white, premium spacing, rounded pa
 - Language switch: Primer Octicons GlobeIcon 24 language icon + `EN · ខ្មែរ`.
 - Category row with real HTML5/CSS3/JS logos; other categories Primer Octicons 24.
 - Course cards: solid brand color, code text, lessons, XP, star, plain "View course" text. Whole card is the link.
-- Landing is attraction and exploration first: do not make the visitor choose a lesson, course or tab in the hero. No "Start Lesson" pressure. **No CTA at all** on landing (no Explore button, no Start Lesson). Wonder/attraction only; inspire learning code signs < > { } ; =. Courses are discovery lower down.
 - Responsive: PC first, phone works, no overflow at 360 / 390 / 768 / 1280.
 - Screenshot PC first (and phone) before any push. Wait for approval.
 
@@ -105,7 +104,6 @@ Airbnb-inspired layout, RienCode rules. Clean white, premium spacing, rounded pa
 - Live preview in a sandboxed iframe, same screen.
 - Actions: Check answer, Hint, Reset, Next lesson, Auto save (localStorage until login save exists).
 - English/Khmer toggle on the lesson.
-- Public: `/learn` opens with no login.
 
 ### Curriculum (estimates, standard order)
 
@@ -160,7 +158,6 @@ Airbnb-inspired layout, RienCode rules. Clean white, premium spacing, rounded pa
 
 ## 8. Quick Check Before Any Change
 
-1. Course still public, no login wall?
 2. Primary logo `public/logo-primary.png`, tight transparent crop, not distorted/cropped?
 3. Only brand 3 colors (+ white/gray, real language logos)?
 4. English Funnel Display headings + Familjen Grotesk body, no Inter, Khmer Google Sans `lang="km"` only, Geist Mono Highlight code only?
@@ -175,7 +172,6 @@ Airbnb-inspired layout, RienCode rules. Clean white, premium spacing, rounded pa
 - Entire main website (home `/`, `/learn`, `/login`, `/profile`) restructured into **Cloudflare Kumo UI** `@cloudflare/kumo` 2.19.1 + Tailwind 4, **all default everything**: default colors, radius, font (Inter), Sidebar + topbar shell (`components/KumoShell.tsx`), LayerCard, Button, Text, Badge. No custom theme, no Palace CSS on main pages.
 - **Kumo Ring double border v2 on all UI** (skill `~/workspace/custom-skills/kumo-ring/SKILL.md`): shared classes `.kumo-double`, `.kumo-double-dialog`, `.kumo-double-popup`, `.kumo-double-control` in `app/globals.css` `@layer components` only; glass outer line 1px, 3px gap, inner Kumo line 1px, soft drop. Kumo-native components count as covered. Logo itself never gets a ring/border (brand rule wins for the logo image).
 - Primary logo `public/logo-primary.png` (2026-12-22, supersedes old wordmark) in sidebar/login/profile with RienCode text beside it. Real HTML5/CSS3/JavaScript logos keep real colors.
-- Courses public, no login wall. Monaco lesson one screen Lesson | Code | Preview kept. Google/GitHub login kept.
 - Palace and site04-site20 variants preserved under `/variants/*` only.
 - Local only, screenshot PC first, push only on command.
 - Icons: **Cloudflare Kumo default Phosphor only** `@phosphor-icons/react`, default regular weight, default color (currentColor), standard size 16 controls/sidebar, 20 section/stats, no custom weight/size/color, everywhere sensible (sidebar, topbar, buttons, lesson actions, login, profile stats). Course cards/sidebar courses keep real HTML5/CSS3/JS logos, no icon replacing them.
@@ -187,14 +183,9 @@ Airbnb-inspired layout, RienCode rules. Clean white, premium spacing, rounded pa
 - Profile second screenshot sections: Free XP coins, Level Beginner progress, Weekly Streak saver, Academy Progress rows HTML/CSS/JavaScript/General percent bars, Modules In Progress cards, Favourite Modules cards real logos heart/bookmark Start Module.
 - Courses copy style: top tabs Modules/Paths/Certifications, Modules title All/Favourite, filters Categories/Difficulty/Tiers/Type/State/Status, module cards art real logos heart difficulty time XP Tier Free/Start; Paths Enroll Job Role Paths (Frontend Developer etc) + Skill Paths; Certifications cards. Kumo dark default double ring.
 - Resources `/resources` copy style: search, filter chips All/Cheatsheets/Guides/Glossary/Quizzes/Projects/Videos/Tools, featured card, grid cheatsheet cards HTML/CSS/JS real logos heart Learn More. Kumo dark double ring, sidebar nav.
-- Do NOT touch homepage `/` design (2026-12-22): user will hand homepage to another AI agent. Profile/courses/resources only.
 - Entire web background `#0B121F` in Kumo dark (2026-12-22): body/shell/sidebar canvas, homepage layout untouched.
 - Entire surface color `#242F40` in Kumo dark (2026-12-22): cards/sidebar/topbar/dialog/controls; page background stays `#0B121F`.
-- Homepage `/` blank only background `#0B121F` (2026-12-22), another agent designs later. Former homepage dashboard content moved to `/dashboard`; sidebar Dashboard/Learn/Profile/Settings.
 
-- No auth gate (2026-12-22): middleware.ts and lib/require-auth.ts removed; all pages public, login optional to save progress; login returns to callbackUrl (internal paths only, default /dashboard). Old logo favicon files/usages removed; only new primary logo favicon (`public/favicon.ico`, `app/icon.png`, `app/apple-icon.png`, brand copies).
 
 - Security holes skill `.agents/skills/security-holes/SKILL.md` (2026-12-22): audit 18 holes before push; CSRF same-origin on mutating APIs, server-fixed XP, lessonId pattern, settings whitelist, preview iframe sandbox allow-scripts only, security headers, no secrets in repo.
 
-- Homepage default valley (2026-12-22): user supplied RienCode-Preview HTML + valley image applied as original in `components/ValleyHome.tsx` + `app/valley-home.css` + `public/homepage-valley.png`; new primary logo icon + RienCode name; heading Learn to code with RienCode; no control buttons, no header menu; auto interactive parallax, pulses, glints, symbol cycle.
-- Strata logo effect (2026-12-22): contour crest draw animation + float + glow behind new primary logo center hero, auto, no controls.

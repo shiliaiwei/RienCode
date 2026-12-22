@@ -1,2 +1,2 @@
-import LearnScreen from "@/components/LearnScreen";
-export default async function LearnPage() { return <LearnScreen />; }
+import {redirect} from "next/navigation";
+export default function LearnPage(){redirect("/learn/html/1")}

@@ -43,7 +43,7 @@ export default function KumoShell({ title, children }: { title: string; children
                 {nav.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
-                      active={path === item.href}
+                      active={path === item.href || (item.href==="/dashboard" && path.startsWith("/dashboard/"))}
                       onClick={() => { window.location.href = item.href; }}
                     >
                       <item.icon size={16} />
@@ -63,7 +63,7 @@ export default function KumoShell({ title, children }: { title: string; children
                   { label: "JavaScript", logo: "/logos/javascript.svg", badge: "120" },
                 ].map((c) => (
                   <SidebarMenuItem key={c.label}>
-                    <SidebarMenuButton onClick={() => { window.location.href = "/learn"; }}>
+                    <SidebarMenuButton onClick={() => { window.location.href = "/courses/"+c.label.toLowerCase(); }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={c.logo} alt="" width={16} height={16} />
                       <span>{c.label}</span>
@@ -95,8 +95,8 @@ export default function KumoShell({ title, children }: { title: string; children
                 <Dialog.Close render={(props: any) => <Button variant="secondary" {...props}>Close</Button>} />
               </Dialog>
             </Dialog.Root>
-            <Link href="/learn"><Button variant="secondary"><Play size={16} />Open Lesson 1</Button></Link>
-            <Link href="/login"><Button variant="primary"><SignIn size={16} />Sign in</Button></Link>
+            <Link href="/dashboard"><Button variant="secondary"><Play size={16} />My learning</Button></Link>
+            <Link href="/profile"><Button variant="primary"><User size={16} />Profile</Button></Link>
           </header>
           <main className="min-w-0 flex-1">{children}</main>
         </div>

@@ -1,15 +1,10 @@
-# LiDAR Wireframe
+---
+name: lidar-wireframe
+description: RienCode interactive terrain, WebGL survey geometry, and language card art.
+---
+# LiDAR terrain and card art
+Follow ../riencode-learning/SKILL.md for the primary course design.
 
-LiDAR wireframe terrain visualization, point cloud landscape, topographic contour lines, neon cyan and white line art on black background, transmission towers with sagging power lines, winding river valley, industrial pipeline in foreground, digital elevation model, 3D terrain scanning aesthetic, data visualization style, technical blueprint illustration, glowing edges, ultra detailed, dark background, futuristic infrastructure mapping
+Use a true 3D survey model with black occluding faces, teal forest points, measured elevation contours, cutaway strata, a winding river and pipeline, white lattice towers with sagging cables and sparse lime signals. Use the existing procedural renderer in components/lidar/terrain.ts. Fit the survey bounds across viewport shapes, allow drag and arrow-key orbit, tap or Enter to pulse, keep vertical touch scrolling, pause offscreen, and honor reduced motion. Provide a locally rendered still for unavailable WebGL.
 
-Keywords: lidar, wireframe, point cloud, terrain, topographic, contour lines, neon cyan, black background, transmission tower, power lines, river valley, pipeline, digital elevation model, 3D scanning, data visualization, blueprint, glowing edges, infrastructure mapping
-
-## Apply RienCode homepage
-
-- Valley image as original hero background.
-- Neon cyan and lime contour crest logo effect, auto draw, float, glow.
-- Canvas glints, scan pulses, pointer parallax, automatic pulses.
-- No control buttons, no header menu.
-- Heading: Learn to code with RienCode.
-- New primary logo icon plus RienCode name.
-- No demo text, guide label, emoji, or symbol decoration. Code signs in lesson content excepted.
+Keep the hero free of controls. Extend the terrain language to each of the three course illustrations with a local HTML5, CSS3 or JavaScript mark, subtle depth, sampled ridgelines and rings. Avoid duplicate cards and avoid screenshots as site assets.

@@ -21,6 +21,7 @@ export const verificationTokens = pgTable("verificationToken", {
   identifier: text("identifier").notNull(), token: text("token").notNull(), expires: timestamp("expires", { mode: "date" }).notNull(),
 }, (t) => [primaryKey({ columns: [t.identifier, t.token] })]);
 export const progress = pgTable("progress", {
+  views: integer("views").notNull().default(0), attempts: integer("attempts").notNull().default(0), hints: integer("hints").notNull().default(0), runs: integer("runs").notNull().default(0), startedAt: timestamp("startedAt"), completedAt: timestamp("completedAt"),
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
   lessonId: text("lessonId").notNull(), completed: boolean("completed").notNull().default(false),
