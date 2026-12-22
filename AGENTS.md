@@ -1,3 +1,6 @@
+## 2026-12-22 leaderboard province dropdown (user)
+- Leaderboard city/province filter is one dropdown select only, default All Cambodia. Never list all provinces as chips/buttons.
+
 ## 2026-12-22 privacy (user)
 - Respect public/private choice, never override. Public leaderboard shows isPublic=true real users only. Private user never shown publicly.
 
