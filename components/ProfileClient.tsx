@@ -46,7 +46,7 @@ export default function ProfileClient({data}:{data:ProfileData}){
       setMsg(r.ok?"Profile saved.":"Saved on this device. Sign in to save to your account.");}
     catch{setMsg("Saved on this device.");}
   };
-  const initials=(f.name||"Learner").split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+  const initials=(f.name||"").split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
   const username=f.username||"learner";
   const levelXp=data.xp%100, levelTarget=100;
   const weeklyXp=data.daily.filter(d=>d.completed).reduce((a,d)=>a+d.xpEarned,0);
@@ -68,7 +68,7 @@ export default function ProfileClient({data}:{data:ProfileData}){
       :<div className="flex h-24 w-24 items-center justify-center rounded-full bg-[#272727]"><Text variant="heading" size="lg">{initials}</Text></div>}{data.streak>0&&<span className="avatar-fire" style={{right:-2,bottom:-2}}><Fire size={22} weight="fill" color="#FF9600"/></span>}</div>
       <div className="profile-identity">
         <div className="profile-name-row flex flex-wrap items-center gap-2">
-          <Text as="h1" variant="heading" size="lg">{f.name||"Learner"}</Text><LevelPin level={data.level}/>
+          <Text as="h1" variant="heading" size="lg">{f.name}</Text><LevelPin level={data.level}/>
           {data.provider==="github"?<MarkGithubIcon size={16}/>:data.provider==="google"?<img src="/logos/google.svg" alt="Google" width={16} height={16}/>:null}
         </div>
         <span className="profile-username">@{username}</span>

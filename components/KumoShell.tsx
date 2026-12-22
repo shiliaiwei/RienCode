@@ -55,19 +55,19 @@ export default function KumoShell({ title, children }: { title: string; children
               </SidebarMenu>
             </SidebarGroup>
           </SidebarContent>
-          <SidebarFooter>
+          {user && <SidebarFooter>
             <div className="flex items-center gap-2 px-2">
-              <span className="level-avatar level-avatar-sm" style={{"--ring":ringColor(user?.level||1)} as React.CSSProperties}>{user?.image ? <img src={user.image} alt="" /> : <User size={20} />}</span>
-              <span className="sidebar-footer-text grid gap-1"><strong>{user?.name || "Learner"}</strong>{user ? <small>Signed in</small> : <small>Guest</small>}</span>
+              <span className="level-avatar level-avatar-sm" style={{"--ring":ringColor(user.level||1)} as React.CSSProperties}>{user.image ? <img src={user.image} alt="" /> : <User size={20} />}</span>
+              <span className="sidebar-footer-text grid gap-1"><strong>{user.name}</strong><small>Signed in</small></span>
             </div>
-          </SidebarFooter>
+          </SidebarFooter>}
         </Sidebar>
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex h-12 items-center gap-3 border-b border-kumo-line bg-kumo-base px-4">
             <SidebarTrigger aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"} title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"} className="sidebar-collapse-trigger" />
             <Text as="span" variant="heading">{title}</Text>
             <span className="flex-1" />
-            <Dialog.Root>
+            {user && <><Dialog.Root>
               <Dialog.Trigger render={(props: any) => <Button variant="ghost" aria-label="Settings" title="Settings" className="yt-tooltip topbar-icon-only" data-tip="Settings" {...props}><Gear size={28} /></Button>} />
               <Dialog className="kumo-double-dialog p-6">
                 <Dialog.Title>Settings</Dialog.Title>
@@ -76,7 +76,7 @@ export default function KumoShell({ title, children }: { title: string; children
                 <Dialog.Close render={(props: any) => <Button variant="secondary" {...props}>Close</Button>} />
               </Dialog>
             </Dialog.Root>
-            <Link href="/profile" aria-label="Profile" title="Profile" className="yt-tooltip topbar-icon-only topbar-avatar" data-tip="Profile">{user?.image?<img src={user.image} alt=""/>:<User size={28}/>}</Link>
+            <Link href="/profile" aria-label="Profile" title="Profile" className="yt-tooltip topbar-icon-only topbar-avatar" data-tip="Profile">{user.image?<img src={user.image} alt=""/>:<User size={28}/>}</Link></>}
           </header>
           <main className="min-w-0 flex-1">{children}</main>
         </div>

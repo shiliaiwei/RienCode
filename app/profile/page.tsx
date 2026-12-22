@@ -11,16 +11,18 @@ import {
   userBadges,
   users,
 } from "@/lib/db/schema";
+import { redirect } from "next/navigation";
 import KumoShell from "@/components/KumoShell";
 import ProfileClient, { type ProfileData } from "@/components/ProfileClient";
 
 export default async function ProfilePage() {
   const session = await auth();
+  if (!session?.user?.id) redirect("/login?callbackUrl=%2Fprofile");
   const data: ProfileData = {
     league: { alias: "", city: "", school: "" },
-    owner: session?.user?.id || "guest",
+    owner: session.user.id,
     signedIn: !!session?.user?.id,
-    name: session?.user?.name ?? "Learner",
+    name: session.user.name ?? "",
     email: session?.user?.email ?? "",
     image: session?.user?.image ?? "",
     provider: "",

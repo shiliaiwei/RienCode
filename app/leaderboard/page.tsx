@@ -1,141 +1,133 @@
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { auth } from "@/auth";
-import { users } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
 import { cities } from "@/lib/league";
 import KumoShell from "@/components/KumoShell";
+import LiveRefresh from "@/components/LiveRefresh";
+
 export const dynamic = "force-dynamic";
-const tabs = ["Points", "Rewards", "Claims", "Cities", "Schools", "Leagues"];
+export const revalidate = 0;
+
 type Row = {
-  label: string;
-  points: number;
+  name: string;
+  image: string | null;
+  city: string | null;
+  school: string | null;
+  xp: number;
+  level: number;
+  streak: number;
   rewards: number;
   claims: number;
-  members: number;
-  level: number;
 };
+
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ by?: string }>;
+  searchParams: Promise<{ city?: string }>;
 }) {
-  const by = (await searchParams).by || "Points";
-  const active = tabs.includes(by) ? by : "Points";
-  const metric =
-    active === "Rewards"
-      ? "rewards"
-      : active === "Claims"
-        ? "claims"
-        : "points";
-  const group =
-    active === "Cities"
-      ? sql`city`
-      : active === "Schools"
-        ? sql`lower(school)`
-        : active === "Leagues"
-          ? sql`division`
-          : null;
-  const label = active === "Schools" ? sql`min(school)` : (group ?? sql`alias`);
-  const session = await auth();
-  if (db && session?.user?.id) { try { const [me] = await db.select().from(users).where(eq(users.id, session.user.id)).limit(1);
-    if (me && !me.leagueAlias) await db.update(users).set({ leagueAlias: me.username || me.name || "Learner", leagueCity: me.leagueCity || "Phnom Penh" }).where(eq(users.id, me.id));
-  } catch {} }
-  let rows: Row[] = [],
-    offline = !db;
-  let totals = { members: 0, points: 0, rewards: 0, claims: 0 };
-  if (db)
+  const cityParam = (await searchParams).city || "";
+  const city = cities.includes(cityParam) ? cityParam : "";
+  let rows: Row[] = [];
+  let totals: { members: number; xp: number } | null = null;
+  let placeCounts: { city: string; members: number }[] = [];
+  let offline = !db;
+  if (db) {
     try {
-      const members = sql`WITH members AS (
- SELECT u.id, u."leagueAlias" alias,u."leagueCity" city,u."leagueSchool" school,u.xp points,u.level,
- CASE WHEN u.level>=10 THEN 'Master' WHEN u.level>=7 THEN 'Expert' WHEN u.level>=5 THEN 'Elite' WHEN u.level>=3 THEN 'Pro' WHEN u.level>=2 THEN 'Explorer' ELSE 'Beginner' END division,
- coalesce(sum(p.steps),0)::int rewards,count(p."claimedAt")::int claims
- FROM "user" u LEFT JOIN progress p ON u.id=p."userId"
- WHERE u."leagueAlias" IS NOT NULL AND u."leagueCity" IN (${sql.join(
-   cities.map((c) => sql`${c}`),
-   sql`,`,
- )}) GROUP BY u.id)`;
-      const sums = sql`count(*)::int members,coalesce(sum(points),0)::int points,coalesce(sum(rewards),0)::int rewards,coalesce(sum(claims),0)::int claims`;
-      const [total, list] = await db.batch([
-        db.execute(sql`${members} SELECT ${sums} FROM members`),
-        db.execute(sql`${members} SELECT ${label} AS label, ${sums}, max(level) AS level FROM members
- ${active === "Schools" ? sql`WHERE school IS NOT NULL` : sql``} GROUP BY ${group ?? sql`id,alias`}
- ORDER BY ${sql.identifier(metric)} DESC,label LIMIT 30`),
+      const filter = city ? sql`WHERE u."leagueCity" = ${city}` : sql``;
+      const [total, list, places] = await db.batch([
+        db.execute(sql`SELECT count(*)::int members, coalesce(sum(u.xp),0)::int xp FROM "user" u ${filter}`),
+        db.execute(sql`
+          SELECT coalesce(nullif(u."leagueAlias",''), nullif(u.username,''), u.name) AS name,
+                 u.image, u."leagueCity" AS city, u."leagueSchool" AS school,
+                 u.xp, u.level, u.streak,
+                 coalesce(sum(p.steps),0)::int AS rewards,
+                 count(p."claimedAt")::int AS claims
+          FROM "user" u LEFT JOIN progress p ON u.id = p."userId"
+          ${filter}
+          GROUP BY u.id
+          HAVING coalesce(nullif(u."leagueAlias",''), nullif(u.username,''), u.name) IS NOT NULL
+          ORDER BY u.xp DESC, u.level DESC, name
+          LIMIT 100`),
+        db.execute(sql`
+          SELECT u."leagueCity" AS city, count(*)::int members
+          FROM "user" u
+          WHERE u."leagueCity" IS NOT NULL AND u."leagueCity" <> ''
+          GROUP BY u."leagueCity" ORDER BY members DESC, city`),
       ]);
-      totals = total.rows[0] as typeof totals;
+      totals = total.rows[0] as unknown as { members: number; xp: number };
       rows = list.rows as Row[];
+      placeCounts = places.rows as typeof placeCounts;
     } catch {
       offline = true;
     }
+  }
+  const countFor = (c: string) => placeCounts.find((p) => p.city === c)?.members;
   return (
     <KumoShell title="Leaderboard">
+      <LiveRefresh />
       <main className="mx-auto grid w-full max-w-4xl gap-6 px-5 py-8">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="flex items-center gap-3 text-3xl font-semibold"><img src="/flags/cambodia.svg" alt="Cambodia flag" width={54} height={36} className="cambodia-flag"/>Cambodia league · Auto-joined</h1>
-          <Link className="reward-claim-text underline" href="/profile">
-            My rewards & membership
-          </Link>
+          <h1 className="flex items-center gap-3 text-3xl font-semibold">
+            <img src="/flags/cambodia.svg" alt="Cambodia flag" width={54} height={36} className="cambodia-flag" />
+            Cambodia leaderboard
+          </h1>
+          <span className="reward-claim-text">{city || "All Cambodia"}</span>
         </header>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {Object.entries(totals).map(([k, n]) => (
-            <div
-              key={k}
-              className="reward-claim-text rounded-xl border border-kumo-line bg-kumo-base p-4 capitalize"
-            >
-              <strong className="block text-2xl">
-                {offline ? "—" : n.toLocaleString()}
-              </strong>
-              {k}
-            </div>
-          ))}
+
+        <div className="grid grid-cols-2 gap-3">
+          <div className="reward-claim-text rounded-xl border border-kumo-line bg-kumo-base p-4">
+            <strong className="block text-2xl">{offline || !totals ? "—" : totals.members.toLocaleString()}</strong>
+            Real members
+          </div>
+          <div className="reward-claim-text rounded-xl border border-kumo-line bg-kumo-base p-4">
+            <strong className="block text-2xl">{offline || !totals ? "—" : totals.xp.toLocaleString()}</strong>
+            Total XP
+          </div>
         </div>
-        <nav className="flex flex-wrap gap-2">
-          {tabs.map((t) => (
+
+        <nav aria-label="City and province filter" className="flex flex-wrap gap-2">
+          <Link
+            aria-current={!city ? "page" : undefined}
+            className={"leaderboard-tab rounded-full border border-kumo-line px-4 py-2 " + (!city ? "logo-active-tab" : "")}
+            href="/leaderboard"
+          >
+            All Cambodia
+          </Link>
+          {cities.map((c) => (
             <Link
-              key={t}
-              aria-current={t === active ? "page" : undefined}
-              className={
-                "leaderboard-tab rounded-full border border-kumo-line px-4 py-2 " +
-                (active === t ? "logo-active-tab" : "")
-              }
-              href={"/leaderboard?by=" + t}
+              key={c}
+              aria-current={city === c ? "page" : undefined}
+              className={"leaderboard-tab rounded-full border border-kumo-line px-4 py-2 " + (city === c ? "logo-active-tab" : "")}
+              href={"/leaderboard?city=" + encodeURIComponent(c)}
             >
-              {t}
+              {c}{countFor(c) ? ` · ${countFor(c)}` : ""}
             </Link>
           ))}
         </nav>
+
         <section className="rounded-xl border border-kumo-line bg-kumo-base p-5">
-          <h2 className="mb-4 text-xl font-semibold">
-            Top {active.toLowerCase()}
-          </h2>
+          <h2 className="mb-4 text-xl font-semibold">Top learners{city ? ` in ${city}` : ""}</h2>
           {offline
             ? "Rankings unavailable."
             : !rows.length
-              ? "No entries yet."
+              ? "No real members yet."
               : rows.map((r, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-4 border-t border-kumo-line py-4"
-                  >
-                    <span>{i + 1}</span>
+                  <div key={r.name + i} className="flex items-center gap-4 border-t border-kumo-line py-4">
+                    <span className="w-8 text-center font-bold">{i + 1}</span>
+                    {r.image ? (
+                      <img src={r.image} alt="" width={44} height={44} style={{ borderRadius: "50%", objectFit: "cover", height: 44 }} />
+                    ) : (
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#272727] font-bold">
+                        {r.name.slice(0, 1).toUpperCase()}
+                      </span>
+                    )}
                     <div className="min-w-0 flex-1 break-words">
-                      <strong className="reward-claim-text">{r.label}</strong>
+                      <strong className="reward-claim-text">{r.name}</strong>
                       <div className="text-sm">
-                        {group
-                          ? r.members +
-                            (r.members === 1 ? " member" : " members")
-                          : "Level " + r.level}
+                        {[r.city, r.school, `Level ${r.level}`, `${r.streak} day streak`].filter(Boolean).join(" · ")}
                       </div>
                     </div>
-                    <strong className="reward-claim-text">
-                      {r[metric].toLocaleString()}{" "}
-                      {metric === "points"
-                        ? "XP"
-                        : r[metric] === 1
-                          ? metric.slice(0, -1)
-                          : metric}
-                    </strong>
+                    <strong className="reward-claim-text">{r.xp.toLocaleString()} XP</strong>
                   </div>
                 ))}
         </section>

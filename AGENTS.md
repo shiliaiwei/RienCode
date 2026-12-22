@@ -1,3 +1,7 @@
+## 2026-12-22 real data only (user, supersedes guest/demo UI)
+- Never demo/test/guest user, demo data, invented numbers/text in production. Real signed-in user and real DB data only. No Learner/Guest fallback, no default city.
+- Leaderboard `/leaderboard` public, real DB realtime, filter city/province. Dashboard/profile real signed-in only.
+
 ## 2026-12-22 Cambodia flag + sidebar bigger (user)
 - Real Cambodia flag icon `public/flags/cambodia.svg` beside Cambodia league/region. Sidebar Dashboard/Courses/Leaderboard icon 36px, title 21px, gap/padding bigger, row 64px.
 
