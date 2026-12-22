@@ -39,15 +39,17 @@ export default function ProfileClient({data}:{data:ProfileData}){
   const [editing,setEditing]=useState("");
   const [msg,setMsg]=useState(""); const [favs,setFavs]=useState<string[]>([]);
   const [f,setF]=useState({name:data.name,username:data.username,location:data.location,summary:data.summary,socials:data.socials,interests:data.interests,skills:data.skills,toolstack:data.toolstack,certifications:data.certifications,isPublic:data.isPublic});
-  useEffect(()=>{try{const s=JSON.parse(localStorage.getItem(profileKey)||"{}");setF(v=>({...v,...s}));setFavs(JSON.parse(localStorage.getItem(favoritesKey)||"[]"));}catch{}},[]);
+  useEffect(()=>{try{setFavs(JSON.parse(localStorage.getItem(favoritesKey)||"[]"));}catch{}},[]);
   const save=async(patch:Partial<typeof f>)=>{
-    const next={...f,...patch}; setF(next); localStorage.setItem(profileKey,JSON.stringify(next)); setEditing("");
+    const next={...f,...patch};
     try{const r=await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(next)});
-      setMsg(r.ok?"Profile saved.":"Saved on this device. Sign in to save to your account.");}
-    catch{setMsg("Saved on this device.");}
+      if(r.status===409){setMsg("Username already taken. Choose another.");return;}
+      if(!r.ok){setMsg("Profile not saved. Sign in and try again.");return;}
+      setF(next); localStorage.setItem(profileKey,JSON.stringify(next)); setEditing(""); setMsg("Profile saved.");}
+    catch{setMsg("Profile not saved. Try again.");}
   };
   const initials=(f.name||"").split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
-  const username=f.username||"learner";
+  const username=f.username||"claiming";
   const levelXp=data.xp%100, levelTarget=100;
   const weeklyXp=data.daily.filter(d=>d.completed).reduce((a,d)=>a+d.xpEarned,0);
   const weeks=Math.floor(data.streak/7);
@@ -77,7 +79,7 @@ export default function ProfileClient({data}:{data:ProfileData}){
       <span className="flex-1"/>
       <div className="flex flex-wrap gap-2">
         {data.signedIn?<>
-          <Button variant="secondary" onClick={()=>setEditing(editing==="header"?"":"header")}><PencilSimple size={16}/>Edit</Button>
+          <Button variant="secondary" onClick={()=>{setEditing(editing==="header"?"":"header");setTimeout(()=>document.getElementById("edit-profile-form")?.scrollIntoView({behavior:"smooth",block:"center"}),50);}}><PencilSimple size={16}/>Edit profile</Button>
           <Button variant={f.isPublic?"primary":"secondary"} onClick={()=>save({isPublic:!f.isPublic})}><Globe size={16}/>{f.isPublic?"Profile is public":"Make your profile public"}</Button>
         </>:<Link href="/login"><Button variant="primary"><SignIn size={16}/>Sign in</Button></Link>}
         <Button variant="ghost" aria-label="More"><DotsThree size={16}/></Button>
@@ -109,7 +111,7 @@ export default function ProfileClient({data}:{data:ProfileData}){
         </div>);})}
     </div></LayerCard>
     {data.signedIn&&<RewardsPanel data={data}/> }
-    {editing==="header"?<LayerCard className="kumo-double mt-4 p-4"><div className="grid gap-3 md:grid-cols-3">
+    {editing==="header"?<LayerCard id="edit-profile-form" className="kumo-double mt-4 p-4"><div className="grid gap-3 md:grid-cols-3">
       <Input aria-label="Name" placeholder="Name" value={f.name} onChange={(e:any)=>setF({...f,name:e.target.value})}/>
       <Input aria-label="Username" placeholder="Username" value={f.username} onChange={(e:any)=>setF({...f,username:e.target.value})}/>
       <Input aria-label="Location" placeholder="Location" value={f.location} onChange={(e:any)=>setF({...f,location:e.target.value})}/>

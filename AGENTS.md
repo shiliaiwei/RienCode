@@ -1,3 +1,8 @@
+## 2026-12-22 level label/username/edit profile (user)
+- Level label: moving ring animation in logo blue/cyan, no tier icon, no shadow.
+- Username: auto short random default claimed unique for signed-in user with no username; user can edit, taken username rejected.
+- Edit profile button opens working profile edit form and saves to account.
+
 ## 2026-12-22 leaderboard province dropdown (user)
 - Leaderboard city/province filter is one dropdown select only, default All Cambodia. Never list all provinces as chips/buttons.
 

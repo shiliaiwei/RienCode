@@ -168,3 +168,11 @@ iframe { border: 0; width: 100%; height: 100%; background: #ffffff; }
 .yt-nav-label{font-size:21px!important}
 [data-sidebar="sidebar"][data-state="collapsed"] .yt-nav-item svg{width:36px!important;height:36px!important}
 [data-sidebar="sidebar"][data-state="collapsed"] .yt-nav-item>div{width:36px!important;min-width:36px!important;max-width:36px!important}
+
+/* Level label moving logo ring, no tier icon (2026-12-22) */
+.level-pin{padding:6px 14px!important}
+.level-pin-sm{padding:4px 10px!important}
+.level-pin-lg{padding:8px 16px!important}
+.profile-name-row .level-pin{padding:5px 14px!important}
+.level-pin::before{padding:2px;background:conic-gradient(from var(--fire-angle),transparent 0deg,#00D5C8 35deg,#006FE8 75deg,#00D5C8 105deg,transparent 150deg,transparent 360deg);animation:fire-loop 3.5s linear infinite}
+@media(prefers-reduced-motion:reduce){.level-pin::before{animation:none}}

@@ -52,6 +52,30 @@ export default async function ProfilePage() {
         .from(users)
         .where(eq(users.id, session.user.id))
         .limit(1);
+      if (u && !u.username) {
+        for (let i = 0; i < 20 && !u.username; i++) {
+          const candidate =
+            "rc" +
+            Math.random().toString(36).slice(2, 8).replace(/[^a-z0-9]/g, "x");
+          const [taken] = await db
+            .select({ id: users.id })
+            .from(users)
+            .where(sql`lower(${users.username}) = ${candidate}`)
+            .limit(1);
+          if (taken) continue;
+          const claimed = await db
+            .update(users)
+            .set({ username: candidate })
+            .where(
+              and(
+                eq(users.id, session.user.id),
+                sql`(${users.username} IS NULL OR ${users.username} = '')`,
+              ),
+            )
+            .returning({ username: users.username });
+          if (claimed[0]?.username) u.username = claimed[0].username;
+        }
+      }
       if (u)
         Object.assign(data, {
           league: {
