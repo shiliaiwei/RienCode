@@ -176,3 +176,22 @@ iframe { border: 0; width: 100%; height: 100%; background: #ffffff; }
 .profile-name-row .level-pin{padding:5px 14px!important}
 .level-pin::before{padding:2px;background:conic-gradient(from var(--fire-angle),transparent 0deg,#00D5C8 35deg,#006FE8 75deg,#00D5C8 105deg,transparent 150deg,transparent 360deg);animation:fire-loop 3.5s linear infinite}
 @media(prefers-reduced-motion:reduce){.level-pin::before{animation:none}}
+
+/* Branded leaderboard dropdown + landscape settings (2026-12-22) */
+.leaderboard-filter{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;z-index:30}
+.leaderboard-select{display:inline-flex;align-items:center;gap:10px;min-width:240px;justify-content:space-between;padding:12px 16px;border-radius:999px;border:1.5px solid #00D5C8;background:linear-gradient(90deg,#006FE8,#0080F0);color:#fff;font-weight:800;box-shadow:none}
+.leaderboard-select img,.leaderboard-country img{border-radius:3px}
+.leaderboard-menu{position:absolute;top:calc(100% + 8px);left:118px;width:min(340px,92vw);max-height:420px;overflow:auto;padding:8px;border-radius:18px;border:1.5px solid #00D5C8;background:#121212;color:#F1F1F1;box-shadow:none}
+.leaderboard-country{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#00D5C8}
+.leaderboard-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:10px 12px;border-radius:12px;text-align:left;font-weight:650;color:#F1F1F1}
+.leaderboard-menu button:hover{background:#272727}
+.leaderboard-menu button.active{background:#006FE8;color:#fff}
+.leaderboard-menu button svg:last-child{margin-left:auto}
+.settings-dialog{width:min(980px,94vw)!important;max-width:980px!important;max-height:92vh;overflow:auto;background:#0F0F0F!important;border:1.5px solid #00D5C8!important;box-shadow:none!important}
+.settings-dialog:focus,.settings-dialog:focus-visible{outline:2px solid #00D5C8;outline-offset:3px}
+body:has(.settings-dialog){background:#000}
+div:has(>.settings-dialog){background:rgba(0,0,0,.82)!important;backdrop-filter:blur(3px)}
+.settings-form-card{box-shadow:none!important}
+.settings-form-grid{display:grid;gap:20px}
+@media(min-width:760px){.settings-form-grid{grid-template-columns:1fr 1fr}.settings-form-grid>*:first-child,.settings-form-grid>*:nth-last-child(-n+3){grid-column:1/-1}}
+@media(max-width:640px){.leaderboard-menu{left:0}}

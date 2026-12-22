@@ -1,3 +1,8 @@
+## 2026-12-22 branded dropdown/settings dialog (user)
+- Leaderboard city/province branded dropdown grouped by country for future countries, default All Cambodia, no extra Select button, select auto-applies.
+- Level label follows full name everywhere user name shows.
+- Settings dialog landscape wide, dark backdrop focus, no shadow.
+
 ## 2026-12-22 level label/username/edit profile (user)
 - Level label: moving ring animation in logo blue/cyan, no tier icon, no shadow.
 - Username: auto short random default claimed unique for signed-in user with no username; user can edit, taken username rejected.

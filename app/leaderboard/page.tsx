@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { cities } from "@/lib/league";
 import KumoShell from "@/components/KumoShell";
 import LiveRefresh from "@/components/LiveRefresh";
+import LeaderboardFilter from "@/components/LeaderboardFilter";
+import LevelPin from "@/components/LevelPin";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -84,28 +86,7 @@ export default async function Page({
           </div>
         </div>
 
-        <form action="/leaderboard" className="flex flex-wrap items-center gap-3">
-          <label htmlFor="leaderboard-city" className="reward-claim-text">
-            City / Province
-          </label>
-          <select
-            id="leaderboard-city"
-            name="city"
-            defaultValue={city}
-            aria-label="Select city or province"
-            className="leaderboard-tab min-w-56 rounded-full border border-kumo-line bg-[#121212] px-5 py-3 font-bold text-white outline-none focus:border-[#00D5C8]"
-          >
-            <option value="">All Cambodia</option>
-            {cities.map((c) => (
-              <option key={c} value={c}>
-                {c}{countFor(c) ? ` · ${countFor(c)}` : ""}
-              </option>
-            ))}
-          </select>
-          <button type="submit" className="leaderboard-tab logo-active-tab rounded-full border border-kumo-line px-5 py-3 font-bold">
-            Select
-          </button>
-        </form>
+        <LeaderboardFilter city={city} counts={Object.fromEntries(placeCounts.map((p) => [p.city, p.members]))} />
 
         <section className="rounded-xl border border-kumo-line bg-kumo-base p-5">
           <h2 className="mb-4 text-xl font-semibold">Top learners{city ? ` in ${city}` : ""}</h2>
@@ -124,7 +105,7 @@ export default async function Page({
                       </span>
                     )}
                     <div className="min-w-0 flex-1 break-words">
-                      <strong className="reward-claim-text">{r.name}</strong>
+                      <span className="flex flex-wrap items-center gap-2"><strong className="reward-claim-text">{r.name}</strong><LevelPin level={r.level} size="sm" /></span>
                       <div className="text-sm">
                         {[r.city, r.school, `Level ${r.level}`, `${r.streak} day streak`].filter(Boolean).join(" · ")}
                       </div>

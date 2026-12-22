@@ -28,6 +28,9 @@ export const cities = [
   "Chbar Mon",
   "Koh Rong",
 ];
+export const countries = [
+  { code: "KH", name: "Cambodia", flag: "/flags/cambodia.svg", cities },
+] as const;
 export const levelTiers = [
   { min: 1, name: "Beginner", metal: "Bronze", color: "#CD7F32" },
   { min: 2, name: "Explorer", metal: "Silver", color: "#C0C0C0" },

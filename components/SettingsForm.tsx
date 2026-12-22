@@ -13,7 +13,7 @@ export default function SettingsForm({initialName="",provider=""}:{initialName?:
  const save=async()=>{ localStorage.setItem("riencode:settings",JSON.stringify({lang,goal,notify,twoFactor}));
    try{ const r=await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,username})});
      setMsg(r.ok?"Settings saved.":"Settings saved on this device. Sign in to save your name."); }catch{setMsg("Settings saved on this device.");} };
- return <LayerCard className="kumo-double p-8"><div className="grid gap-5">
+ return <LayerCard className="kumo-double settings-form-card p-8"><div className="settings-form-grid">
   <div className="flex items-center gap-2"><Gear size={20}/><Text variant="heading" size="lg">Personal settings</Text></div>
   <div className="grid gap-2"><Text variant="secondary" size="sm"><UserCircle size={16}/> Profile name</Text>
    <Input aria-label="Profile name" placeholder="Your name" value={name} onChange={(e:any)=>setName(e.target.value)} /></div>

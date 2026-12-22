@@ -9,6 +9,7 @@ import {
 } from "@cloudflare/kumo";
 import { Gear, GraduationCap, House, Trophy, User } from "@phosphor-icons/react";
 import SettingsForm from "@/components/SettingsForm";
+import LevelPin from "@/components/LevelPin";
 import { levelTier } from "@/lib/league";
 
 const ringColor=(l:number)=>levelTier(l).color;
@@ -58,7 +59,7 @@ export default function KumoShell({ title, children }: { title: string; children
           {user && <SidebarFooter>
             <div className="flex items-center gap-2 px-2">
               <span className="level-avatar level-avatar-sm" style={{"--ring":ringColor(user.level||1)} as React.CSSProperties}>{user.image ? <img src={user.image} alt="" /> : <User size={20} />}</span>
-              <span className="sidebar-footer-text grid gap-1"><strong>{user.name}</strong><small>Signed in</small></span>
+              <span className="sidebar-footer-text grid gap-1"><span className="flex flex-wrap items-center gap-2"><strong>{user.name}</strong><LevelPin level={user.level||1} size="sm"/></span><small>Signed in</small></span>
             </div>
           </SidebarFooter>}
         </Sidebar>
@@ -69,7 +70,7 @@ export default function KumoShell({ title, children }: { title: string; children
             <span className="flex-1" />
             {user && <><Dialog.Root>
               <Dialog.Trigger render={(props: any) => <Button variant="ghost" aria-label="Settings" title="Settings" className="yt-tooltip topbar-icon-only" data-tip="Settings" {...props}><Gear size={28} /></Button>} />
-              <Dialog className="kumo-double-dialog p-6">
+              <Dialog className="kumo-double-dialog settings-dialog p-6">
                 <Dialog.Title>Settings</Dialog.Title>
                 
                 <SettingsForm />
