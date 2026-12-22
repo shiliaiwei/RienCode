@@ -1,6 +1,7 @@
 import { lessonIndex } from "@/lib/path";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { auth } from "@/auth";
+import { randomBytes } from "crypto";
 import { db, hasDatabase } from "@/lib/db";
 import {
   accounts,
@@ -56,7 +57,11 @@ export default async function ProfilePage() {
         for (let i = 0; i < 20 && !u.username; i++) {
           const candidate =
             "rc" +
-            Math.random().toString(36).slice(2, 8).replace(/[^a-z0-9]/g, "x");
+            randomBytes(4)
+              .readUInt32BE(0)
+              .toString(36)
+              .padStart(6, "0")
+              .slice(0, 6);
           const [taken] = await db
             .select({ id: users.id })
             .from(users)
