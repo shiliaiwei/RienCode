@@ -1,7 +1,8 @@
-import { boolean, integer, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { jsonb, index, boolean, integer, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
 
 export const users = pgTable("user", {
+  leagueAlias: text("leagueAlias"), leagueCity: text("leagueCity"), leagueSchool: text("leagueSchool"),
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   name: text("name"), email: text("email").unique(), emailVerified: timestamp("emailVerified", { mode: "date" }),
   image: text("image"), xp: integer("xp").notNull().default(0), level: integer("level").notNull().default(1),
@@ -21,6 +22,9 @@ export const verificationTokens = pgTable("verificationToken", {
   identifier: text("identifier").notNull(), token: text("token").notNull(), expires: timestamp("expires", { mode: "date" }).notNull(),
 }, (t) => [primaryKey({ columns: [t.identifier, t.token] })]);
 export const progress = pgTable("progress", {
+  files: jsonb("files").$type<{html:string;css:string;javascript:string}>(), draftAt: timestamp("draftAt"),
+  readingSeconds: integer("readingSeconds").notNull().default(0), practiceSeconds: integer("practiceSeconds").notNull().default(0), timedAt: timestamp("timedAt"),
+  steps: integer("steps").notNull().default(0), claimedAt: timestamp("claimedAt"),
   views: integer("views").notNull().default(0), attempts: integer("attempts").notNull().default(0), hints: integer("hints").notNull().default(0), runs: integer("runs").notNull().default(0), startedAt: timestamp("startedAt"), completedAt: timestamp("completedAt"),
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -41,3 +45,13 @@ export const userBadges = pgTable("user_badge", {
   badgeId: text("badgeId").notNull().references(() => badges.id, { onDelete: "cascade" }),
   earnedAt: timestamp("earnedAt").defaultNow().notNull(),
 }, (t) => [primaryKey({ columns: [t.userId, t.badgeId] })]);
+
+export const activity = pgTable("learning_activity", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  target: text("target").notNull(),
+  timedAt: timestamp("timedAt").defaultNow().notNull(),
+  seconds: integer("seconds").notNull().default(0),
+  action: text("action").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull()
+}, (t) => [index("activity_user_date").on(t.userId,t.createdAt)]);

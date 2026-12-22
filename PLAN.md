@@ -1,66 +1,27 @@
-# RienCode Plan
+# RienCode learning plan
 
-- Name: RienCode
-- Domain: https://riencode.eu.cc
-- Type: Code learning platform, practice environment
-- Language: English + Khmer
-- Theme: VS Code dark
-- View: PC first, responsive phone
+RienCode teaches HTML, CSS and JavaScript through short lessons and hands-on practice. It uses the Next.js App Router, Auth.js, Drizzle and Neon Postgres.
 
-## Stack
+## Learning flow
 
-- Framework: Next.js + TypeScript
-- Hosting: Vercel
-- Database: Neon Postgres on Vercel
-- ORM: Drizzle
-- Editor: Monaco Editor, VS Code color, line numbers, pretty print, autocomplete, snippets
-- Preview: Sandbox iframe, live preview, no screen switch
-- Login: Google + GitHub, Auth.js
+1. Keep the interactive LiDAR homepage free of toolbars. Show three course cards with 60 HTML, 80 CSS and 120 JavaScript lessons.
+2. Let anyone open the course list, read a definition and see an example. Sign in through Google or GitHub to open the selected dashboard workspace.
+3. Show one mission at the top. Keep the definition and example in Hint. Put the editor and preview side by side on desktop and stack them on phones.
+4. Switch between HTML, CSS and JS without losing a draft. Use CodeMirror for color, line numbers, snippets and completion. Make the split draggable and keyboard adjustable. Test responsive code using fit, phone and desktop widths.
+5. Preview HTML and CSS on edit. Run JavaScript in the sandbox only after the learner starts it. Grade the lesson file on the server without executing it. Check automatically after edits and provide a manual check.
+6. Celebrate new progress once. Award 5 XP for each of two missions, then offer one 5 XP lesson bonus. Advance a level every 100 XP. Respect muted sound and reduced motion.
+7. Resume saved files from My learning. Show the learner’s active reading and practice totals, history, XP, avatar ring and group badges. Offer opt-in Cambodia rankings by points, rewards, claims, city, school and level.
 
-## One Screen Learning
+## Activity and privacy
 
-- Left: Lesson, definition, step
-- Center: Code editor
-- Right: Live preview
-- Actions: Check answer, Hint, Reset, Next lesson, Auto save
+Keep learning records private to the session owner. Store the latest draft for each lesson and the time and type of learning actions. Count active time separately for lessons, practice and other signed-in pages. Store page names from a fixed list. Exclude login, search terms and query strings. Stop counting in the background and after one minute of inactivity. Do not collect individual keystrokes or mouse coordinates. Keep public rankings separate from account names and email addresses.
 
-## Lessons, Standard Order
+## Release checks
 
-- HTML: 7 groups, about 60 lessons: Basic, Text, Links/Images, Tables/Lists, Forms, Media, Advanced
-- CSS: 8 groups, about 80 lessons: Basic, Text, Box, Layout, Flex, Grid, Responsive, Animation
-- JavaScript: 9 groups, about 120 lessons: Basic, Data, Function, Object, Array, DOM, Event, Async, Advanced
-- Start: HTML only first
+- Validate every lesson, signed-out access, login return paths, draft recovery and one-time rewards.
+- Exercise desktop and phone layouts, resizing, live output, sound and reduced motion.
+- Verify the migrations, TypeScript, production build and GitHub checks. Verify production login with configured OAuth providers when accessible.
 
-## Student Record
+## Later
 
-- Tables: users, lessons, progress, daily_practice, badges, user_badges
-- Profile: Name, photo, level, XP, streak
-- Progress: Lesson done, score, code saved, last practice
-- Daily: Practice today, streak count, reward claim
-
-## Reward
-
-- XP per lesson, level up
-- Badge icon per group finish
-- Profile label, leaderboard, certificate later
-
-## User Need / SEO
-
-- Search lesson, bookmark, dark mode
-- SEO lesson pages, sitemap, fast page
-- Khmer explanation, simple English
-
-## DNS
-
-- Nameservers set to Vercel: ns1.vercel-dns.com, ns2.vercel-dns.com
-- Delegation shows, Vercel zone not created yet
-- Next: Add riencode.eu.cc in Vercel project/team Domains
-
-## Build Order
-
-1. Add domain in Vercel, zone live
-2. Create Next.js project local, screenshot confirm
-3. Monaco one-screen HTML lesson 1
-4. Google + GitHub login
-5. Neon progress + daily + badge
-6. HTML 60 lessons, then CSS, then JavaScript
+Expand Khmer explanations, lesson search, bookmarks and certificates.

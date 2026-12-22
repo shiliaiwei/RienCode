@@ -5,14 +5,18 @@ import { Badge, Button, Input, LayerCard, Meter, Text, Textarea } from "@cloudfl
 import { ArrowSquareOut, BookmarkSimple, Certificate, Code, Coins, DotsThree, Fire, Globe, GraduationCap, Heart, LinkSimple, MapPin, Medal, PencilSimple, Play, ShieldCheck, SignIn, Snowflake, Trophy, Wrench } from "@phosphor-icons/react";
 import { MarkGithubIcon } from "@primer/octicons-react";
 
+import RewardsPanel from "./RewardsPanel"
+import {tier} from "@/lib/league"
 export type ProfileData = {
+ owner:string;siteSeconds:number;
+ league:{alias:string;city:string;school:string};
   signedIn: boolean; name: string; email: string; image: string; provider: string;
   xp: number; level: number; streak: number; lessonsDone: number;
   username: string; location: string; summary: string; socials: string; interests: string;
   skills: string; toolstack: string; certifications: string; isPublic: boolean;
   badges: { name: string; description: string }[];
   daily: { day: string; completed: boolean; xpEarned: number }[];
-  history: { lessonId: string; completed: boolean; xpEarned: number }[];
+  history: { seconds:number;steps:number;claimed:boolean;lessonId: string; completed: boolean; xpEarned: number }[];
   courseDone: Record<string, number>;
 };
 const courses=[{key:"html",name:"HTML",logo:"/logos/html5.svg",total:60},{key:"css",name:"CSS",logo:"/logos/css3.svg",total:80},{key:"javascript",name:"JavaScript",logo:"/logos/javascript.svg",total:120}];
@@ -29,13 +33,15 @@ function Empty({text,action,onClick}:{text:string;action:string;onClick:()=>void
 }
 
 export default function ProfileClient({data}:{data:ProfileData}){
+  const profileKey="riencode:profile:"+data.owner
+  const favoritesKey="riencode:fav-modules:"+data.owner
   const [tab,setTab]=useState<"about"|"badges">("about");
   const [editing,setEditing]=useState("");
   const [msg,setMsg]=useState(""); const [favs,setFavs]=useState<string[]>([]);
   const [f,setF]=useState({name:data.name,username:data.username,location:data.location,summary:data.summary,socials:data.socials,interests:data.interests,skills:data.skills,toolstack:data.toolstack,certifications:data.certifications,isPublic:data.isPublic});
-  useEffect(()=>{try{const s=JSON.parse(localStorage.getItem("riencode:profile")||"{}");setF(v=>({...v,...s}));setFavs(JSON.parse(localStorage.getItem("riencode:fav-modules")||"[]"));}catch{}},[]);
+  useEffect(()=>{try{const s=JSON.parse(localStorage.getItem(profileKey)||"{}");setF(v=>({...v,...s}));setFavs(JSON.parse(localStorage.getItem(favoritesKey)||"[]"));}catch{}},[]);
   const save=async(patch:Partial<typeof f>)=>{
-    const next={...f,...patch}; setF(next); localStorage.setItem("riencode:profile",JSON.stringify(next)); setEditing("");
+    const next={...f,...patch}; setF(next); localStorage.setItem(profileKey,JSON.stringify(next)); setEditing("");
     try{const r=await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(next)});
       setMsg(r.ok?"Profile saved.":"Saved on this device. Sign in to save to your account.");}
     catch{setMsg("Saved on this device.");}
@@ -51,14 +57,15 @@ export default function ProfileClient({data}:{data:ProfileData}){
            :<Input aria-label={label} placeholder={label} value={String(f[key]??"")} onChange={(e:any)=>setF({...f,[key]:e.target.value})} />}
       <div className="flex gap-2"><Button variant="primary" onClick={()=>save({[key]:f[key]} as Partial<typeof f>)}>Save</Button>
       <Button variant="secondary" onClick={()=>setEditing("")}>Cancel</Button></div></div></LayerCard>):null;
-  const toggleFav=(k:string)=>{const n=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];setFavs(n);localStorage.setItem("riencode:fav-modules",JSON.stringify(n));};
+  const toggleFav=(k:string)=>{const n=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];setFavs(n);localStorage.setItem(favoritesKey,JSON.stringify(n));};
   const chips=(v:string)=>v.split(",").map(s=>s.trim()).filter(Boolean);
 
   return <div className="mx-auto w-full max-w-6xl px-6 py-8">
     {/* Header */}
     <div className="flex flex-wrap items-center gap-5">
-      {data.image?<img src={data.image} alt="" width={96} height={96} style={{borderRadius:12}}/>
-      :<div className="kumo-double flex h-24 w-24 items-center justify-center rounded-lg bg-kumo-base"><Text variant="heading" size="lg">{initials}</Text></div>}
+      <div title={"Level "+data.level+" · "+tier(data.level)[0]} style={{padding:4,borderRadius:"50%",background:"conic-gradient("+tier(data.level)[1]+", #ffffff,"+tier(data.level)[1]+")",boxShadow:"0 0 22px "+tier(data.level)[1]+"38"}}>
+      {data.image?<img src={data.image} alt="" width={96} height={96} style={{borderRadius:"50%",objectFit:"cover",height:96}}/>
+      :<div className="kumo-double flex h-24 w-24 items-center justify-center rounded-full bg-kumo-base"><Text variant="heading" size="lg">{initials}</Text></div>}</div>
       <div className="grid gap-1">
         <div className="flex flex-wrap items-baseline gap-2">
           <Text as="h1" variant="heading" size="lg">{f.name||"Learner"}</Text>
@@ -77,6 +84,7 @@ export default function ProfileClient({data}:{data:ProfileData}){
         <Button variant="ghost" aria-label="More"><DotsThree size={16}/></Button>
       </div>
     </div>
+    {data.signedIn&&<RewardsPanel data={data}/> }
     {editing==="header"?<LayerCard className="kumo-double mt-4 p-4"><div className="grid gap-3 md:grid-cols-3">
       <Input aria-label="Name" placeholder="Name" value={f.name} onChange={(e:any)=>setF({...f,name:e.target.value})}/>
       <Input aria-label="Username" placeholder="Username" value={f.username} onChange={(e:any)=>setF({...f,username:e.target.value})}/>
@@ -117,7 +125,7 @@ export default function ProfileClient({data}:{data:ProfileData}){
         </div></LayerCard>
 
         <LayerCard className="kumo-double p-6"><div className="grid gap-4">
-          <div className="flex flex-wrap items-baseline gap-2"><Text as="h2" variant="heading">{data.xp} XP</Text><Text variant="secondary">gained on RienCode in the last year</Text></div>
+          <div className="flex flex-wrap items-baseline gap-2"><Text as="h2" variant="heading">{data.xp} XP</Text><Text variant="secondary">earned on RienCode</Text></div>
           <div className="grid grid-cols-12 gap-1">{months.map(m=><Text key={m} variant="secondary" size="sm">{m}</Text>)}</div>
           <div className="grid grid-cols-12 gap-1" aria-label="XP heatmap">
             {Array.from({length:48}).map((_,i)=>{

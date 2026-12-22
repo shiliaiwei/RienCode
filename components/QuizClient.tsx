@@ -21,7 +21,7 @@ export default function QuizClient(){
    </div>
    {done?<Text variant="secondary">{pick[i]===x.ok?"Correct":"Correct answer: "+x.a[x.ok]}</Text>:null}
   </div></LayerCard>))}
-  <div className="flex items-center gap-3"><Button variant="primary" onClick={()=>setDone(true)}><CheckCircle size={16}/>Check quiz</Button>
+  <div className="flex items-center gap-3"><Button variant="primary" onClick={()=>{setDone(true);window.dispatchEvent(new Event("riencode:quiz"))}}><CheckCircle size={16}/>Check quiz</Button>
   {done?<Badge variant="secondary">Score {score} / {qs.length}, +{score*2} XP practice</Badge>:null}</div>
  </div>;
 }
