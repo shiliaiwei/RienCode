@@ -39,6 +39,7 @@ export default function KumoShell({
 }) {
   const path = usePathname();
   const [user, setUser] = useState<Account>();
+  const [authReady, setAuthReady] = useState(false);
   const [open, toggle] = useState<boolean>();
   const [mobile, setMobile] = useState(false);
   useEffect(() => {
@@ -57,13 +58,21 @@ export default function KumoShell({
         const res = await fetch("/api/auth/session", { cache: "no-store" });
         const session = await res.json();
         if (!session?.user?.id) {
-          if (active) setUser(undefined);
+          if (active) {
+            setUser(undefined);
+            setAuthReady(true);
+          }
           return;
         }
         const details = await fetch("/api/settings", { cache: "no-store" });
         const info = details.ok ? await details.json() : {};
-        if (active) setUser({ ...session.user, ...info });
-      } catch {}
+        if (active) {
+          setUser({ ...session.user, ...info });
+          setAuthReady(true);
+        }
+      } catch {
+        if (active) setAuthReady(true);
+      }
     }
     void refresh();
     window.addEventListener("riencode:account", refresh);
@@ -103,7 +112,12 @@ export default function KumoShell({
           </SidebarHeader>
           <SidebarContent>
             <SidebarMenu>
-              {nav.map(({ href, label, icon: Icon }) => (
+              {nav
+                .filter(
+                  (item) =>
+                    item.href !== "/dashboard" || (authReady && user),
+                )
+                .map(({ href, label, icon: Icon }) => (
                 <SidebarMenuButton
                   key={href}
                   icon={<Icon size={36} />}

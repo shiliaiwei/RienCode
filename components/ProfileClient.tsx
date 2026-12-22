@@ -10,11 +10,11 @@ import {
   Globe,
   LockSimple,
   MapPin,
-  Medal,
   PencilSimple,
   X,
 } from "@phosphor-icons/react";
 import RewardsPanel from "./RewardsPanel";
+import AchievementSystem, { BadgeArt } from "./AchievementSystem";
 import LevelPin from "./LevelPin";
 import TrackProgress from "./TrackProgress";
 import { ProgressLine, TrackLogo } from "./LearningUI";
@@ -379,24 +379,41 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
           </button>
         </section>
       )}
-      {tab === "Badges" &&
-        (data.badges.length ? (
-          <div className="rc-topic-grid">
-            {data.badges.map((b) => (
-              <section key={b.name} className="rc-panel rc-path">
-                <div className="rc-row">
-                  <Medal size={22} />
+      {tab === "Badges" && (
+        <div className="mt-6 grid gap-8">
+          <AchievementSystem
+            metrics={{
+              xp: data.xp,
+              level: data.level,
+              streak: data.streak,
+              lessons: data.lessonsDone,
+              daily: data.activity.filter((d) => d.xp > 0).length,
+              badges: data.badges.length,
+              dailyPeak: Math.max(0, ...data.activity.map((d) => d.xp)),
+              claims:
+                data.history.filter((h) => h.claimed).length +
+                data.badges.length,
+            }}
+          />
+          {data.badges.length > 0 && (
+            <div className="rc-topic-grid">
+              {data.badges.map((b) => (
+                <section key={b.name} className="rc-panel rc-path">
+                  <BadgeArt
+                    color="#FFD700"
+                    deep="#7A5B00"
+                    kind="crown"
+                    label={b.name}
+                    size={92}
+                  />
                   <h2>{b.name}</h2>
-                </div>
-                <span>{b.description}</span>
-              </section>
-            ))}
-          </div>
-        ) : (
-          <div className="rc-panel rc-empty">
-            Complete a topic to earn your first badge.
-          </div>
-        ))}
+                  <span>{b.description}</span>
+                </section>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {tab === "Saved courses" && (
         <div className="rc-paths">
           {[...tracks]

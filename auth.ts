@@ -19,6 +19,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: hasDatabase ? "database" : "jwt" },
   providers: [Google, GitHub],
   pages: { signIn: "/login" },
+  trustHost: process.env.AUTH_TRUST_HOST === "true",
   events: {
     // Auth.js links the account once. Use the current authorization if GitHub
     // issues a fresh token on a later sign-in.

@@ -4,6 +4,15 @@ Read [.agents/skills/lidar-wireframe/SKILL.md](.agents/skills/lidar-wireframe/SK
 
 Use [.agents/skills/riencode-learning/SKILL.md](.agents/skills/riencode-learning/SKILL.md) for the learning journey. Keep course outlines and theory public. The homepage example is local and unsaved. Require server authentication for graded practice, keep the selected destination through sign-in and preserve personal progress. Follow [.agents/skills/security-holes/SKILL.md](.agents/skills/security-holes/SKILL.md) for security.
 
+## 2026-12-23 ICT lexicon labels (user)
+- Labels use ICT computer programming tech stack lexicon terms only, single term per label, no duplicate words across labels on a screen (Score/Rewards/Peak/Streak, XP/Unlocks/Users). Settings guest redirects to sign in. Auth trustHost only via AUTH_TRUST_HOST=true env (local), Vercel host trusted automatically.
+
+## 2026-12-23 leaderboard game style (user)
+- Original inspired style only: Top 3 podium, colorful game track cards with icon hover, power radar, unlocked reward vault animation. Real DB/public profiles only, no demo names/numbers, no shadow. Local commit after work, no push unless commanded.
+
+## 2026-12-23 badge/achievement system (user)
+- Original vector badges only, inspired by user images, never copy artwork/text. Personal Records, Awards progress earned/locked, member V1-V6 metal ladder Beginner/Explorer/Pro/Elite/Expert/Master. Profile Badges tab + leaderboard member tier/catalog. Real metrics only, no demo data, no shadow.
+
 ## 2026-12-22 branded dropdown/settings dialog (user)
 - Leaderboard city/province branded dropdown grouped by country for future countries, default All Cambodia, no extra Select button, select auto-applies.
 - Level label follows full name everywhere user name shows.
