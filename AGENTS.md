@@ -1,3 +1,6 @@
+## 2026-12-22 privacy (user)
+- Respect public/private choice, never override. Public leaderboard shows isPublic=true real users only. Private user never shown publicly.
+
 ## 2026-12-22 real data only (user, supersedes guest/demo UI)
 - Never demo/test/guest user, demo data, invented numbers/text in production. Real signed-in user and real DB data only. No Learner/Guest fallback, no default city.
 - Leaderboard `/leaderboard` public, real DB realtime, filter city/province. Dashboard/profile real signed-in only.

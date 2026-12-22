@@ -33,7 +33,7 @@ export default async function Page({
   let offline = !db;
   if (db) {
     try {
-      const filter = city ? sql`WHERE u."leagueCity" = ${city}` : sql``;
+      const filter = city ? sql`WHERE u."isPublic" = true AND u."leagueCity" = ${city}` : sql`WHERE u."isPublic" = true`;
       const [total, list, places] = await db.batch([
         db.execute(sql`SELECT count(*)::int members, coalesce(sum(u.xp),0)::int xp FROM "user" u ${filter}`),
         db.execute(sql`
@@ -51,7 +51,7 @@ export default async function Page({
         db.execute(sql`
           SELECT u."leagueCity" AS city, count(*)::int members
           FROM "user" u
-          WHERE u."leagueCity" IS NOT NULL AND u."leagueCity" <> ''
+          WHERE u."isPublic" = true AND u."leagueCity" IS NOT NULL AND u."leagueCity" <> ''
           GROUP BY u."leagueCity" ORDER BY members DESC, city`),
       ]);
       totals = total.rows[0] as unknown as { members: number; xp: number };
