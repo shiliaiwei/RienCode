@@ -55,3 +55,9 @@ export const activity = pgTable("learning_activity", {
   action: text("action").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull()
 }, (t) => [index("activity_user_date").on(t.userId,t.createdAt)]);
+
+export const hintUsage = pgTable("hint_usage", {
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  day: text("day").notNull(),
+  used: integer("used").notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.userId, t.day] })]);

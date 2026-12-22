@@ -1,18 +1,34 @@
-import {notFound} from "next/navigation";
-import {catalog,trackFor} from "@/lib/path";
-import {auth} from "@/auth";
-import {CourseArt} from "@/components/Courses";
+import { notFound } from "next/navigation";
+import { trackFor } from "@/lib/path";
+import { auth } from "@/auth";
+import { courseProgress } from "@/lib/course-progress";
+import { CourseHeader } from "@/components/LearningUI";
 import Syllabus from "@/components/Syllabus";
-import Link from "next/link";
 import "../../valley-home.css";
-export default async function Course({params}:{params:Promise<{course:string}>}){
- const {course}=await params;
- const t=trackFor(course);if(!t)notFound();
- const session=await auth();
- const list=catalog(course).map(({group,title})=>({group,title}));
- return <main className="rc-home"><div className="syllabus">
- <Link href="/#courses">All courses</Link>
- <header><div><h1>{t.name}</h1><p>{t.summary}</p></div><CourseArt track={t}/></header>
- <Syllabus course={course} rows={list} owner={session?.user?.id}/>
- </div></main>
+export default async function Course({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ course: string }>;
+  searchParams: Promise<{ lesson?: string }>;
+}) {
+  const track = trackFor((await params).course);
+  if (!track) notFound();
+  const user = (await auth())?.user;
+  const chosen = Number((await searchParams).lesson) - 1;
+  const marks = await courseProgress(user?.id);
+  return (
+    <main className="rc-public">
+      <div className="rc-wrap">
+        <CourseHeader track={track} profile={user} />
+        <Syllabus
+          key={track.key + chosen}
+          track={track}
+          marks={marks}
+          owner={user?.id}
+          focus={Number.isInteger(chosen) ? chosen : -1}
+        />
+      </div>
+    </main>
+  );
 }

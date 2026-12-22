@@ -7,7 +7,6 @@ import {
   accounts,
   activity,
   badges,
-  dailyPractice,
   progress,
   userBadges,
   users,
@@ -22,9 +21,7 @@ export default async function ProfilePage() {
   const data: ProfileData = {
     league: { alias: "", city: "", school: "" },
     owner: session.user.id,
-    signedIn: !!session?.user?.id,
     name: session.user.name ?? "",
-    email: session?.user?.email ?? "",
     image: session?.user?.image ?? "",
     provider: "",
     siteSeconds: 0,
@@ -42,10 +39,12 @@ export default async function ProfilePage() {
     certifications: "",
     isPublic: false,
     badges: [],
-    daily: [],
+    week: { xp: 0, lessons: 0, missions: 0 },
+    activity: [],
     history: [],
     courseDone: {},
   };
+  let unavailable = !hasDatabase;
   if (hasDatabase && db && session?.user?.id) {
     try {
       const [u] = await db
@@ -88,6 +87,7 @@ export default async function ProfilePage() {
             city: u.leagueCity || "",
             school: u.leagueSchool || "",
           },
+          name: u.name ?? data.name,
           xp: u.xp,
           level: u.level,
           streak: u.streak,
@@ -102,7 +102,7 @@ export default async function ProfilePage() {
           isPublic: u.isPublic,
         });
       const [a] = await db
-        .select()
+        .select({ provider: accounts.provider })
         .from(accounts)
         .where(eq(accounts.userId, session.user.id))
         .limit(1);
@@ -146,17 +146,30 @@ export default async function ProfilePage() {
         data.courseDone[k] = done.filter((r) =>
           r.lessonId.startsWith(k),
         ).length;
-      const daily = await db
-        .select()
-        .from(dailyPractice)
-        .where(eq(dailyPractice.userId, session.user.id))
-        .orderBy(desc(dailyPractice.day))
-        .limit(7);
-      data.daily = daily.map((d) => ({
-        day: d.day,
-        completed: d.completed,
-        xpEarned: d.xpEarned,
-      }));
+      // Use local calendar weeks and actual reward events, including lesson bonuses.
+      const calendar = await db.execute(sql`
+        WITH days AS (
+          SELECT (now() AT TIME ZONE 'Asia/Phnom_Penh')::date - n AS day
+          FROM generate_series(0,34) AS n
+        ), events AS (
+          SELECT ("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Phnom_Penh')::date AS day, action
+          FROM learning_activity WHERE "userId"=${session.user.id}
+          AND "createdAt">= (now() AT TIME ZONE 'UTC') - interval '36 days'
+          AND action IN ('first','finish','claim','daily')
+        )
+        SELECT d.day::text AS day, count(e.action)::int * 5 AS xp,
+         count(*) FILTER (WHERE action='finish')::int AS lessons,
+         count(*) FILTER (WHERE action IN ('first','finish'))::int AS missions,
+         d.day >= date_trunc('week',now() AT TIME ZONE 'Asia/Phnom_Penh') AS current_week
+        FROM days d LEFT JOIN events e ON d.day=e.day GROUP BY d.day ORDER BY d.day`);
+      for (const row of calendar.rows) {
+        data.activity.push({ day: String(row.day), xp: Number(row.xp) });
+        if (row.current_week) {
+          data.week.xp += Number(row.xp);
+          data.week.lessons += Number(row.lessons);
+          data.week.missions += Number(row.missions);
+        }
+      }
       const earned = await db
         .select({ name: badges.name, description: badges.description })
         .from(userBadges)
@@ -179,12 +192,26 @@ export default async function ProfilePage() {
             description: ids.length + " lessons mastered",
           });
     } catch {
-      /* profile fields migration may not be applied yet locally */
+      unavailable = true;
     }
   }
   return (
     <KumoShell title="Profile">
-      <ProfileClient key={data.owner} data={data} />
+      {unavailable ? (
+        <p className="rc-account" role="status">
+          Profile unavailable. Please try again.
+        </p>
+      ) : (
+        <ProfileClient
+          key={JSON.stringify([
+            data.owner,
+            data.name,
+            data.username,
+            data.isPublic,
+          ])}
+          data={data}
+        />
+      )}
     </KumoShell>
   );
 }

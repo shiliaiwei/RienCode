@@ -1,42 +1,73 @@
-import Link from "next/link";
-import { Button, LayerCard } from "@cloudflare/kumo";
+import Link from "@/components/LearningLink";
+import { Brand, TrackLogo } from "@/components/LearningUI";
+import { Button } from "@cloudflare/kumo";
 import { auth, signIn } from "@/auth";
 import { redirect } from "next/navigation";
 import { MarkGithubIcon } from "@primer/octicons-react";
+import { BookOpen, ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { loginDestination } from "@/lib/login-destination";
+import "./login.css";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string }> }) {
-  const { callbackUrl } = await searchParams;
-  const target = typeof callbackUrl === "string" && /^\/(?!\/)[a-zA-Z0-9_/?=&.%-]*$/.test(callbackUrl) ? callbackUrl : "/dashboard";
-  const session = await auth();
-  if (session?.user) redirect(target);
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string | string[]; error?: string }>;
+}) {
+  const { callbackUrl, error } = await searchParams;
+  const { target, lesson } = loginDestination(callbackUrl);
+  if ((await auth())?.user?.id) redirect(target);
   return (
-    <main style={{ minHeight: "100vh", background: "#000", position: "relative", overflow: "hidden" }} className="grid place-items-start justify-center px-4 pt-16 pb-10">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/lidar-terrain.webp" alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center bottom" }} />
-      <div className="grid w-full max-w-sm justify-items-center gap-5" style={{ position: "relative", zIndex: 1 }}>
-        <Link href="/" aria-label="RienCode">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-primary.png" alt="" style={{ height: 160, width: "auto", display: "block" }} />
-        </Link>
-        <LayerCard className="kumo-double w-full p-6" style={{ background: "#272727" }}>
-          <div className="grid gap-3">
-            <h1 style={{color:"white",fontSize:22,fontWeight:600,textAlign:"center"}}>{target.startsWith("/dashboard/practice/") ? "Sign in to practice" : "Sign in to RienCode"}</h1>
-            <form className="w-full" action={async () => { "use server"; await signIn("google", { redirectTo: target }); }}>
-              <Button variant="primary" type="submit" className="w-full" style={{width:"100%",justifyContent:"center"}}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logos/google.svg" alt="" width={16} height={16} />
-                Continue with Google
-              </Button>
-            </form>
-            <form className="w-full" action={async () => { "use server"; await signIn("github", { redirectTo: target }); }}>
-              <Button variant="secondary" type="submit" className="w-full" style={{width:"100%",justifyContent:"center"}}>
-                <MarkGithubIcon size={16} />
-                Continue with GitHub
-              </Button>
-            </form>
+    <main className="rc-sign-in rc-public">
+      <section className="rc-panel" aria-labelledby="sign-in-heading">
+        <Brand />
+        <h1 id="sign-in-heading">
+          {lesson ? "Sign in to practice" : "Sign in to RienCode"}
+        </h1>
+        {lesson && (
+          <div className="rc-sign-lesson">
+            <TrackLogo track={lesson.track} size={29} />
+            <div>
+              <span>
+                {lesson.track.name} · Lesson {lesson.number}
+              </span>
+              <strong>{lesson.name}</strong>
+            </div>
           </div>
-        </LayerCard>
-      </div>
+        )}
+        {error && (
+          <p role="alert">
+            Sign-in didn’t finish. Try again with the account you use for
+            RienCode.
+          </p>
+        )}
+        <form
+          action={async () => {
+            "use server";
+            await signIn("google", { redirectTo: target });
+          }}
+        >
+          <Button variant="secondary" type="submit">
+            <img src="/logos/google.svg" alt="" width={19} height={19} />
+            Continue with Google
+          </Button>
+        </form>
+        <form
+          action={async () => {
+            "use server";
+            await signIn("github", { redirectTo: target });
+          }}
+        >
+          <Button variant="secondary" type="submit">
+            <MarkGithubIcon size={19} />
+            Continue with GitHub
+          </Button>
+        </form>
+        <Link className="rc-read-free" href={lesson?.theory ?? "/#courses"}>
+          <BookOpen size={19} aria-hidden />
+          {lesson ? "Read theory for free" : "Browse free lessons"}
+          <ArrowRight size={16} aria-hidden />
+        </Link>
+      </section>
     </main>
   );
 }

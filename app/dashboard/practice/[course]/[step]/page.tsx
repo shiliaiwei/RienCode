@@ -26,6 +26,7 @@ export default async function Lesson({
       index={i}
       total={rows.length}
       owner={session.user.id}
+      photo={session.user.image}
     />
   );
 }

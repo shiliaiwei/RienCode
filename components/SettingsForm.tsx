@@ -1,47 +1,230 @@
-
 "use client";
 import { useEffect, useState } from "react";
-import { Badge, Button, Input, LayerCard, Switch, Text } from "@cloudflare/kumo";
-import { Bell, CalendarCheck, CheckCircle, Gear, Moon, Sun, Translate, UserCircle } from "@phosphor-icons/react";
-export default function SettingsForm({initialName="",provider=""}:{initialName?:string;provider?:string}){
- const [name,setName]=useState(initialName); const [email,setEmail]=useState(""); const [username,setUsername]=useState(""); const [lang,setLang]=useState("en");
- const [dark,setDark]=useState(true); const [goal,setGoal]=useState("10"); const [notify,setNotify]=useState(true); const [twoFactor,setTwoFactor]=useState(false); const [msg,setMsg]=useState("");
- useEffect(()=>{ fetch("/api/auth/session").then(r=>r.json()).then(d=>{if(d?.user?.email)setEmail(d.user.email); if(d?.user?.name&&!initialName)setName(d.user.name);}).catch(()=>{}); try{ const s=JSON.parse(localStorage.getItem("riencode:settings")||"{}");
-   if(s.lang)setLang(s.lang); if(s.goal)setGoal(s.goal); if(typeof s.notify==="boolean")setNotify(s.notify); if(typeof s.twoFactor==="boolean")setTwoFactor(s.twoFactor);
-   const mode=localStorage.getItem("riencode:mode")||"dark"; setDark(mode!=="light"); }catch{} },[]);
- const applyMode=(d:boolean)=>{ setDark(d); document.documentElement.dataset.mode=d?"dark":"light"; localStorage.setItem("riencode:mode",d?"dark":"light"); };
- const save=async()=>{ localStorage.setItem("riencode:settings",JSON.stringify({lang,goal,notify,twoFactor}));
-   try{ const r=await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,username})});
-     setMsg(r.ok?"Settings saved.":"Settings saved on this device. Sign in to save your name."); }catch{setMsg("Settings saved on this device.");} };
- return <LayerCard className="kumo-double settings-form-card p-8"><div className="settings-form-grid">
-  <div className="flex items-center gap-2"><Gear size={20}/><Text variant="heading" size="lg">Personal settings</Text></div>
-  <div className="grid gap-2"><Text variant="secondary" size="sm"><UserCircle size={16}/> Profile name</Text>
-   <Input aria-label="Profile name" placeholder="Your name" value={name} onChange={(e:any)=>setName(e.target.value)} /></div>
-  <div className="grid gap-2"><Text variant="secondary" size="sm">Username</Text>
-   <Input aria-label="Username" placeholder="username" value={username} onChange={(e:any)=>setUsername(e.target.value)} /></div>
-  <div className="grid gap-2"><Text variant="secondary" size="sm">Email</Text>
-   <Input aria-label="Email" placeholder="you@example.com" value={email} onChange={(e:any)=>setEmail(e.target.value)} />
-   <Text variant="secondary" size="sm">Email change needs verification with Google or GitHub before it replaces your sign-in email.</Text></div>
-  <div className="grid gap-2"><Text variant="secondary" size="sm"><Translate size={16}/> Language</Text>
-   <div className="flex gap-2">
-    <Button variant="secondary" className={lang==="en"?"yt-chip-active":""} onClick={()=>setLang("en")}>English</Button>
-    <Button variant="secondary" className={lang==="kh"?"yt-chip-active":""} onClick={()=>setLang("kh")}><span lang="km">ខ្មែរ</span></Button>
-   </div></div>
-  <div className="grid gap-2"><Text variant="secondary" size="sm">{dark?<Moon size={16}/>:<Sun size={16}/>} Theme</Text>
-   <div className="flex gap-2">
-    <Button variant="secondary" className={dark?"yt-chip-active":""} onClick={()=>applyMode(true)}><Moon size={16}/>Dark</Button>
-    <Button variant="secondary" className={!dark?"yt-chip-active":""} onClick={()=>applyMode(false)}><Sun size={16}/>Light</Button>
-   </div></div>
-  <div className="grid gap-2"><Text variant="secondary" size="sm"><CalendarCheck size={16}/> Daily goal XP</Text>
-   <div className="flex gap-2">{["5","10","20","50"].map(g=>(
-     <Button key={g} variant="secondary" className={goal===g?"yt-chip-active":""} onClick={()=>setGoal(g)}>{g} XP</Button>))}</div></div>
-  <div className="grid gap-2"><Text variant="secondary" size="sm">Protect your account, two-factor authentication (optional)</Text>
-   <Switch label="Require authenticator code at sign in" checked={twoFactor} onCheckedChange={(v:boolean)=>setTwoFactor(v)} />
-   <Text variant="secondary" size="sm">{twoFactor?"On. Add your authenticator app in Google or GitHub account security.":"Off. Google and GitHub sign in stays as normal."}</Text></div>
-  <Switch label="Notifications" checked={notify} onCheckedChange={(v:boolean)=>setNotify(v)} />
-  <div className="flex items-center gap-2"><Bell size={16}/><Text variant="secondary" size="sm">Daily practice reminder {notify?"on":"off"}</Text></div>
-  {provider?<div><Badge variant="secondary">Account provider: {provider}</Badge></div>:<div><Badge variant="secondary">Not signed in</Badge></div>}
-  <div><Button variant="primary" onClick={save}><CheckCircle size={16}/>Save settings</Button></div>
-  {msg?<Text variant="secondary">{msg}</Text>:null}
- </div></LayerCard>;
+import { Button, Input, Switch } from "@cloudflare/kumo";
+import { ArrowUpRight, Check, SignOut } from "@phosphor-icons/react";
+import { signOut } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { LoadingLine } from "./LearningUI";
+
+export default function SettingsForm() {
+  const [name, setName] = useState(""),
+    [username, setUsername] = useState("");
+  const [provider, setProvider] = useState(""),
+    [email, setEmail] = useState("");
+  const [dark, setDark] = useState(true),
+    [notify, setNotify] = useState(true),
+    [sound, setSound] = useState(true);
+  const [lang, setLang] = useState("en"),
+    [goal, setGoal] = useState("10");
+  const [msg, say] = useState(""),
+    [ready, loaded] = useState(false),
+    [saving, busy] = useState(false);
+  const router = useRouter();
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const [details, session] = await Promise.all([
+        fetch("/api/settings", { cache: "no-store" }),
+        fetch("/api/auth/session", { cache: "no-store" }),
+      ]);
+      if (!details.ok || !session.ok) throw Error();
+      const account = await details.json(),
+        user = (await session.json()).user;
+      if (!active) return;
+      setEmail(user?.email ?? "");
+      setName(account.name ?? "");
+      setUsername(account.username ?? "");
+      setProvider(account.provider ?? "");
+      try {
+        const prefs = JSON.parse(
+          localStorage.getItem("riencode:settings") || "{}",
+        );
+        setLang(prefs.lang || "en");
+        setGoal(prefs.goal || "10");
+        setNotify(prefs.notify ?? true);
+        setSound(localStorage.getItem("practice-muted") !== "1");
+      } catch {}
+      setDark(document.documentElement.dataset.mode !== "light");
+      loaded(true);
+    }
+    void load().catch(() => say("Could not load your account settings."));
+    return () => {
+      active = false;
+    };
+  }, []);
+  async function save() {
+    busy(true);
+    say("");
+    try {
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, username }),
+      });
+      if (res.status === 409) {
+        say("That username is already taken.");
+        return;
+      }
+      if (!res.ok) {
+        say("Could not save. Check your username and sign-in.");
+        return;
+      }
+      document.documentElement.dataset.mode = dark ? "dark" : "light";
+      window.dispatchEvent(new Event("riencode:account"));
+      try {
+        localStorage.setItem("riencode:mode", dark ? "dark" : "light");
+        localStorage.setItem("practice-muted", sound ? "0" : "1");
+        localStorage.setItem(
+          "riencode:settings",
+          JSON.stringify({ lang, goal, notify }),
+        );
+        say("Settings saved.");
+      } catch {
+        say("Account saved. Device preferences could not be saved.");
+      }
+      router.refresh();
+    } catch {
+      say("Settings could not be saved. Try again.");
+    } finally {
+      busy(false);
+    }
+  }
+  if (!ready)
+    return msg ? (
+      <p role="status">{msg}</p>
+    ) : (
+      <LoadingLine label="Loading settings…" />
+    );
+  const github = provider === "github";
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <div className="rc-settings-grid">
+        <section>
+          <h2>Account</h2>
+          <label>
+            Display name
+            <Input
+              aria-label="Display name"
+              value={name}
+              maxLength={80}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <label>
+            Username
+            <Input
+              aria-label="Username"
+              value={username}
+              maxLength={40}
+              pattern="[a-zA-Z0-9_\-]{3,40}"
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </label>
+          {email && (
+            <div>
+              Sign-in email<small>{email}</small>
+            </div>
+          )}
+          {provider && (
+            <a
+              className="rc-row"
+              href={
+                github
+                  ? "https://github.com/settings/security"
+                  : "https://myaccount.google.com/security"
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {github ? "GitHub" : "Google"} security and 2FA{" "}
+              <ArrowUpRight size={16} />
+            </a>
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => signOut({ redirectTo: "/" })}
+          >
+            <SignOut size={17} />
+            Sign out
+          </Button>
+        </section>
+        <section>
+          <h2>Preferences</h2>
+          <div>
+            Theme
+            <div className="rc-segment">
+              {["Dark", "Light"].map((v, i) => (
+                <button
+                  type="button"
+                  aria-pressed={dark === (i === 0)}
+                  key={v}
+                  onClick={() => setDark(i === 0)}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            Language
+            <div className="rc-segment">
+              <button
+                type="button"
+                aria-pressed={lang === "en"}
+                onClick={() => setLang("en")}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                aria-pressed={lang === "kh"}
+                onClick={() => setLang("kh")}
+                lang="km"
+              >
+                ខ្មែរ
+              </button>
+            </div>
+          </div>
+          <div>
+            Daily goal
+            <div className="rc-segment">
+              {["5", "10", "20", "50"].map((v) => (
+                <button
+                  type="button"
+                  aria-pressed={v === goal}
+                  key={v}
+                  onClick={() => setGoal(v)}
+                >
+                  {v} XP
+                </button>
+              ))}
+            </div>
+          </div>
+          <Switch
+            label="Practice sounds"
+            checked={sound}
+            onCheckedChange={setSound}
+          />
+          <Switch
+            label="Practice reminders"
+            checked={notify}
+            onCheckedChange={setNotify}
+          />
+        </section>
+      </div>
+      <div className="rc-form-actions">
+        <span role="status">{msg}</span>
+        <Button type="submit" variant="primary" disabled={saving}>
+          <Check size={18} />
+          {saving ? "Saving…" : "Save settings"}
+        </Button>
+      </div>
+    </form>
+  );
 }

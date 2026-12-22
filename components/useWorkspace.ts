@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { practiceAddress } from "@/lib/path";
 import { type Action } from "@/lib/activity";
 import { type Files, type Language } from "@/lib/workspace";
-import { celebrate, rewardRequest, unlock } from "./Celebrate";
+import { celebrate } from "./Celebrate";
 
 type Sync = "Loading" | "Editing" | "Saving" | "Saved" | "Local only";
 type LocalDraft = { files: Files; time: number; dirty: boolean };
@@ -19,9 +19,10 @@ export default function useWorkspace(
   const storage = "riencode:workspace:" + owner + ":" + id;
   const [files, setFiles] = useState(initial);
   const [steps, setSteps] = useState(0);
-  const [claimed, setClaimed] = useState(false);
+  const [attempts, setAttempts] = useState(0);
+  const [xpEarned, setXP] = useState(0);
+  const [reward, setReward] = useState(0);
   const [ready, setReady] = useState(false);
-  const [claiming, setClaiming] = useState(false);
   const [sync, setSync] = useState<Sync>("Loading");
   const [notice, warn] = useState("");
   const [message, say] = useState("");
@@ -37,7 +38,8 @@ export default function useWorkspace(
     xp: number,
     level: number,
   ) => {
-    celebrate();
+    celebrate(label === "Lesson complete");
+    if (label === "Lesson complete") setReward(earned);
     say(
       label +
         " · +" +
@@ -80,15 +82,11 @@ export default function useWorkspace(
       if (!disposed.current) warn("Activity sync failed.");
     });
   }
-  function flush(manual = false) {
+  function flush() {
     if (timer.current) clearTimeout(timer.current);
-    const draft =
-      pending.current ??
-      (manual
-        ? { files: latest.current, time: Date.now(), dirty: true }
-        : null);
+    const draft = pending.current;
     if (!draft) return;
-    const action = manual ? "check" : editingLesson.current ? "auto" : "draft";
+    const action = editingLesson.current ? "auto" : "draft";
     pending.current = null;
     editingLesson.current = false;
     if (!disposed.current) setSync("Saving");
@@ -105,7 +103,8 @@ export default function useWorkspace(
         }
         if (action === "draft") return;
         setSteps(data.steps);
-        if (data.claimedAt) setClaimed(true);
+        setAttempts(data.attempts);
+        setXP(data.xpEarned);
         if (data.earned > 0)
           announce(
             data.steps === 2 ? "Lesson complete" : "Mission complete",
@@ -113,16 +112,14 @@ export default function useWorkspace(
             data.xp,
             data.level,
           );
-        else if (manual && current)
-          say(
-            data.reached === 2
-              ? "Correct · XP already earned"
-              : "Check the current mission or open Hint.",
-          );
+        else if (current && data.steps < 2)
+          say("Saved · Keep working on mission " + (data.steps + 1));
       } catch {
-        if (!disposed.current) {
+        if (!disposed.current && latest.current === draft.files) {
+          pending.current = draft;
+          editingLesson.current = action === "auto";
           setSync("Local only");
-          warn("Sync failed. Use Check to retry.");
+          warn("Changes saved locally. Sync failed.");
         }
       }
     });
@@ -178,11 +175,12 @@ export default function useWorkspace(
         const row = data.progress[0];
         if (row) {
           setSteps(row.steps);
-          setClaimed(!!row.claimedAt);
+          setAttempts(row.attempts);
+          setXP(row.xpEarned);
           if (
             !local ||
             !dirty ||
-            Date.parse(row.draftAt || row.updatedAt) > local.time
+            (row.draftAt && Date.parse(row.draftAt) > local.time)
           ) {
             start = row.files ?? {
               ...initial,
@@ -210,42 +208,27 @@ export default function useWorkspace(
     void load();
     const leave = () => flush();
     window.addEventListener("pagehide", leave);
+    window.addEventListener("online", leave);
     return () => {
       active = false;
       disposed.current = true;
       window.removeEventListener("pagehide", leave);
+      window.removeEventListener("online", leave);
       flush();
     };
   }, [owner, id]);
-  async function claim() {
-    unlock();
-    setClaiming(true);
-    try {
-      const data = await rewardRequest({ action: "claim", id });
-      setClaimed(true);
-      if (data.claimed) announce("Bonus claimed", 5, data.xp, data.level);
-      else say("Already claimed");
-    } catch {
-      say("Could not claim bonus. Try again.");
-    } finally {
-      setClaiming(false);
-    }
-  }
   return {
     files,
     edit,
     ready,
     sync,
     steps,
-    claimed,
-    claiming,
-    claim,
+    attempts,
+    xpEarned,
+    reward,
     notice,
     message,
     record,
-    check: () => {
-      unlock();
-      flush(true);
-    },
+    retry: flush,
   };
 }

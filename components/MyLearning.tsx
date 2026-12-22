@@ -1,15 +1,23 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import {
-  address,
-  practiceAddress,
-  lessonIndex,
-  tracks,
-  catalog,
-} from "@/lib/path";
+import Link from "@/components/LearningLink";
+import { address, practiceAddress, lessonIndex, tracks } from "@/lib/path";
 import { activities, duration, pageNames, type Action } from "@/lib/activity";
+import {
+  ArrowRight,
+  Clock,
+  Fire,
+  CheckCircle,
+  Lightning,
+} from "@phosphor-icons/react";
+import { Terrain } from "./ValleyHome";
+import TrackProgress from "./TrackProgress";
+import { LoadingLine, ProgressLine } from "./LearningUI";
+import { lessonName } from "@/lib/course-view";
 const lessons = lessonIndex();
+function count(n: number, noun: string) {
+  return n.toLocaleString() + " " + noun + (n === 1 ? "" : "s");
+}
 type Row = {
   steps: number;
   readingSeconds: number;
@@ -26,6 +34,11 @@ type Row = {
   xpEarned: number;
 };
 export default function MyLearning() {
+  const [user, setUser] = useState<{
+    xp: number;
+    streak: number;
+    level: number;
+  }>();
   const [site, setSite] = useState(0);
   const [recent, setRecent] = useState<
     { target: string; seconds: number; action: Action; createdAt: string }[]
@@ -40,6 +53,7 @@ export default function MyLearning() {
         });
         const data = await res.json();
         if (!data.saved) throw Error();
+        setUser(data.user);
         setSite(data.siteSeconds || 0);
         setRecent(data.recent || []);
         set(data.progress.filter((r: Row) => lessons.has(r.lessonId)));
@@ -59,80 +73,135 @@ export default function MyLearning() {
     rows.find((r) => !r.completed && r.startedAt) ??
     rows.find((r) => !r.completed);
   const target = next && lessons.get(next.lessonId);
-  return (
-    <div className="grid gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">My learning</h1>
-        {target && (
-          <Link
-            className="underline"
-            href={(next.startedAt ? practiceAddress : address)(
-              target.track.key,
-              target.index,
-            )}
-          >
-            Resume {target.track.name} · {target.drill.title}
-          </Link>
+  const counts = Object.fromEntries(
+    tracks.map((t) => [
+      t.key,
+      done.filter((r) => r.lessonId.startsWith(t.key + "-")).length,
+    ]),
+  );
+  const totalTime = site + read + practice;
+  if (msg)
+    return (
+      <div className="rc-account">
+        {msg.includes("Loading") ? (
+          <LoadingLine label={msg} />
+        ) : (
+          <p role="status">{msg}</p>
         )}
       </div>
-      {msg ? (
-        <p>{msg}</p>
-      ) : (
-        <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {[
-              ["Active time", site + read + practice],
-              ["Practice", practice],
-              ["Hands-on", read],
-              ["Other pages", site],
-            ].map(([name, seconds]) => (
-              <div
-                key={name}
-                className="grid gap-1 rounded-xl border border-kumo-line bg-kumo-base p-3"
-              >
-                <span>{name}</span>
-                <strong className="text-xl">{duration(Number(seconds))}</strong>
-              </div>
-            ))}
-          </div>
-          <p>
-            {done.length} lessons completed ·{" "}
-            {rows.reduce((n, r) => n + r.steps, 0)} missions ·{" "}
-            {rows.reduce((sum, r) => sum + r.xpEarned, 0)} XP ·{" "}
-            {rows.reduce((sum, r) => sum + r.attempts, 0)} attempts
-          </p>
-          <Link className="underline" href="/profile">
-            {done.filter((r) => !r.claimedAt).length} unclaimed bonuses · View
-            rewards
+    );
+  const cards = [
+    { Icon: Clock, label: "Active time", value: duration(totalTime) },
+    { Icon: CheckCircle, label: "Lessons complete", value: done.length },
+    {
+      Icon: Lightning,
+      label: "Total XP",
+      value: user?.xp.toLocaleString() ?? "—",
+    },
+    { Icon: Fire, label: "Day streak", value: user?.streak ?? "—" },
+  ];
+  return (
+    <div className="rc-account">
+      <div className="rc-banner rc-panel rc-interactive-banner">
+        <div>
+          {target && (
+            <span>
+              {target.track.name} · Lesson {target.index + 1}
+            </span>
+          )}
+          <h1>{target ? lessonName(target.drill) : "My learning"}</h1>
+          {next && target ? (
+            <div className="rc-resume">
+              <ProgressLine
+                value={next.steps}
+                total={2}
+                label="Lesson progress"
+              />
+              <span>{next.steps}/2 missions</span>
+            </div>
+          ) : (
+            <p>
+              {done.length} of {lessons.size} lessons complete
+            </p>
+          )}
+          <Link
+            className="rc-primary"
+            href={
+              target && next
+                ? (next.startedAt ? practiceAddress : address)(
+                    target.track.key,
+                    target.index,
+                  )
+                : "/courses"
+            }
+          >
+            {target ? "Continue lesson" : "Choose a course"}
+            <ArrowRight size={17} />
           </Link>
-          <div className="grid gap-4 md:grid-cols-3">
-            {tracks.map((t) => {
-              const count = done.filter((r) =>
-                  r.lessonId.startsWith(t.key + "-"),
-                ).length,
-                total = catalog(t.key).length;
-              return (
-                <Link
-                  key={t.key}
-                  href={"/courses/" + t.key}
-                  className="kumo-double grid gap-3 rounded-xl bg-kumo-base p-5"
-                >
-                  <strong>{t.name}</strong>
-                  <progress
-                    className="w-full"
-                    value={count}
-                    max={total}
-                    aria-label={t.name}
-                  />
-                  <span>
-                    {count} of {total} completed
-                  </span>
-                </Link>
-              );
-            })}
+        </div>
+        <Terrain />
+      </div>
+      <div className="rc-numbers rc-panel">
+        {cards.map(({ Icon, label, value }) => (
+          <div key={label}>
+            <span className="rc-row">
+              <Icon size={19} />
+              {label}
+            </span>
+            <b>{value}</b>
           </div>
+        ))}
+      </div>
+      <div className="rc-titlebar">
+        <h2>Course progress</h2>
+        <Link href="/profile" className="rc-row">
+          View profile <ArrowRight size={16} />
+        </Link>
+      </div>
+      <TrackProgress done={counts} />
+      <div className="rc-detail-grid">
+        <section className="rc-panel rc-breakdown">
+          <h2>Active time</h2>
+          {(
+            [
+              ["Practice", practice],
+              ["Reading", read],
+              ["Other pages", site],
+            ] as const
+          ).map(([name, n]) => (
+            <div key={name}>
+              <div className="rc-titlebar">
+                <span>{name}</span>
+                <strong>{duration(n)}</strong>
+              </div>
+              <ProgressLine
+                value={n}
+                total={Math.max(1, totalTime)}
+                label={name + " seconds"}
+              />
+            </div>
+          ))}
+        </section>
+        <section className="rc-panel rc-history">
+          <h2>Activity</h2>
+          <p>
+            {count(
+              rows.reduce((n, r) => n + r.steps, 0),
+              "mission",
+            )}{" "}
+            ·{" "}
+            {count(
+              rows.reduce((n, r) => n + r.attempts, 0),
+              "attempt",
+            )}{" "}
+            ·{" "}
+            {count(
+              rows.reduce((n, r) => n + r.hints, 0),
+              "hint",
+            )}
+          </p>
           {rows.length > 0 && (
-            <details open>
+            <details>
               <summary className="cursor-pointer py-3 font-semibold">
                 Lesson history
               </summary>
@@ -149,7 +218,7 @@ export default function MyLearning() {
                       className="grid gap-1 border-t border-kumo-line py-3"
                     >
                       <strong>
-                        {l.track.name} · {l.drill.title}
+                        {l.track.name} · {lessonName(l.drill)}
                       </strong>
                       <span>
                         {r.completed
@@ -162,8 +231,9 @@ export default function MyLearning() {
                       </span>
                       <span className="text-sm">
                         {duration(r.readingSeconds + r.practiceSeconds)} ·{" "}
-                        {r.steps} of 2 missions · {r.views} views · {r.attempts}{" "}
-                        checks · {r.hints} hints · {r.runs} runs
+                        {r.steps} of 2 missions · {count(r.views, "view")} ·{" "}
+                        {count(r.attempts, "attempt")} ·{" "}
+                        {count(r.hints, "hint")} · {count(r.runs, "run")}
                       </span>
                     </Link>
                   );
@@ -202,8 +272,8 @@ export default function MyLearning() {
               </ol>
             </details>
           )}
-        </>
-      )}
+        </section>
+      </div>
     </div>
   );
 }

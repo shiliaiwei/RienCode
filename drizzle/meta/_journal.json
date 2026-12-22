@@ -36,6 +36,13 @@
       "when": 1797934765659,
       "tag": "0004_workspace_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797956981132,
+      "tag": "0005_daily_hints_and_bonus",
+      "breakpoints": true
     }
   ]
 }

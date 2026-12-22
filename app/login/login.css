@@ -1,0 +1,81 @@
+.rc-public.rc-sign-in {
+  min-height: 100svh;
+  background:
+    linear-gradient(180deg, #000 0%, #0007 55%, #0002 100%),
+    url("/lidar-terrain.webp") center bottom / cover #000;
+  display: grid;
+  place-items: center;
+  padding: 32px 18px max(32px, 8vh);
+}
+.rc-sign-in > section {
+  padding: clamp(20px, 5vw, 34px);
+  display: grid;
+  gap: 12px;
+  width: min(420px, 100%);
+  box-shadow: var(--rc-rim);
+}
+.rc-sign-in .rc-brand {
+  margin: 0 auto 9px;
+  font-size: 23px;
+}
+.rc-sign-in .rc-brand img {
+  height: 32px;
+}
+.rc-sign-in h1 {
+  font: 620 clamp(26px, 6.3vw, 32px)/1.15 var(--display);
+  letter-spacing: -0.035em;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.rc-sign-lesson {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: var(--rc-page);
+  border: 1px solid var(--rc-line);
+  margin-bottom: 9px;
+}
+.rc-sign-lesson span {
+  color: var(--rc-mute);
+  font-size: 13px;
+}
+.rc-sign-lesson strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.rc-sign-in form button {
+  width: 100%;
+  min-height: 46px;
+  gap: 10px;
+  justify-content: center;
+  font: 580 15px var(--ui);
+  color: var(--rc-ink);
+  border: 1px solid var(--rc-line);
+  background: var(--rc-sub);
+  border-radius: 10px;
+}
+.rc-sign-in form button:hover {
+  border-color: var(--rc-accent);
+  background: var(--rc-hover);
+}
+.rc-read-free {
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 4px;
+  min-height: 44px;
+  color: var(--rc-accent);
+  font-weight: 600;
+}
+.rc-read-free:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rc-sign-in [role="alert"] {
+  font-size: 14px;
+  color: var(--rc-ink);
+}

@@ -54,9 +54,19 @@ export async function GET(req: Request) {
         .from(activity)
         .where(and(eq(activity.userId, uid), eq(activity.action, "visit")))
     : [];
-  const [me]=await db.select({xp:users.xp,level:users.level,streak:users.streak}).from(users).where(eq(users.id,uid)).limit(1);
+  const [me] = await db
+    .select({ xp: users.xp, level: users.level, streak: users.streak })
+    .from(users)
+    .where(eq(users.id, uid))
+    .limit(1);
   return NextResponse.json(
-    { saved: true, user: me||null, progress: rows, recent, siteSeconds: other?.seconds ?? 0 },
+    {
+      saved: true,
+      user: me || null,
+      progress: rows,
+      recent,
+      siteSeconds: other?.seconds ?? 0,
+    },
     { headers },
   );
 }
@@ -139,7 +149,7 @@ export async function POST(req: Request) {
   }
   if (
     !Object.hasOwn(activities, action) ||
-    ["claim", "first", "finish", "daily"].includes(action)
+    ["claim", "first", "finish", "daily", "hint"].includes(action)
   )
     return invalid();
   const checking = action === "check" || action === "auto";
@@ -173,7 +183,6 @@ export async function POST(req: Request) {
   const reached = checking ? grade(id, savedCode!) : 0;
   const views = Number(action === "view"),
     attempts = Number(checking),
-    hints = Number(action === "hint"),
     runs = Number(action === "run");
   const startedAt = action === "view" ? null : new Date();
   const write = db
@@ -183,7 +192,6 @@ export async function POST(req: Request) {
       lessonId: id,
       views,
       attempts,
-      hints,
       runs,
       savedCode,
       files,
@@ -196,7 +204,6 @@ export async function POST(req: Request) {
       set: {
         views: sql`${progress.views}+${views}`,
         attempts: sql`${progress.attempts}+${attempts}`,
-        hints: sql`${progress.hints}+${hints}`,
         runs: sql`${progress.runs}+${runs}`,
         ...(startedAt
           ? { startedAt: sql`coalesce(${progress.startedAt},now())` }
@@ -223,14 +230,19 @@ export async function POST(req: Request) {
  WITH earned AS (
  UPDATE "progress" SET steps=${step},completed=${step === 2},
  "completedAt"=CASE WHEN ${step === 2} THEN now() ELSE NULL END,
- score=${step * 50},"xpEarned"="xpEarned"+5
+ score=${step * 50},"xpEarned"="xpEarned"+${step === 2 ? 10 : 5},
+ "claimedAt"=CASE WHEN ${step === 2} THEN now() ELSE "claimedAt" END
  WHERE "userId"=${uid} AND "lessonId"=${id} AND steps=${step - 1} AND NOT completed AND ${reached >= step}
  RETURNING "userId"
  ), recorded AS (
  INSERT INTO learning_activity (id,"userId",target,action)
  SELECT ${crypto.randomUUID()},"userId",${id},${step === 1 ? "first" : "finish"} FROM earned
  )
- UPDATE "user" SET xp=xp+5,level=((xp+5)/100)+1
+ , bonus AS (
+ INSERT INTO learning_activity (id,"userId",target,action)
+ SELECT ${crypto.randomUUID()},"userId",${id},'claim' FROM earned WHERE ${step === 2}
+ )
+ UPDATE "user" SET xp=xp+${step === 2 ? 10 : 5},level=((xp+${step === 2 ? 10 : 5})/100)+1
  WHERE id IN (SELECT "userId" FROM earned) RETURNING xp,level`);
   const [, , first, last, current] = await db.batch([
     write,
@@ -238,10 +250,10 @@ export async function POST(req: Request) {
     award(1),
     award(2),
     db.execute(
-      sql`SELECT steps,attempts,"claimedAt" FROM "progress" WHERE "userId"=${uid} AND "lessonId"=${id}`,
+      sql`SELECT steps,attempts,"claimedAt","xpEarned" FROM "progress" WHERE "userId"=${uid} AND "lessonId"=${id}`,
     ),
   ]);
-  const earned = (first.rows.length + last.rows.length) * 5;
+  const earned = first.rows.length * 5 + last.rows.length * 10;
   return NextResponse.json({
     saved: true,
     passed: reached > 0,

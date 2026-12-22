@@ -1,10 +1,9 @@
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { assertSameOrigin, readJsonBody } from "@/lib/security";
 import { cities } from "@/lib/league";
-import { known } from "@/lib/assess";
 
 export async function POST(req: Request) {
   const csrf = assertSameOrigin(req);
@@ -42,21 +41,5 @@ export async function POST(req: Request) {
       .returning({ id: users.id });
     return Response.json({ saved: !!updated.length });
   }
-  if (b.action !== "claim" || typeof b.id !== "string" || !known.has(b.id))
-    return invalid();
-  const result = await db.execute(sql`
- WITH claimed AS (
- UPDATE "progress" SET "claimedAt"=now(),"xpEarned"="xpEarned"+5
- WHERE "userId"=${uid} AND "lessonId"=${b.id} AND "completed" AND "claimedAt" IS NULL RETURNING "userId"
- ), recorded AS (
- INSERT INTO learning_activity (id,"userId",target,action)
- SELECT ${crypto.randomUUID()},"userId",${b.id},'claim' FROM claimed
- )
- UPDATE "user" SET xp=xp+5,level=((xp+5)/100)+1
- WHERE id IN (SELECT "userId" FROM claimed) RETURNING xp,level`);
-  return Response.json({
-    saved: true,
-    claimed: !!result.rows.length,
-    ...result.rows[0],
-  });
+  return invalid();
 }

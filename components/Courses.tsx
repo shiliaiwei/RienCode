@@ -1,5 +1,6 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/LearningLink";
+import {ArrowRight} from "@phosphor-icons/react/dist/ssr";
 import {useEffect,useRef,type CSSProperties} from "react";
 import {tracks,catalog,type Track} from "@/lib/path";
 
@@ -41,7 +42,7 @@ export default function Courses(){
  ob.observe(root);return()=>ob.disconnect()
  },[]);
  return <section className="tracks" id="courses" ref={ref}><h2>Courses</h2>
- <div className="course-grid">{tracks.map(t=><Link href={"/courses/"+t.key} key={t.key} className="course-link">
- <CourseArt track={t}/><div className="course-copy"><h3>{t.name}</h3><p>{t.summary}</p><div><span>{catalog(t.key).length} lessons</span><strong>View lessons</strong></div></div>
+ <div className="course-grid">{tracks.map(t=><Link href={"/courses/"+t.key} key={t.key} className="course-link" aria-label={t.name+", "+catalog(t.key).length+" lessons. Free theory and hands-on practice with sign-in."}>
+ <CourseArt track={t}/><div className="course-copy"><h3>{t.name}</h3><p>{t.summary}</p><div><span>{catalog(t.key).length} lessons</span><strong>Free theory <ArrowRight size={19} aria-hidden /></strong></div></div>
  </Link>)}</div></section>
 }

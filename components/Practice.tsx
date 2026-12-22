@@ -1,22 +1,29 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/LearningLink";
+import { Dialog, Button } from "@cloudflare/kumo";
+import PracticeHint from "./PracticeHint";
+import { Avatar, TrackLogo, ProgressLine } from "./LearningUI";
 import {
-  ArrowLeft,
+  description,
+  Example,
+  ReferenceLinks,
+  MissionList,
+} from "./LessonGuide";
+import { courseLink, lessonName } from "@/lib/course-view";
+import {
+  BookOpen,
   ArrowRight,
   ArrowCounterClockwise,
   CaretRight,
-  Check,
   CheckCircle,
   Clock,
   CloudCheck,
-  Lightbulb,
+  Trophy,
   Play,
   SpeakerHigh,
   SpeakerSlash,
   Stop,
-  Target,
   X,
 } from "@phosphor-icons/react";
 import {
@@ -28,7 +35,7 @@ import {
 } from "@/lib/path";
 import { mission } from "@/lib/missions";
 import { starterFiles, filenames, type Language } from "@/lib/workspace";
-import { unlock } from "./Celebrate";
+import { unlock, ambient } from "./Celebrate";
 import { useActiveTime } from "./useActiveTime";
 import useWorkspace from "./useWorkspace";
 import CodePad from "./CodePad";
@@ -51,21 +58,22 @@ export default function Practice({
   index,
   total,
   owner,
+  photo,
 }: {
   track: Track;
   drill: Drill;
   index: number;
   total: number;
   owner: string;
+  photo?: string | null;
 }) {
   const key = track.key,
     id = lessonId(key, index);
-  const { example, definition, tasks, starter } = mission(key, index, drill);
+  const { tasks, starter } = mission(key, index, drill);
   const initial = useMemo(() => starterFiles(key, starter), [key, starter]);
   const [tab, choose] = useState<Language>(key),
     [muted, mute] = useState(false);
-  const [hint, setHint] = useState(false),
-    [runJS, run] = useState(false);
+  const [runJS, run] = useState(false);
   const [position, setPosition] = useState("Ln 1, Col 1");
   const {
     files,
@@ -73,13 +81,13 @@ export default function Practice({
     ready,
     sync,
     steps,
-    claimed,
-    claiming,
-    claim,
+    attempts,
+    xpEarned,
+    reward,
+    retry,
     notice,
     message,
     record,
-    check,
   } = useWorkspace(owner, id, key, index, initial);
   const { elapsed, failed } = useActiveTime(
     id,
@@ -87,20 +95,23 @@ export default function Practice({
     "practice",
   );
   const done = steps === 2;
-  const router = useRouter();
-  const percent = steps * 50;
+  const [splash, setSplash] = useState(false);
+  const props = { track, drill, index };
   useEffect(() => {
     try {
       mute(localStorage.getItem("practice-muted") === "1");
     } catch {}
   }, []);
-  useEffect(() => { setHint(false); }, [steps]);
-  useEffect(() => { if (done && !claimed && !claiming) void claim(); }, [done, claimed]);
   useEffect(() => {
-    if (!done || !claimed) return;
-    const t = setTimeout(() => router.push(index + 1 === total ? "/profile" : practiceAddress(key, index + 1)), 2800);
-    return () => clearTimeout(t);
-  }, [done, claimed, index, total, key, router]);
+    if (muted || done) return;
+    return ambient();
+  }, [muted, done]);
+  useEffect(() => {
+    if (!reward) return;
+    setSplash(true);
+    const timer = setTimeout(() => setSplash(false), 2400);
+    return () => clearTimeout(timer);
+  }, [reward]);
   function sound() {
     mute(!muted);
     try {
@@ -114,7 +125,7 @@ export default function Practice({
     <main
       className="workspace"
       onKeyDown={(e) => {
-        if (e.key === "Escape") setHint(false);
+        if (e.key === "Escape") setSplash(false);
         if (!muted) unlock();
       }}
       onPointerDown={() => {
@@ -123,19 +134,18 @@ export default function Practice({
     >
       <header className="ws-nav">
         <Link
-          href="/dashboard"
-          className="ws-back"
-          title="My learning"
-          aria-label="My learning"
+          href={courseLink(track, index, "practice")}
+          title={track.name + " lessons"}
+          className="ws-course"
         >
-          <ArrowLeft size={18} />
-          <span>RienCode</span>
-        </Link>
-        <Link className="ws-course" href={"/courses/" + key}>
+          <TrackLogo track={track} size={23} />
           {track.name}
         </Link>
         <CaretRight size={13} />
-        <span className="ws-title">{drill.title}</span>
+        <span className="ws-title">
+          {lessonName(drill)}
+          {drill.term ? " · " + drill.term : ""}
+        </span>
         <span className="ws-count">
           {index + 1} / {total}
         </span>
@@ -150,39 +160,71 @@ export default function Practice({
         >
           {muted ? <SpeakerSlash size={19} /> : <SpeakerHigh size={19} />}
         </button>
+        <Avatar photo={photo} />
       </header>
-      <section className={"ws-task" + (done ? " ws-complete" : "")} aria-label="Current mission">
-        <div className="ws-target">
-          {done ? <CheckCircle size={27} /> : <Target size={27} />}
-        </div>
+      <section
+        className={"ws-task" + (done ? " ws-complete" : "")}
+        aria-label="Current mission"
+      >
         <div className="ws-copy" aria-live="polite">
           <div className="ws-label">
-            {done ? "2 of 2 missions" : "Mission " + (steps + 1) + " of 2"}
-            <span className="ws-trail" aria-hidden="true">
-              <i data-done={steps > 0} />
-              <i data-done={done} />
-            </span>
-            <span>{done ? (claimed ? "15 XP" : "10 XP") : "+5 XP"}</span>
+            {done ? (
+              <>
+                <CheckCircle size={18} />
+                Both missions complete
+              </>
+            ) : (
+              "Mission " + (steps + 1) + " of 2"
+            )}
+            <span>{done ? xpEarned + " XP earned" : "+5 XP"}</span>
           </div>
           <h1>{done ? "Lesson complete" : tasks[steps]}</h1>
-          <div className="ws-progress" aria-label={"Mission progress " + percent + " percent"}><i style={{ width: percent + "%" }} /><b>{percent}%</b></div>
+        </div>
+        <div className="ws-mission-progress">
+          <div>
+            <span>
+              {attempts} {attempts === 1 ? "attempt" : "attempts"}
+            </span>
+            <strong>{steps * 50}%</strong>
+          </div>
+          <ProgressLine
+            value={steps}
+            total={2}
+            label="Mission progress"
+            hue={done ? "#43dda1" : undefined}
+          />
         </div>
         <div className="ws-actions">
-          {!done ? (
-            <button
-              className="ws-secondary"
-              aria-expanded={hint}
-              onMouseEnter={() => { if (!hint) record("hint"); setHint(true); }}
-              onMouseLeave={() => setHint(false)}
-              onFocus={() => setHint(true)}
-              onClick={() => { if (!hint) record("hint"); setHint(!hint); }}
-            >
-              <Lightbulb size={18} />
-              Hint
-            </button>
-          ) : (
-<span className="ws-auto-claim">{claimed ? "Auto-claimed +5 XP" : "Auto-claiming XP..."}</span>
-          )}
+          <Dialog.Root>
+            <Dialog.Trigger
+              render={(p) => (
+                <button
+                  {...p}
+                  className="ws-secondary ws-notes-button"
+                  aria-label="Lesson"
+                  title="Lesson notes"
+                >
+                  <BookOpen size={20} aria-hidden />
+                </button>
+              )}
+            />
+            <Dialog className="rc-notes rc-settings kumo-double-dialog">
+              <div className="rc-titlebar">
+                <Dialog.Title>{lessonName(drill)}</Dialog.Title>
+                <Dialog.Close
+                  render={(p) => (
+                    <Button {...p} variant="ghost" aria-label="Close lesson">
+                      <X size={19} />
+                    </Button>
+                  )}
+                />
+              </div>
+              <p>{description(props)}</p>
+              <Example {...props} />
+              <MissionList tasks={tasks} steps={steps} />
+              <ReferenceLinks {...props} />
+            </Dialog>
+          </Dialog.Root>
           {done ? (
             <Link
               className="ws-primary"
@@ -192,26 +234,27 @@ export default function Practice({
                   : practiceAddress(key, index + 1)
               }
             >
-              {index + 1 === total ? "Rewards" : "Next lesson"}
-              <ArrowRight size={18} />
+              {index + 1 === total ? "Profile" : "Next lesson"}
+              <ArrowRight size={17} />
             </Link>
           ) : (
-            <button className="ws-primary" disabled={!ready} onClick={check}>
-              <Check size={18} weight="bold" />
-              Check
-            </button>
+            <PracticeHint id={id} owner={owner} steps={steps} />
           )}
         </div>
-        {hint && (
-          <aside className="ws-hint" onCopy={(e) => e.preventDefault()} onCut={(e) => e.preventDefault()} onContextMenu={(e) => e.preventDefault()} onMouseEnter={() => setHint(true)} onMouseLeave={() => setHint(false)}>
-            <button aria-label="Close hint" onClick={() => setHint(false)}>
-              <X size={16} />
-            </button>
-            <p>{definition}</p>
-            <pre>{example}</pre>
-          </aside>
-        )}
       </section>
+      {splash && (
+        <div
+          className="ws-splash"
+          role="status"
+          onClick={() => setSplash(false)}
+        >
+          <div>
+            <Trophy size={44} />
+            <h2>Lesson complete!</h2>
+            <span>+{reward} XP · Bonus included</span>
+          </div>
+        </div>
+      )}
       <WorkspacePreview
         files={files}
         language={key}
@@ -288,7 +331,12 @@ export default function Practice({
             onPosition={setPosition}
           />
         ) : (
-          <div className="practice-code" />
+          <div className="practice-code">
+            <div className="rc-loading" role="status">
+              <span>Loading files…</span>
+              <div />
+            </div>
+          </div>
         )}
         <div className="ws-bar">
           <span>{filenames[tab]}</span>
@@ -307,9 +355,17 @@ export default function Practice({
             </>
           )}
         </span>
-        <Link href="/dashboard">
-          My learning <ArrowRight size={15} />
-        </Link>
+        {sync === "Local only" && (
+          <button
+            onClick={() => {
+              if (notice.startsWith("Changes")) retry();
+              else window.location.reload();
+            }}
+          >
+            Retry sync
+          </button>
+        )}
+        <span className="ws-total">{xpEarned} XP earned</span>
       </footer>
     </main>
   );

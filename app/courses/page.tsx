@@ -1,8 +1,13 @@
-
-import { Text } from "@cloudflare/kumo";
 import KumoShell from "@/components/KumoShell";
 import CoursesClient from "@/components/CoursesClient";
-export default async function Page(){return <KumoShell title="Courses"><div className="mx-auto grid w-full max-w-6xl gap-4 px-6 py-8">
-<Text as="h1" variant="heading" size="lg">Courses</Text>
-
-<CoursesClient/></div></KumoShell>}
+import { auth } from "@/auth";
+import { courseProgress } from "@/lib/course-progress";
+import "../valley-home.css";
+export default async function Page() {
+  const owner = (await auth())?.user?.id;
+  return (
+    <KumoShell title="Courses">
+      <CoursesClient marks={await courseProgress(owner)} owner={owner} />
+    </KumoShell>
+  );
+}

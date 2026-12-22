@@ -1,0 +1,38 @@
+import { address, catalog, practiceAddress, trackFor } from "./path";
+import { lessonName } from "./course-view";
+
+const accountPages = new Set([
+  "/",
+  "/dashboard",
+  "/settings",
+  "/profile",
+  "/courses",
+  "/leaderboard",
+  "/learn",
+]);
+
+// Rebuild the return path from the catalogue. The same lesson is always available
+// without a session through its public theory link.
+export function loginDestination(callback: unknown) {
+  const fallback = { target: "/dashboard", lesson: null };
+  if (typeof callback !== "string") return fallback;
+  if (accountPages.has(callback)) return { target: callback, lesson: null };
+  const match = /^\/dashboard\/practice\/([a-z]+)\/([1-9]\d{0,2})$/.exec(
+    callback,
+  );
+  if (!match) return fallback;
+  const track = trackFor(match[1]);
+  const index = Number(match[2]) - 1;
+  if (!track) return fallback;
+  const drill = catalog(track.key)[index];
+  if (!drill) return fallback;
+  return {
+    target: practiceAddress(track.key, index),
+    lesson: {
+      track,
+      number: index + 1,
+      name: lessonName(drill) + (drill.term ? " · " + drill.term : ""),
+      theory: address(track.key, index),
+    },
+  };
+}
