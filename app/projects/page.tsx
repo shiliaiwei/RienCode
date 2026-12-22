@@ -1,4 +1,3 @@
-import { requireAuth } from "@/lib/require-auth";
 
 import Link from "next/link";
 import { Badge, Button, LayerCard, Text } from "@cloudflare/kumo";
@@ -9,9 +8,8 @@ const projects=[
  {name:"Landing page",logo:"/logos/css3.svg",level:"CSS",text:"Style a landing page with Flex, Grid and responsive layout."},
  {name:"Quiz app",logo:"/logos/javascript.svg",level:"JavaScript",text:"Make a quiz app with buttons, score and live result."},
 ];
-export default async function Page(){
-  await requireAuth("/projects");return <KumoShell title="Projects"><div className="mx-auto grid w-full max-w-6xl gap-4 px-6 py-8">
-<Text as="h1" variant="heading" size="lg">Projects</Text><Text variant="secondary">Build real projects after each course.</Text>
+export default async function Page(){return <KumoShell title="Projects"><div className="mx-auto grid w-full max-w-6xl gap-4 px-6 py-8">
+<Text as="h1" variant="heading" size="lg">Projects</Text>
 <div className="grid gap-4 md:grid-cols-3">{projects.map(p=>(
  <LayerCard key={p.name} className="kumo-double p-6"><div className="grid gap-3">
   {/* eslint-disable-next-line @next/next/no-img-element */}<img src={p.logo} alt="" width={44} height={44}/>

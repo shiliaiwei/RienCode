@@ -11,6 +11,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [Google, GitHub],
   pages: { signIn: "/login" },
   callbacks: {
+    redirect({ url, baseUrl }) {
+      if (url.startsWith("/") && !url.startsWith("//")) return `${baseUrl}${url}`;
+      try { if (new URL(url).origin === baseUrl) return url; } catch {}
+      return baseUrl;
+    },
     session({ session, user, token }) {
       if (session.user) session.user.id = user?.id ?? token?.sub ?? "";
       return session;

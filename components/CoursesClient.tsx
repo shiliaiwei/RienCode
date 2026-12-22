@@ -77,14 +77,14 @@ export default function CoursesClient(){
           <Filter label="Status" value={status} set={setStatus} options={["Not started"]}/>
         </div>
       </div></LayerCard>
-      <Text variant="secondary" size="sm">{shown.length} modules · HTML, CSS, JavaScript</Text>
+      <Text variant="secondary" size="sm">{shown.length} modules, HTML, CSS, JavaScript</Text>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {shown.map(m=>(
           <LayerCard key={m.id} className="kumo-double overflow-hidden"><div className="grid">
             <div className="flex items-center justify-center bg-kumo-base py-8"><img src={m.logo} alt="" width={72} height={72}/></div>
             <div className="grid gap-3 p-5">
               <div className="flex items-start gap-2"><div><Text variant="heading">{m.name}</Text>
-                <Text variant="secondary" size="sm">{m.course} · {m.lessons} lessons</Text></div><span className="flex-1"/>
+                <Text variant="secondary" size="sm">{m.course}, {m.lessons} lessons</Text></div><span className="flex-1"/>
                 <button aria-label={`Favourite ${m.name}`} onClick={()=>toggleFav(m.id)}><Heart size={20} weight={favs.includes(m.id)?"fill":"regular"}/></button></div>
               <div className="flex flex-wrap gap-2">
                 <Badge variant="secondary"><Lightning size={16}/> {m.difficulty}</Badge>
@@ -98,7 +98,7 @@ export default function CoursesClient(){
             </div>
           </div></LayerCard>))}
       </div>
-      {shown.length===0?<Text variant="secondary">No modules match. Clear filters or add a favourite.</Text>:null}
+      {shown.length===0?<Text variant="secondary">No modules match.</Text>:null}
     </>}
 
     {tab==="paths"&&<>

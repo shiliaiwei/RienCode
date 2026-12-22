@@ -16,8 +16,10 @@ When a rule here conflicts with a generic design habit, this file wins.
 
 ### Access rule (must)
 
-- **Login required (2026-12-22, supersedes public courses):** only logged-in auth users can access `/dashboard`, `/learn`, `/profile`, `/settings`, `/courses`, `/daily`, `/quiz`, `/projects`, `/resources`, `/leaderboard`. Unauthenticated requests redirect to `/login?callbackUrl=<path>` (middleware cookie gate + server `requireAuth` check).
-- Homepage `/` blank and `/login` stay public.
+- **Do not force login (2026-12-22, supersedes login-required):** all pages public without login: `/dashboard`, `/learn`, `/profile`, `/settings`, `/courses`, `/daily`, `/quiz`, `/projects`, `/resources`, `/leaderboard`, `/login`. No middleware gate, no `requireAuth` redirect. Login optional, only to save progress, XP, streak, rewards.
+- Homepage `/` blank, another agent working on it, do not design. `/login` public with Continue without login.
+- **Never demo/guide text (2026-12-22):** never show demo text, guide labels, or explanatory line text to the user in UI. Titles, buttons, data labels only. Never emojis or symbols in UI; vector icons only (code signs in lesson content excepted).
+- Login `/login` GitHub-login style (2026-12-22): centered logo icon only top center, centered card, heading Sign in to RienCode, Google/GitHub buttons, Continue without login, small footer links, background `#0B121F`, surface `#242F40`, no sidebar, no guide text.
 
 ### Repo rule (must / never)
 
@@ -190,4 +192,9 @@ Airbnb-inspired layout, RienCode rules. Clean white, premium spacing, rounded pa
 - Entire surface color `#242F40` in Kumo dark (2026-12-22): cards/sidebar/topbar/dialog/controls; page background stays `#0B121F`.
 - Homepage `/` blank only background `#0B121F` (2026-12-22), another agent designs later. Former homepage dashboard content moved to `/dashboard`; sidebar Dashboard/Learn/Profile/Settings.
 
-- Auth gate (2026-12-22): protected app pages listed in Access rule; middleware.ts + lib/require-auth.ts; login returns to callbackUrl (internal paths only, default /dashboard).
+- No auth gate (2026-12-22): middleware.ts and lib/require-auth.ts removed; all pages public, login optional to save progress; login returns to callbackUrl (internal paths only, default /dashboard). Old logo favicon files/usages removed; only new primary logo favicon (`public/favicon.ico`, `app/icon.png`, `app/apple-icon.png`, brand copies).
+
+- Security holes skill `.agents/skills/security-holes/SKILL.md` (2026-12-22): audit 18 holes before push; CSRF same-origin on mutating APIs, server-fixed XP, lessonId pattern, settings whitelist, preview iframe sandbox allow-scripts only, security headers, no secrets in repo.
+
+- Homepage default valley (2026-12-22): user supplied RienCode-Preview HTML + valley image applied as original in `components/ValleyHome.tsx` + `app/valley-home.css` + `public/homepage-valley.png`; new primary logo icon + RienCode name; heading Learn to code with RienCode; no control buttons, no header menu; auto interactive parallax, pulses, glints, symbol cycle.
+- Strata logo effect (2026-12-22): contour crest draw animation + float + glow behind new primary logo center hero, auto, no controls.

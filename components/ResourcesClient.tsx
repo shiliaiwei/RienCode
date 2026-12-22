@@ -59,6 +59,6 @@ export default function ResourcesClient(){
           </div>
         </div></LayerCard>))}
     </div>
-    {shown.length===0?<Text variant="secondary">No resources match your search.</Text>:null}
+    {shown.length===0?<Text variant="secondary">No resources match.</Text>:null}
   </div>;
 }

@@ -112,7 +112,7 @@ export default function ProfileClient({data}:{data:ProfileData}){
           <Meter label="Level progress" value={levelXp} customValue={`${levelXp} / ${levelTarget} XP`} />
           <div className="grid gap-3 border-t border-kumo-line pt-4 md:grid-cols-2">
             <div><Text variant="heading">{rank(data.level)}</Text><Text variant="secondary" size="sm">RienCode Rank</Text></div>
-            <div><div className="flex gap-1">{[1,2,3].map(i=><span key={i} style={{opacity:data.level>=i*3?1:0.3}}>◆</span>)}</div><Text variant="secondary" size="sm">Grade</Text></div>
+            <div><div className="flex gap-1">{[1,2,3].map(i=><span key={i} style={{opacity:data.level>=i*3?1:0.3,width:8,height:8,background:"currentColor",display:"inline-block",transform:"rotate(45deg)"}} />)}</div><Text variant="secondary" size="sm">Grade</Text></div>
           </div>
         </div></LayerCard>
 
@@ -144,7 +144,7 @@ export default function ProfileClient({data}:{data:ProfileData}){
           <LayerCard className="kumo-double p-6"><div className="grid justify-items-center gap-3 text-center">
             {data.history.length===0?<><Text variant="secondary">You have not earned any achievements yet. Start with Lesson 1 building your track record.</Text>
             <Link href="/learn"><Button variant="ghost">Explore Lesson 1<ArrowSquareOut size={16}/></Button></Link></>
-            :data.history.slice(0,5).map(h=><div key={h.lessonId} className="flex w-full items-center gap-2"><Trophy size={16}/><Text variant="secondary" size="sm">{h.lessonId}</Text><span className="flex-1"/><Badge variant="secondary">{h.completed?"Done":"Started"} · +{h.xpEarned} XP</Badge></div>)}
+            :data.history.slice(0,5).map(h=><div key={h.lessonId} className="flex w-full items-center gap-2"><Trophy size={16}/><Text variant="secondary" size="sm">{h.lessonId}</Text><span className="flex-1"/><Badge variant="secondary">{h.completed?"Done":"Started"}, +{h.xpEarned} XP</Badge></div>)}
           </div></LayerCard>
         </Section>
       </div>
@@ -164,7 +164,7 @@ export default function ProfileClient({data}:{data:ProfileData}){
             <Meter label="Weekly XP" value={Math.min(100,Math.round(weeklyXp/2))} customValue={`${weeklyXp} / 200`} />
             <Text variant="heading">Streak Saver</Text>
             <div className="flex gap-3">{[1,2,3].map(i=><span key={i} className="kumo-double-control flex h-10 w-10 items-center justify-center rounded-full"><Snowflake size={16}/></span>)}</div>
-            <Text variant="secondary" size="sm">Personal best: {weeks} weeks · {data.streak} day streak</Text>
+            <Text variant="secondary" size="sm">Personal best: {weeks} weeks, {data.streak} day streak</Text>
           </div></LayerCard>
         </Section>
 
@@ -198,8 +198,8 @@ export default function ProfileClient({data}:{data:ProfileData}){
     {tab==="about"?<div className="mt-10 grid gap-8">
       <div className="grid gap-4 md:grid-cols-3">
         <LayerCard className="kumo-double p-6"><div className="flex items-center gap-3"><Coins size={20}/><div><Text variant="heading" size="lg">{data.xp}</Text><Text variant="secondary" size="sm">Free XP coins</Text></div><span className="flex-1"/><Badge variant="secondary">Free</Badge></div></LayerCard>
-        <LayerCard className="kumo-double p-6"><div className="grid gap-2"><div className="flex items-center gap-2"><ShieldCheck size={20}/><Text variant="heading">Level {data.level} · {rank(data.level)}</Text></div><Meter label="Level progress" value={levelXp} customValue={`${levelXp} / ${levelTarget} XP`} /></div></LayerCard>
-        <LayerCard className="kumo-double p-6"><div className="grid gap-2"><div className="flex items-center gap-2"><Fire size={20}/><Text variant="heading">Weekly Streak · {weeks} weeks</Text></div><div className="flex items-center gap-2"><Text variant="secondary" size="sm">Streak Saver</Text>{[1,2,3].map(i=><Snowflake key={i} size={16}/>)}</div></div></LayerCard>
+        <LayerCard className="kumo-double p-6"><div className="grid gap-2"><div className="flex items-center gap-2"><ShieldCheck size={20}/><Text variant="heading">Level {data.level}, {rank(data.level)}</Text></div><Meter label="Level progress" value={levelXp} customValue={`${levelXp} / ${levelTarget} XP`} /></div></LayerCard>
+        <LayerCard className="kumo-double p-6"><div className="grid gap-2"><div className="flex items-center gap-2"><Fire size={20}/><Text variant="heading">Weekly Streak, {weeks} weeks</Text></div><div className="flex items-center gap-2"><Text variant="secondary" size="sm">Streak Saver</Text>{[1,2,3].map(i=><Snowflake key={i} size={16}/>)}</div></div></LayerCard>
       </div>
 
       <Section title="Academy Progress">

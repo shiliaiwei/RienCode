@@ -1,4 +1,3 @@
-import { requireAuth } from "@/lib/require-auth";
 import { desc, eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db, hasDatabase } from "@/lib/db";
@@ -7,7 +6,6 @@ import KumoShell from "@/components/KumoShell";
 import ProfileClient, { type ProfileData } from "@/components/ProfileClient";
 
 export default async function ProfilePage() {
-  await requireAuth("/profile");
   const session = await auth();
   const data: ProfileData = {
     signedIn: !!session?.user, name: session?.user?.name ?? "Learner", email: session?.user?.email ?? "",

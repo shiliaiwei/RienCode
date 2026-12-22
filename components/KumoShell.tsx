@@ -77,7 +77,7 @@ export default function KumoShell({ title, children }: { title: string; children
           <SidebarFooter>
             <div className="flex items-center gap-2 px-2">
               <Trophy size={16} />
-              <Text variant="secondary" size="sm">XP, streak and rewards</Text>
+              
             </div>
           </SidebarFooter>
         </Sidebar>

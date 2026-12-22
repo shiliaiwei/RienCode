@@ -16,7 +16,7 @@ export default function DailyClient(){
    <Link href="/learn"><Button variant="primary"><Play size={16}/>Open lesson screen</Button></Link>
    <Button variant="secondary" onClick={complete}><CheckCircle size={16}/>Mark daily practice done</Button>
   </div>
-  <div><Badge variant="secondary"><Flame size={16}/> +5 XP · keep your streak</Badge></div>
+  <div><Badge variant="secondary"><Flame size={16}/> +5 XP, keep your streak</Badge></div>
   {msg?<Text variant="secondary">{msg}</Text>:null}
  </div></LayerCard>;
 }

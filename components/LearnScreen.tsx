@@ -41,7 +41,7 @@ export default function LearnScreen() {
             <div className="flex flex-wrap items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logos/html5.svg" alt="HTML5 logo" width={24} height={24} />
-              <Badge variant="secondary">HTML · Lesson 1 · {lesson.xp} XP</Badge>
+              <Badge variant="secondary">HTML, Lesson 1, {lesson.xp} XP</Badge>
               <span className="flex-1" />
               <Button variant="ghost" size="sm" onClick={() => setLang(lang === "en" ? "kh" : "en")}>
                 <Translate size={16} />{lang === "en" ? <span lang="km">ខ្មែរ</span> : "English"}

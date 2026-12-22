@@ -3,6 +3,7 @@ import { eq, and } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db, hasDatabase } from "@/lib/db";
 import { progress, users } from "@/lib/db/schema";
+import { assertSameOrigin, readJsonBody } from "@/lib/security";
 
 export async function GET() {
   const session = await auth();
@@ -12,11 +13,14 @@ export async function GET() {
   return NextResponse.json({ progress: rows, saved: true });
 }
 export async function POST(req: Request) {
+  const csrf = assertSameOrigin(req); if (csrf) return csrf;
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to save progress." }, { status: 401 });
-  const body = await req.json().catch(() => ({}));
-  const lessonId = String(body.lessonId ?? "html-01-introduction");
-  const xp = Math.max(0, Math.min(100, Number(body.xp ?? 10)));
+  const body = await readJsonBody(req);
+  if (!body) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  const lessonId = typeof body.lessonId === "string" ? body.lessonId : "";
+  if (!/^(html|css|javascript)-[a-z0-9-]{1,60}$/.test(lessonId)) return NextResponse.json({ error: "Invalid lesson." }, { status: 400 });
+  const xp = 10; // server-fixed, client XP never trusted
   const savedCode = typeof body.savedCode === "string" ? body.savedCode.slice(0, 20000) : null;
   if (!hasDatabase || !db) return NextResponse.json({ saved: false, reason: "DATABASE_URL missing", lessonId, xp });
   const existing = await db.select().from(progress).where(and(eq(progress.userId, session.user.id), eq(progress.lessonId, lessonId))).limit(1);

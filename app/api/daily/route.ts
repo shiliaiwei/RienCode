@@ -2,8 +2,9 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { auth } from "@/auth"; import { db, hasDatabase } from "@/lib/db";
-import { dailyPractice, users } from "@/lib/db/schema";
-export async function POST(){
+import { dailyPractice, users } from "@/lib/db/schema"; import { assertSameOrigin } from "@/lib/security";
+export async function POST(req:Request){
+ const csrf=assertSameOrigin(req); if(csrf) return csrf;
  const session=await auth();
  if(!session?.user?.id||!hasDatabase||!db) return NextResponse.json({saved:false},{status:401});
  const day=new Date().toISOString().slice(0,10);
