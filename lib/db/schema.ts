@@ -5,7 +5,7 @@ export const users = pgTable("user", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   name: text("name"), email: text("email").unique(), emailVerified: timestamp("emailVerified", { mode: "date" }),
   image: text("image"), xp: integer("xp").notNull().default(0), level: integer("level").notNull().default(1),
-  streak: integer("streak").notNull().default(0), createdAt: timestamp("createdAt").defaultNow().notNull(),
+  streak: integer("streak").notNull().default(0), username: text("username"), location: text("location"), summary: text("summary"), socials: text("socials"), interests: text("interests"), skills: text("skills"), toolstack: text("toolstack"), certifications: text("certifications"), isPublic: boolean("isPublic").notNull().default(false), createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export const accounts = pgTable("account", {
   userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),

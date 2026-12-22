@@ -8,6 +8,13 @@
       "when": 1797892576768,
       "tag": "0000_init_auth_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797897461207,
+      "tag": "0001_profile_fields",
+      "breakpoints": true
     }
   ]
 }

@@ -190,7 +190,7 @@ export default function PalaceHome() {
         <span className="sign s6" aria-hidden="true">&gt;</span>
         <header className="palace-bar">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="brand-logo" src="/logo-dark-transparent.png" alt="RienCode" width={1167} height={217} />
+          <span style={{display:"inline-flex",alignItems:"center",gap:10}}><img className="brand-logo" src="/logo-primary.png" alt="" width={1219} height={689} /><span>RienCode</span></span>
           <span className="meta">HTML · CSS · JavaScript</span><a className="sign-in-link" href="/login">Sign in</a>
         </header>
         <div className="palace-copy">
@@ -268,7 +268,7 @@ export default function PalaceHome() {
         <h2 className="ph-reveal">Wonder first.</h2>
         <p className="ph-reveal">The palace stays open. Come back and wander whenever curiosity calls.</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="ph-footer-logo ph-reveal" src="/logo-dark-transparent.png" alt="RienCode" width={1167} height={217} />
+        <span className="ph-reveal" style={{display:"inline-flex",alignItems:"center",gap:14}}><img className="ph-footer-logo" src="/logo-primary.png" alt="" width={1219} height={689} /><span>RienCode</span></span>
         <div className="ph-footer-cols ph-reveal">
           <div className="ph-footer-col">
             <h3>Rooms</h3>
@@ -294,7 +294,7 @@ export default function PalaceHome() {
         </div>
         <div className="ph-footer-bar">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="brand-logo" src="/logo-dark-transparent.png" alt="RienCode" width={1167} height={217} />
+          <span style={{display:"inline-flex",alignItems:"center",gap:10}}><img className="brand-logo" src="/logo-primary.png" alt="" width={1219} height={689} /><span>RienCode</span></span>
           <span className="meta">HTML · CSS · JavaScript</span><a className="sign-in-link" href="/login">Sign in</a>
         </div>
       </footer>

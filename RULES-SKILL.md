@@ -14,7 +14,7 @@ If a generic design habit conflicts with these rules, these rules win.
 ## Must
 
 - Courses public: view and learn **without login**. Login only saves progress, XP, streak, rewards.
-- White-background logo PNG (`public/logo-white.png`), one line: Rien `#111827`, i dot `#E11D48`, Code `#0B6DE0`.
+- Primary logo PNG (`public/logo-primary.png`, 2026-12-22, supersedes old wordmark): blue-to-cyan ribbon/code mark, tight transparent crop, RienCode text beside it in sidebar/login.
 - Brand 3 only (`#111827`, `#0B6DE0`, `#E11D48`) + white/gray. Solid colors only.
 - Real HTML5/CSS3/JavaScript logos in real colors (only color exception).
 - English Funnel Display headings + Familjen Grotesk body, no Inter. Khmer Google Sans only, every Khmer string `lang="km"`. JetBrains Mono code editor/snippets only, never UI.
@@ -35,7 +35,7 @@ If a generic design habit conflicts with these rules, these rules win.
 
 - No README in project root or repo root. Never re-add `README.md`.
 - No login wall on course, lesson, or `/learn`.
-- No logo icon, slash, extra text, end dot, ring, border, shadow, or frame. Never crop the final **e**. Never black-Rien logo on dark header.
+- No old logo files/usages. Never distort, crop, recolor, or add ring, border, shadow, or frame to the primary logo.
 - No extra accent color, no coral, no gradient, glow, or glass.
 - No Google Sans for English, no JetBrains Mono for UI/Khmer.
 - No icons everywhere, no decorative icons, no emoji icons, no Lucide, no Font Awesome, no hearts on cards.

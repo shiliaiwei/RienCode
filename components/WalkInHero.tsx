@@ -117,7 +117,7 @@ export default function WalkInHero() {
             <div className="walk-visual">
               {s.id === "street" && (
                 <div className="walk-facade" aria-hidden="true">
-                  <div className="walk-sign"><img src="/logo-white.png" alt="" /></div>
+                  <div className="walk-sign"><img src="/logo-primary.png" alt="" /><span>RienCode</span></div>
                   <div className="walk-building">
                     <span className="walk-win">&lt;h1&gt;</span><span className="walk-win blue">.hero</span><span className="walk-win">xp += 10</span>
                     <span className="walk-win blue">&lt;p&gt;</span><span className="walk-entrance" /><span className="walk-win">grid</span>

@@ -16,9 +16,8 @@ When a rule here conflicts with a generic design habit, this file wins.
 
 ### Access rule (must)
 
-- Courses are **public**. Anyone can view and learn **without login**.
-- Login is **only** to save progress, XP, streak, and rewards.
-- Never put a login wall in front of a course, lesson, or `/learn`.
+- **Login required (2026-12-22, supersedes public courses):** only logged-in auth users can access `/dashboard`, `/learn`, `/profile`, `/settings`, `/courses`, `/daily`, `/quiz`, `/projects`, `/resources`, `/leaderboard`. Unauthenticated requests redirect to `/login?callbackUrl=<path>` (middleware cookie gate + server `requireAuth` check).
+- Homepage `/` blank and `/login` stay public.
 
 ### Repo rule (must / never)
 
@@ -30,20 +29,11 @@ When a rule here conflicts with a generic design habit, this file wins.
 
 ### Logo (must)
 
-- White-background PNG on the website. File: `public/logo-white.png`.
-- One line only. Never break the line.
-- **Rien** `#111827` black, JetBrains Mono Extra Bold.
-- **i dot** `#E11D48` red.
-- **Code** `#0B6DE0` blue.
-- Background `#FFFFFF` white (transparent version also exists in `brand/`).
-- Dark version background `#0A0F1A`, Rien white, Code blue, i dot red.
-
-### Logo (never)
-
-- No icon. No slash. No extra text. No end dot after Code.
-- Never crop, clip, or hide any letter — especially the final **e**.
-- Never put the black-Rien logo on a dark header (Rien disappears).
-- Never add a ring, border, shadow, or frame to the logo.
+- **Primary logo (2026-12-22, supersedes all old logos):** blue-to-cyan ribbon/code mark from user upload `workspace/user/files/1000040638_6_8hzd.png` (original kept outside project, never delete).
+- Website file: `public/logo-primary.png` — tight-cropped, transparent PNG, no distortion. Favicon derived from it: `public/favicon.ico`, `app/icon.png`, `app/apple-icon.png`.
+- The infinity-book mark is the logo **icon**; **RienCode** is the brand **name** — they are different. Always use icon + RienCode name text together in sidebar, login, and profile. Never replace the name with the icon alone, except favicon/avatar.
+- Old logo files/usages removed from `public/` and `brand/`; `brand/` keeps only copies of the new primary logo + favicon. Do not re-add old wordmark/icon logos.
+- Never crop, clip, distort, recolor, or add a ring, border, shadow, or frame to the primary logo.
 
 ### Colors (must / never)
 
@@ -163,13 +153,13 @@ Airbnb-inspired layout, RienCode rules. Clean white, premium spacing, rounded pa
 - Skill: `.agents/skills/design-galleries/SKILL.md` — 6 galleries use now: header.design (header), cta.gallery (one standout CTA), fontshare.com (font library reference), footer.design (footer), jiro.build (section composition), 60fps.design (micro-interactions 200ms reduced-motion). Inspiration only, license check, never copy paid.
 - Skill: `.agents/skills/type/SKILL.md` — /type by Tobi: feeling friendly exact energetic, Funnel Display headings + Familjen Grotesk body, no Inter/default fonts, body 17/1.5/65ch, scale 17/23/30/40/54 ratio 1.333, tracking by size, contrast 4.5:1, real italic, tabular nums, balance/pretty.
 - Skill: `.agents/skills/primer/SKILL.md` — Primer concept https://primer.style, Octicons 16/24 minimal, tokens, bordered boxes, control 32/40, focus 2px, one primary, accessible names, brand3 retheme not GitHub copy.
-- Applying 20 sites one by one: **Site 01 FWA https://thefwa.com** done local, not confirmed. **Site 02 Awwwards https://awwwards.com** done local, not confirmed (light editorial award gallery, off-white/black/blue, red i-dot only, Funnel Display only, English only, Site of the Day, score circles, offset nominee cards, horizontal sign strip, no CTA). **Site 03 Scroll Shaders https://scrollshaders.com** done local, not confirmed (full-screen fresh canvas shader waves/noise, sticky scroll scenes < > to { } to ; =, mix-blend huge type, real logos floating, calm white final, Funnel only, English only, red tiny dot, no CTA). **No reused images (2026-12-22):** never reuse isometric/project images on a new homepage; fresh canvas/shader art only. Sites 04-20 done as preserved variants `/variants/site04` to `/variants/site20`, screenshots `homepage-site04-pc.png` to `homepage-site20-pc.png`, user to pick. **Palace CONFIRMED PICK (2026-12-22):** user picked Palace as the homepage. Palace is now the real homepage `/` (`components/PalaceHome.tsx` + `app/palace-home.css`), hero exact from `/variants/palace` (dark navy/purple, giant glowing magenta crescent inner-shadow arc, glass sphere with `</>`, headline Step into your Code Palace), expanded below in the same palace world: three glass rooms HTML/CSS/JavaScript discovery with real logos, signs gallery, wonder footer. No CTA/buttons/lesson choice, English Funnel Display only, red none. **Logo brand never recolored:** official dark logo file `public/logo-dark-transparent.png` (white Rien, Code `#0B6DE0`, i dot `#E11D48`, JetBrains Mono ExtraBold, one line) in palace header/footer; no magenta i. Screenshot `homepage-palace-home-pc.png`. Local only, push only on command. Interactive (Anime.js `animejs` installed): timeline stagger signs/copy, sphere pulse, pointer sphere tilt+glow follow, arc reacts, signs repel, rooms hover tilt+spotlight, sign tiles tap/keyboard reveal meaning, scroll parallax + reveal stagger, focus-visible states, reduced-motion static. Footer footer.design style: huge official logo unchanged, columns Rooms/Signs/Wonder, hover-glow signs, bottom bar, no CTA. Variants `/variants/palace` and `/variants/site04`-`site20` stay preserved. Skill: `.agents/skills/motion-inspiration/SKILL.md` — 20 motion/landing inspiration sites (FWA, Awwwards, Scroll Shaders, CSS Winner, Design Nominees, SaaS Landing Page, Best Website Gallery, Muzli, Page Flows, Designspiration, Curated, Pttrns, Collect UI, CSS Design Awards, One Page Love, Dark Mode Design, Bento Grids, 404s Design, Navbar Gallery, Landingfolio). Browse, break down layout/motion, rebuild premium in brand. Inspiration only, license check, never copy assets/text/code/paid.
+- Applying 20 sites one by one: **Site 01 FWA https://thefwa.com** done local, not confirmed. **Site 02 Awwwards https://awwwards.com** done local, not confirmed (light editorial award gallery, off-white/black/blue, red i-dot only, Funnel Display only, English only, Site of the Day, score circles, offset nominee cards, horizontal sign strip, no CTA). **Site 03 Scroll Shaders https://scrollshaders.com** done local, not confirmed (full-screen fresh canvas shader waves/noise, sticky scroll scenes < > to { } to ; =, mix-blend huge type, real logos floating, calm white final, Funnel only, English only, red tiny dot, no CTA). **No reused images (2026-12-22):** never reuse isometric/project images on a new homepage; fresh canvas/shader art only. Sites 04-20 done as preserved variants `/variants/site04` to `/variants/site20`, screenshots `homepage-site04-pc.png` to `homepage-site20-pc.png`, user to pick. **Palace CONFIRMED PICK (2026-12-22):** user picked Palace as the homepage. Palace is now the real homepage `/` (`components/PalaceHome.tsx` + `app/palace-home.css`), hero exact from `/variants/palace` (dark navy/purple, giant glowing magenta crescent inner-shadow arc, glass sphere with `</>`, headline Step into your Code Palace), expanded below in the same palace world: three glass rooms HTML/CSS/JavaScript discovery with real logos, signs gallery, wonder footer. No CTA/buttons/lesson choice, English Funnel Display only, red none. **Logo brand never recolored:** primary logo file `public/logo-primary.png` in palace header/footer; no magenta i. Screenshot `homepage-palace-home-pc.png`. Local only, push only on command. Interactive (Anime.js `animejs` installed): timeline stagger signs/copy, sphere pulse, pointer sphere tilt+glow follow, arc reacts, signs repel, rooms hover tilt+spotlight, sign tiles tap/keyboard reveal meaning, scroll parallax + reveal stagger, focus-visible states, reduced-motion static. Footer footer.design style: huge official logo unchanged, columns Rooms/Signs/Wonder, hover-glow signs, bottom bar, no CTA. Variants `/variants/palace` and `/variants/site04`-`site20` stay preserved. Skill: `.agents/skills/motion-inspiration/SKILL.md` — 20 motion/landing inspiration sites (FWA, Awwwards, Scroll Shaders, CSS Winner, Design Nominees, SaaS Landing Page, Best Website Gallery, Muzli, Page Flows, Designspiration, Curated, Pttrns, Collect UI, CSS Design Awards, One Page Love, Dark Mode Design, Bento Grids, 404s Design, Navbar Gallery, Landingfolio). Browse, break down layout/motion, rebuild premium in brand. Inspiration only, license check, never copy assets/text/code/paid.
 - Skill: `.agents/skills/walk-in/SKILL.md` — Walk-In scroll hero (MotionSites, MIT, adapted): street, door, HTML, CSS, JavaScript, project/reward, one CTA at end, minimap, reduced-motion static.
 
 ## 8. Quick Check Before Any Change
 
 1. Course still public, no login wall?
-2. Logo white PNG, one line, e not cropped?
+2. Primary logo `public/logo-primary.png`, tight transparent crop, not distorted/cropped?
 3. Only brand 3 colors (+ white/gray, real language logos)?
 4. English Funnel Display headings + Familjen Grotesk body, no Inter, Khmer Google Sans `lang="km"` only, Geist Mono Highlight code only?
 5. Icons minimal Primer Octicons 16/24 only, no emoji, no decorative icons?
@@ -177,3 +167,27 @@ Airbnb-inspired layout, RienCode rules. Clean white, premium spacing, rounded pa
 7. No README added?
 8. Screenshot shown, push only on command?
 - Geist Mono Highlight (https://geist-mono-highlight.vercel.app) code only: experimental language-agnostic color font, 6 themes, no JS highlighting, approximate. Local `public/fonts/GeistMonoHighlight.woff2`, `font-kerning:none`, `"THME" 1`, `font-palette:dark` on dark code / `light` on light. JetBrains Mono fallback/logo only, never UI. Monaco editor keeps VS Code dark theme (Geist not forced into Monaco, token colors would conflict).
+
+## 9. Kumo UI restructure (2026-12-22, supersedes Palace homepage)
+
+- Entire main website (home `/`, `/learn`, `/login`, `/profile`) restructured into **Cloudflare Kumo UI** `@cloudflare/kumo` 2.19.1 + Tailwind 4, **all default everything**: default colors, radius, font (Inter), Sidebar + topbar shell (`components/KumoShell.tsx`), LayerCard, Button, Text, Badge. No custom theme, no Palace CSS on main pages.
+- **Kumo Ring double border v2 on all UI** (skill `~/workspace/custom-skills/kumo-ring/SKILL.md`): shared classes `.kumo-double`, `.kumo-double-dialog`, `.kumo-double-popup`, `.kumo-double-control` in `app/globals.css` `@layer components` only; glass outer line 1px, 3px gap, inner Kumo line 1px, soft drop. Kumo-native components count as covered. Logo itself never gets a ring/border (brand rule wins for the logo image).
+- Primary logo `public/logo-primary.png` (2026-12-22, supersedes old wordmark) in sidebar/login/profile with RienCode text beside it. Real HTML5/CSS3/JavaScript logos keep real colors.
+- Courses public, no login wall. Monaco lesson one screen Lesson | Code | Preview kept. Google/GitHub login kept.
+- Palace and site04-site20 variants preserved under `/variants/*` only.
+- Local only, screenshot PC first, push only on command.
+- Icons: **Cloudflare Kumo default Phosphor only** `@phosphor-icons/react`, default regular weight, default color (currentColor), standard size 16 controls/sidebar, 20 section/stats, no custom weight/size/color, everywhere sensible (sidebar, topbar, buttons, lesson actions, login, profile stats). Course cards/sidebar courses keep real HTML5/CSS3/JS logos, no icon replacing them.
+- Dark mode default: Cloudflare Kumo default dark (`data-mode="dark"` on html, localStorage `riencode:mode`, Settings can switch light).
+- Personal settings: `/settings` page + topbar gear Dialog (Kumo Dialog, double ring): profile name (saved to DB when signed in), language EN/Khmer, theme dark/light, daily goal, notifications, account provider, sign out.
+- Planned features setup: `/courses` HTML 7 groups 60 lessons list + CSS/JS groups, search + bookmark (localStorage), `/daily` daily practice + streak/XP API, `/quiz`, `/projects`, `/leaderboard` real DB query top XP, profile progress/badges/daily. Kumo default Phosphor icons, double ring all cards.
+- Login buttons real brand logos: Google multicolor `public/logos/google.svg`, GitHub MarkGithubIcon.
+- Profile `/profile` layout copy style from user HackTheBox screenshot (layout only, no logo/green): header avatar/name/@username/location Edit + Make public, tabs About/Badges, left Summary, Level rank card XP progress, XP last year heatmap months stats, Certifications, Achievements; right Socials, Weekly Streak, Top Interests, Badges, Skills, Toolstack. Kumo dark default, double ring, default Phosphor icons. Editable fields saved DB user columns (username/location/summary/socials/interests/skills/toolstack/certifications/isPublic, migration 0001) + localStorage fallback.
+- Profile second screenshot sections: Free XP coins, Level Beginner progress, Weekly Streak saver, Academy Progress rows HTML/CSS/JavaScript/General percent bars, Modules In Progress cards, Favourite Modules cards real logos heart/bookmark Start Module.
+- Courses copy style: top tabs Modules/Paths/Certifications, Modules title All/Favourite, filters Categories/Difficulty/Tiers/Type/State/Status, module cards art real logos heart difficulty time XP Tier Free/Start; Paths Enroll Job Role Paths (Frontend Developer etc) + Skill Paths; Certifications cards. Kumo dark default double ring.
+- Resources `/resources` copy style: search, filter chips All/Cheatsheets/Guides/Glossary/Quizzes/Projects/Videos/Tools, featured card, grid cheatsheet cards HTML/CSS/JS real logos heart Learn More. Kumo dark double ring, sidebar nav.
+- Do NOT touch homepage `/` design (2026-12-22): user will hand homepage to another AI agent. Profile/courses/resources only.
+- Entire web background `#0B121F` in Kumo dark (2026-12-22): body/shell/sidebar canvas, homepage layout untouched.
+- Entire surface color `#242F40` in Kumo dark (2026-12-22): cards/sidebar/topbar/dialog/controls; page background stays `#0B121F`.
+- Homepage `/` blank only background `#0B121F` (2026-12-22), another agent designs later. Former homepage dashboard content moved to `/dashboard`; sidebar Dashboard/Learn/Profile/Settings.
+
+- Auth gate (2026-12-22): protected app pages listed in Access rule; middleware.ts + lib/require-auth.ts; login returns to callbackUrl (internal paths only, default /dashboard).
