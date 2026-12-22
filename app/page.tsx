@@ -1,3 +1,4 @@
+import { auth } from "@/auth";
 import type { Metadata } from "next";
 import ValleyHome from "@/components/ValleyHome";
 import Courses from "@/components/Courses";
@@ -8,9 +9,10 @@ export const metadata: Metadata = {
   description: "Browse HTML, CSS and JavaScript lessons. Sign in to practice and save your work.",
 };
 
-export default function Page() {
+export default async function Page() {
+  const signedIn=!!(await auth())?.user?.id;
   return (
-    <ValleyHome>
+    <ValleyHome signedIn={signedIn}>
       <Courses />
     </ValleyHome>
   );

@@ -183,7 +183,7 @@ export function buildTerrain() {
   return {surface:new Float32Array(surface),lines:new Float32Array(lines),dots:new Float32Array(dots),signal:new Float32Array(signal)};
 }
 
-export function startTerrain(canvas: HTMLCanvasElement, host: HTMLElement) {
+export function startTerrain(canvas: HTMLCanvasElement, host: HTMLElement, studio?: () => ReturnType<typeof buildTerrain>) {
   const gl = canvas.getContext("webgl", {alpha:false,antialias:true,preserveDrawingBuffer:true});
   if (!gl) { console.warn("LiDAR: WebGL unavailable"); return null; }
   const vertex=`
@@ -193,11 +193,24 @@ export function startTerrain(canvas: HTMLCanvasElement, host: HTMLElement) {
     varying vec3 vColor; varying float vAlpha;
     void main(){
       vec3 p=aPosition-vec3(0.0,0.72,0.0);
+      ${studio?`
+      // Restrict the keypress deformation to the fingers above the key caps.
+      // The heel of the hand stays planted while the fingertips lower.
+      float fingers = smoothstep(.092,.125,aPosition.y) *
+          (1.0-smoothstep(-.48,.32,aPosition.z)) *
+          (1.0-smoothstep(1.82,2.04,abs(aPosition.x))) *
+          smoothstep(-1.63,-1.36,aPosition.z);
+      float press=max(0.0,sin(5.5*uTime+floor((aPosition.x+.1)*3.4)*1.8));
+      p.y-=.046*fingers*press*press*press*uMotion;
+      `:""}
       vec2 screen=vec2(dot(p,uRight)/uScale.x,(dot(p,uUp)-uOffset)/uScale.y);
-      gl_Position=vec4(screen,dot(p,uForward)/32.0,1.0);
-      float sweep=exp(-pow((aPosition.x-mix(-10.0,10.0,fract(uTime*.10)))*1.25,2.0))*uMotion;
+      float depth=dot(p,uForward);
+      float perspective=${studio?"1.0 + depth*.037":"1.0"};
+      gl_Position=vec4(screen,depth/32.0,perspective);
+      screen/=perspective;
+      float dx=(aPosition.x-mix(-10.0,10.0,fract(uTime*.10)))*1.25;float sweep=exp(-dx*dx)*uMotion;
       float near=exp(-dot((screen-uPointer)*vec2(1.0,0.72),(screen-uPointer)*vec2(1.0,0.72))*15.0);
-      float ring=exp(-pow((length((screen-uPointer)*vec2(1.0,.8))-uPulse)*32.0,2.0))*max(0.0,1.0-uPulse/1.4)*uMotion;
+      float delta=(length((screen-uPointer)*vec2(1.0,.8))-uPulse)*32.0;float ring=exp(-delta*delta)*max(0.0,1.0-uPulse/1.4)*uMotion;
       float twinkle=.5+.5*sin(uTime*2.7+aPosition.z*9.0+aPosition.x*6.0);
       vColor=aColor*(1.0+sweep*.8+near*.36+ring*1.25+uSignal*twinkle*.65);
       vAlpha=aAlpha*(1.0+uPoint*sweep*.9+uPoint*ring*.8)*mix(1.0,uDensity,uPoint*(1.0-uSignal));
@@ -217,7 +230,7 @@ export function startTerrain(canvas: HTMLCanvasElement, host: HTMLElement) {
   const attrs=["aPosition","aColor","aAlpha","aSize"].map(n=>gl.getAttribLocation(program,n));
   const names=["uRight","uUp","uForward","uScale","uPointer","uDpr","uTime","uPulse","uMotion","uPoint","uSignal","uOffset","uDensity"];
   const u=Object.fromEntries(names.map(n=>[n,gl.getUniformLocation(program,n)]));
-  const data=buildTerrain();
+  const data=studio ? studio() : buildTerrain();
   const buffers=Object.entries(data).map(([name,array])=>{const b=gl.createBuffer()!;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,array,gl.STATIC_DRAW);return {name,b,count:array.length/8};});
   const drawBuffer=(item:typeof buffers[number],mode:number,point:number,signal:number)=>{
     gl.bindBuffer(gl.ARRAY_BUFFER,item.b);
@@ -226,10 +239,11 @@ export function startTerrain(canvas: HTMLCanvasElement, host: HTMLElement) {
   };
   gl.clearColor(0,0,0,1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  let raf=0, visible=true, lost=false, dpr=1, aspect=1, width=1, yaw=.52, pitch=.54, targetYaw=yaw,targetPitch=pitch, px=5,py=5,pulse=10;
+  let raf=0, visible=true, lost=false, dpr=1, aspect=1, width=1, yaw=studio?-.08:.52, pitch=studio?.594:.54, targetYaw=yaw,targetPitch=pitch, px=5,py=5,pulse=10;
+  let pulseStart=-10000;
   let pointerId:number|null=null, downX=0,downY=0,startYaw=yaw,startPitch=pitch;
   const motion=matchMedia("(prefers-reduced-motion: reduce)");let reduced=motion.matches;
-  const resize=()=>{const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,1.7);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));aspect=r.width/Math.max(1,r.height);width=r.width;gl.viewport(0,0,canvas.width,canvas.height);};
+  const resize=()=>{const r=canvas.getBoundingClientRect();dpr=Math.min(Math.max(studio?1.5:1,devicePixelRatio||1),studio?2:1.7,4096/Math.max(1,r.width));canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));aspect=r.width/Math.max(1,r.height);width=r.width;gl.viewport(0,0,canvas.width,canvas.height);};
   const draw=(time:number)=>{
     if(lost||!visible)return;
     const idle=reduced?0:Math.sin(time*.00016)*.034;
@@ -242,15 +256,15 @@ export function startTerrain(canvas: HTMLCanvasElement, host: HTMLElement) {
       const sy=-x*s*p+(y-.72)*q-z*c*p;
       minY=Math.min(minY,sy);maxY=Math.max(maxY,sy);
     }
-    const scaleX=Math.max(maxX*1.045,(maxY-minY)*.535*aspect);
-    gl.uniform1f(u.uOffset,(minY+maxY)/2);
-    gl.uniform1f(u.uDensity,Math.min(1,.40+width/1200));
+    const scaleX=studio?Math.max(5.15,4.43*aspect):Math.max(maxX*1.045,(maxY-minY)*.535*aspect);
+    gl.uniform1f(u.uOffset,studio?.61:(minY+maxY)/2);
+    gl.uniform1f(u.uDensity,studio?Math.min(1,.5+width/1500):Math.min(1,.40+width/1200));
     gl.uniform3f(u.uRight,c,0,-s);gl.uniform3f(u.uUp,-s*p,q,-c*p);gl.uniform3f(u.uForward,-s*q,-p,-c*q);
     gl.uniform2f(u.uScale,scaleX,scaleX/aspect);gl.uniform2f(u.uPointer,px,py);
-    gl.uniform1f(u.uDpr,dpr);gl.uniform1f(u.uTime,time*.001);gl.uniform1f(u.uMotion,reduced?0:1);gl.uniform1f(u.uPulse,pulse);
-    pulse=Math.min(10,pulse+.019);
+    gl.uniform1f(u.uDpr,dpr);gl.uniform1f(u.uTime,time*.001);gl.uniform1f(u.uMotion,reduced?0:1);pulse=Math.max(0,Math.min(10,(time-pulseStart)*.00115));
+    gl.uniform1f(u.uPulse,pulse);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.disable(gl.BLEND);gl.depthMask(true);drawBuffer(buffers[0],gl.TRIANGLES,0,0);
+    gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);drawBuffer(buffers[0],gl.TRIANGLES,0,0);gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.enable(gl.BLEND);gl.depthMask(false);drawBuffer(buffers[1],gl.LINES,0,0);drawBuffer(buffers[2],gl.POINTS,1,0);drawBuffer(buffers[3],gl.POINTS,1,1);
     gl.depthMask(true);
     if(!reduced)raf=requestAnimationFrame(draw);
@@ -258,14 +272,14 @@ export function startTerrain(canvas: HTMLCanvasElement, host: HTMLElement) {
   const render=()=>{cancelAnimationFrame(raf);if(visible&&!lost)raf=requestAnimationFrame(draw);};
   const locate=(e:PointerEvent)=>{const r=canvas.getBoundingClientRect();px=(e.clientX-r.left)/r.width*2-1;py=1-(e.clientY-r.top)/r.height*2;};
   const move=(e:PointerEvent)=>{
-    locate(e);if(pointerId===e.pointerId){const dx=e.clientX-downX,dy=e.clientY-downY;targetYaw=Math.max(-.72,Math.min(1.3,startYaw-dx*.004));targetPitch=Math.max(.28,Math.min(.95,startPitch+dy*.003));}
-    else if(!reduced&&e.pointerType==="mouse"){targetYaw=.52+px*.09;targetPitch=.54-py*.055;}
+    locate(e);if(pointerId===e.pointerId){const dx=e.clientX-downX,dy=e.clientY-downY;targetYaw=Math.max(studio?-.66:-.72,Math.min(studio?.66:1.3,startYaw-dx*(studio?.0025:.004)));targetPitch=Math.max(studio?.35:.28,Math.min(studio?.85:.95,startPitch+dy*.003));}
+    else if(!studio&&!reduced&&e.pointerType==="mouse"){targetYaw=.52+px*.09;targetPitch=.54-py*.055;}
     if(reduced){yaw=targetYaw;pitch=targetPitch;render();}
   };
   const down=(e:PointerEvent)=>{if(pointerId!==null||e.button!==0)return;locate(e);pointerId=e.pointerId;downX=e.clientX;downY=e.clientY;startYaw=targetYaw;startPitch=targetPitch;host.setPointerCapture(e.pointerId);};
-  const up=(e:PointerEvent)=>{if(pointerId!==e.pointerId)return;pointerId=null;if(e.type==="pointerup"&&Math.hypot(e.clientX-downX,e.clientY-downY)<7){locate(e);pulse=0;}if(host.hasPointerCapture(e.pointerId))host.releasePointerCapture(e.pointerId);if(reduced)render();};
+  const up=(e:PointerEvent)=>{if(pointerId!==e.pointerId)return;pointerId=null;if(e.type==="pointerup"&&Math.hypot(e.clientX-downX,e.clientY-downY)<7){locate(e);pulseStart=performance.now();}if(host.hasPointerCapture(e.pointerId))host.releasePointerCapture(e.pointerId);if(reduced)render();};
   const leave=()=>{if(pointerId===null){px=5;py=5;}};
-  const key=(e:KeyboardEvent)=>{switch(e.key){case"ArrowLeft":targetYaw-=.12;break;case"ArrowRight":targetYaw+=.12;break;case"ArrowUp":targetPitch+=.08;break;case"ArrowDown":targetPitch-=.08;break;case"Enter":case" ":px=0;py=0;pulse=0;break;default:return;}e.preventDefault();targetYaw=Math.max(-.72,Math.min(1.3,targetYaw));targetPitch=Math.max(.28,Math.min(.95,targetPitch));if(reduced){yaw=targetYaw;pitch=targetPitch;render();}};
+  const key=(e:KeyboardEvent)=>{switch(e.key){case"ArrowLeft":targetYaw-=.12;break;case"ArrowRight":targetYaw+=.12;break;case"ArrowUp":targetPitch+=.08;break;case"ArrowDown":targetPitch-=.08;break;case"Enter":case" ":px=0;py=0;pulseStart=performance.now();break;default:return;}e.preventDefault();targetYaw=Math.max(studio?-.66:-.72,Math.min(studio?.66:1.3,targetYaw));targetPitch=Math.max(studio?.35:.28,Math.min(studio?.85:.95,targetPitch));if(reduced){yaw=targetYaw;pitch=targetPitch;render();}};
   const ro=new ResizeObserver(()=>{resize();render();});ro.observe(canvas);
   const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;cancelAnimationFrame(raf);if(visible)render();});io.observe(host);
   const onMotion=()=>{reduced=motion.matches;render();};motion.addEventListener("change",onMotion);

@@ -1,3 +1,9 @@
+## Primary design and learning rules
+
+Read [.agents/skills/lidar-wireframe/SKILL.md](.agents/skills/lidar-wireframe/SKILL.md) first for all visual work. It is the primary project design skill and supersedes conflicting historical visual notes below. Use the first-person hands and laptop scene without a table, cyan point clouds, fine white geometry, sparse lime accents, three interactive course cards, an isolated live playground and a contour footer.
+
+Use [.agents/skills/riencode-learning/SKILL.md](.agents/skills/riencode-learning/SKILL.md) for the learning journey. Keep course outlines and theory public. The homepage example is local and unsaved. Require server authentication for graded practice, keep the selected destination through sign-in and preserve personal progress. Follow [.agents/skills/security-holes/SKILL.md](.agents/skills/security-holes/SKILL.md) for security.
+
 ## 2026-12-22 branded dropdown/settings dialog (user)
 - Leaderboard city/province branded dropdown grouped by country for future countries, default All Cambodia, no extra Select button, select auto-applies.
 - Level label follows full name everywhere user name shows.
@@ -79,8 +85,7 @@
 - Mission 1 of 2 bold, progress 0-100%, hint hover/focus, hint cannot copy. Complete: animation, auto-claim XP to profile, auto next lesson.
 - Full HTML syntax shown, write inside body, CSS/JavaScript links. Profile hero stats. Leaderboard auto-join signed-in user. Sidebar hides Sign in when signed in, shows user. Settings optional 2FA toggle.
 
-## Primary homepage and learning rules
-Read `.agents/skills/riencode-learning/SKILL.md` first. It supersedes conflicting historical homepage, branding, access and layout notes below. The App Router homepage has an interactive LiDAR hero without a toolbar and exactly three language cards. All course outlines stay public. Lesson reading at /learn and /learn/[course]/[step] is public. Require server authentication only for hands-on coding in /dashboard/practice/[course]/[step]. Preserve the selected practice destination and personal progress. The remaining site keeps its existing navigation and account design.
+
 
 Read this file and `RULES-SKILL.md` before any RienCode work.
 These rules are the project memory. Do not rely on chat memory alone.
