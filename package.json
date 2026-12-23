@@ -54,6 +54,7 @@
   "overrides": {
     "dompurify": "^3.5.0",
     "postcss": "^8.5.35",
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "domutils": "^4.1.2"
   }
 }
