@@ -1,3 +1,4 @@
+import ProgrammingArt from "./ProgrammingArt";
 import Link from "./LearningLink";
 import type { Track } from "@/lib/path";
 import { Circuit, Processor } from "./lidar/Circuit";
@@ -19,9 +20,9 @@ export function PathHero({
   children: ReactNode;
 }) {
   return (
-    <section className="path-hero">
-      <Circuit />
-      <Processor language={track?.key} />
+    <section className={track ? "path-hero" : "path-hero path-hero-programming"}>
+      {track ? <><Circuit /><Processor language={track.key} /></> : <ProgrammingArt mode="courses" />}
+      <div className="path-hero-copy">
       <h1>The {track?.name ?? "Frontend"} Path</h1>
       <p>{children}</p>
       <Link className="rc-primary" href={href} prefetch={false}>
@@ -29,6 +30,7 @@ export function PathHero({
         {action}
         <ArrowRight size={19} />
       </Link>
+      </div>
     </section>
   );
 }

@@ -38,7 +38,7 @@ function StudioHero() {
   return <figure className="rc-view">
     <div className="rc-hand-scene" data-ready={ready} ref={host} tabIndex={ready ? 0 : -1} role="group"
       aria-label="Hands typing on a laptop above a mountain valley. Use arrow keys to rotate. Press Enter to scan.">
-      <img src="/lidar-hands.webp" alt="Two wireframe hands on a laptop surrounded by a cyan point cloud of a forest, pipeline and towers." draggable={false} fetchPriority="high"/>
+      <img src="/lidar-hands.webp" alt="Two wireframe hands on a laptop surrounded by a cyan point cloud forest and holographic programming panels." draggable={false} fetchPriority="high"/>
       <canvas ref={canvas} aria-hidden="true"/>
     </div>
   </figure>;

@@ -75,3 +75,12 @@
 @media(prefers-reduced-motion:reduce){.rc-home .rc-path-card{transition:none;transform:none}}
 .rc-home .rc-end{margin-top:clamp(54px,6vw,104px);border-top:0;padding-top:0}
 .rc-contours{display:block;width:100%;height:clamp(100px,10vw,185px);mask-image:linear-gradient(transparent,#000 27%,#000 56%,transparent);margin-bottom:20px}
+/* A quiet programming scene introduces the three linked courses. */
+.rc-course-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:20px}
+.rc-course-intro .rc-program-art{min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 12% 88%,transparent)}
+.rc-program-art img{display:block;width:100%;height:auto}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  .rc-course-intro .rc-program-art img{transition:transform .35s ease}
+  .rc-home-paths:is(:hover,:focus-within) .rc-program-art img{transform:translate(var(--art-x,0px),var(--art-y,-3px)) scale(1.025)}
+}
+@media(max-width:730px){.rc-course-intro{grid-template-columns:1fr;gap:8px}.rc-course-intro .rc-program-art{width:100%}}

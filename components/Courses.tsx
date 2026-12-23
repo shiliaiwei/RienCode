@@ -1,4 +1,5 @@
 "use client";
+import ProgrammingArt from "./ProgrammingArt";
 import { drawOrbit } from "./lidar/orbits";
 import Link from "@/components/LearningLink";
 import { useEffect, useRef, type CSSProperties } from "react";
@@ -47,7 +48,7 @@ function Surface({kind}:{kind:number}){
 }
 export default function Courses() {
   return <section className="rc-width rc-home-paths" id="courses" aria-labelledby="courses-heading">
-    <h2 id="courses-heading">Courses</h2>
+    <div className="rc-course-intro"><h2 id="courses-heading">Courses</h2><ProgrammingArt mode="home" /></div>
     <div className="rc-home-paths-grid">{tracks.map((track,i)=><Link href={"/courses/"+track.key} key={track.key} className="rc-path-card">
       <Surface kind={i}/>
       <div className="rc-path-copy">

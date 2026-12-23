@@ -764,3 +764,21 @@
     padding-bottom: 9px;
   }
 }
+/* Public catalog only: programming art stays separate from actionable controls. */
+.path-hero-programming{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);text-align:left;gap:12px;min-height:350px;padding:24px 0 36px}
+.path-hero-programming:before{background:#000}
+.path-hero-programming .path-hero-copy{grid-column:1;grid-row:1;z-index:1;min-width:0}
+.path-hero-programming .rc-program-art{grid-column:2;grid-row:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 9% 91%,transparent)}
+.path-hero-programming .rc-program-art img{display:block;width:100%;height:auto}
+.path-hero-programming .rc-primary{display:inline-flex}
+.path-hero-copy{text-align:inherit}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  .path-hero-programming .rc-program-art img{transition:transform .35s ease}
+  .path-hero-programming:is(:hover,:focus-within) .rc-program-art img{transform:translate(var(--art-x,0px),var(--art-y,-4px)) scale(1.025)}
+}
+@media(max-width:740px){
+  .path-hero-programming{grid-template-columns:minmax(0,1fr);min-height:0;text-align:center;gap:0;padding:24px 0}
+  .path-hero-programming .path-hero-copy{grid-row:1}
+  .path-hero-programming .rc-program-art{grid-column:1;grid-row:2}
+}
+.path-hero:not(.path-hero-programming) .path-hero-copy{display:flex;flex-direction:column;align-items:center}

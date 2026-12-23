@@ -1,10 +1,9 @@
-// A first-person surveying scene. Geometry is in world space, with Y up.
+// A first-person programming scene. Geometry is in world space, with Y up.
 // Each vertex contains position, linear tint, opacity and point diameter.
 type P=[number,number,number];
 const cyan:P=[.06,.89,.91],mint:P=[.6,1,.95],white:P=[.94,.98,1],lime:P=[.77,1,.25],teal:P=[.01,.46,.49],black:P=[0,0,0];
 const tau=2*Math.PI;
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
-const mix=(a:P,b:P,t:number):P=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 export function buildStudio(){
  let seed=8726;
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -65,53 +64,20 @@ export function buildStudio(){
      dot([base[0]+r*Math.cos(a),base[1]+t*h,base[2]+r*Math.sin(a)],highlight?lime:cyan,.21+random()*.65,.69+random()*1.35);
    }
  }
- // Transmission structures, braces and cable catenaries.
- function tower(x:number,z:number,h:number){
-   const y=ridge(x,z)-.1;
-   const at=(u:number,v:number,d=0):P=>[x+u*h,y+v*h,z+d*h];
-   const anchors:P[]=[];
-   for(const k of [-1,1]){
-     for(const s of [-1,1]){
-       const side=(step:number,sign:number,face:number)=>{
-         const v=step/11,w=.022+.135*(1-v)**2;
-         return at(sign*w,v,face*w*.74);
-       };
-       for(let j=0;j<11;j++){
-         const a=side(j,s,k),b=side(j+1,s,k);
-         line(a,b,white,.88);line(a,side(j+1,-s,k),white,.49);
-         line(a,side(j+1,s,-k),white,.36);line(a,side(j,-s,k),white,.4);
-       }
-     }
-     for(let j=0;j<3;j++){
-       const v=.59+j*.16,w=(.205-j*.03)*k;
-       const tip=at(w,v);
-       chain([at(0,v+.09),tip,at(0,v-.012)],white,.91);
-       for(let i=1;i<6;i++)line(at(w*i/6,v),at(w*(i-1)/6,v+.09*(1-(i-1)/6)),white,.62);
-       const end=at(w,v-.05);line(tip,end,white,.9);dot(end,lime,1,2,true);anchors.push(end);
-     }
+ // Floating programming surfaces flank the laptop, not industrial structures.
+ for(const side of [-1,1]){
+   const at=(u:number,v:number,d=0):P=>[side*(4.5+u*2.8),-.08+v*2.1,-3.6+side*u*.3+d];
+   const corners=[at(0,0),at(1,0),at(1,1),at(0,1)];
+   quad(corners[0],corners[1],corners[2],corners[3],[.002,.019,.024]);
+   chain([...corners,corners[0]],cyan,.72);
+   chain([at(.08,.84,.025),at(.92,.84,.025)],white,.40);
+   for(let j=0;j<8;j++){
+     const y=.73-j*.082,offset=.10+(j%3)*.065;
+     line(at(offset,y,.025),at(offset+.15,y,.025),j%3===0?lime:mint,.83);
+     line(at(offset+.18,y,.025),at(Math.min(.91,offset+.33+random()*.32),y,.025),cyan,.64);
    }
-   dot(at(0,1),lime,1,3,true);return anchors;
- }
- for(const s of [-1,1]){
-   const towers=[tower(s*12,-2,3.3),tower(s*(s<0?7.55:8.8),-3.2,s<0?3.45:2.8),tower(s*4.8,-6,1.85)];
-   for(let j=1;j<towers.length;j++)towers[j].forEach((to,k)=>{
-     let a=towers[j-1][k];
-     for(let i=1;i<=28;i++){const b=mix(towers[j-1][k],to,i/28);b[1]-=.49*Math.sin(i*Math.PI/28);line(a,b,white,.41);a=b;}
-   });
- }
- // A pipeline winding in from each side, with segmented flanges and footings.
- for(const s of [-1,1]){
-   const pipe=(t:number,u:number,r=.207):P=>[s*(3.2+t*11),-.81-.63*t+.16*Math.sin(t*7)+r*Math.sin(tau*u),-2.1+t*5.6+r*Math.cos(tau*u)];
-   grid((t,u)=>pipe(t,u),118,16,white,.36);
-   for(let i=1;i<11;i++){
-     const t=i/11;
-     grid((v,u)=>pipe(t+.01*v,u,.247),3,24,i%4===0?lime:white,.68);
-     const a=pipe(t,.75);
-     for(const side of [-1,1])for(const j of [0,1]){
-       const x=a[0]+side*.105,z=a[2]+(j-.5)*.38;
-       chain([[x,a[1],z],[x,-3,z],[x-side*.21,a[1],z]],white,.38);
-     }
-   }
+   for(let i=0;i<270;i++)dot(at(random(),random(),.035),cyan,.17+random()*.22,1.05);
+   dot(at(.91,.94,.035),lime,1,2.8,true);
  }
  // Machined clamshell, rounded rails and recessed keys.
  function panel(center:P,w:number,h:number,r:number,up:P,normal:P,depth:number,edge:P,alpha:number,fill:P=black){
@@ -137,23 +103,25 @@ export function buildStudio(){
  panel(screen(0,2.18,0),7.32,4.36,.19,up,normal,.098,white,.99);
  panel(screen(0,2.18,.017),7.1,4.13,.118,up,normal,.01,cyan,.62,[.001,.012,.015]);
  dot(screen(0,4.29,.04),lime,1,2.4,true);
- // The display is itself a moving-looking point survey, with no UI or lettering.
- for(let j=0;j<54;j++){
-   const at=(t:number)=>{
-     const x=6.98*(t-.5),v=j/53;
-     const wave=Math.sin(x*1.63+v*4)*.48+Math.cos(x*2.7-v*3.8)*.23;
-     const y=1.92+wave*(.39+v)+1.65*(v-.5)+.28*Math.sin(4.6*v+x);
-     return screen(x,y,.038);
-   };
-   let a=at(0);
-   for(let i=1;i<=138;i++){
-     const b=at(i/138);
-     line(a,b,j%13===0?lime:cyan,j%13===0?.73:.2+j/210);
-     if(random()<.62)dot(b,j%13===0?lime:cyan,.45+random()*.55,1+random()*.97);
-     if(random()<.26){const p=at((i-random())/138);p[1]+=(random()-.5)*1.5;dot(p,mint,random()*.72,1.5);}
-     a=b;
-   }
+ // Abstract code editor and live web preview: typed lines and layout geometry.
+ const rect=(x:number,y:number,w:number,h:number,c:P,a=.6)=>{
+   chain([screen(x,y,.038),screen(x+w,y,.038),screen(x+w,y+h,.038),screen(x,y+h,.038),screen(x,y,.038)],c,a);
+ };
+ line(screen(-3.4,3.81,.038),screen(3.4,3.81,.038),cyan,.71);
+ line(screen(.1,.25,.038),screen(.1,3.81,.038),white,.42);
+ for(let i=0;i<16;i++){
+   const y=3.55-i*.198,x=-3.16+(i%4)*.13;
+   dot(screen(-3.34,y,.039),teal,.85,1.6);
+   line(screen(x,y,.038),screen(x+.24+random()*.22,y,.038),i%4===0?lime:mint,.9);
+   line(screen(x+.55,y,.038),screen(Math.min(-.15,x+.95+random()*1.6),y,.038),cyan,.7);
  }
+ rect(.32,.49,2.76,2.95,cyan,.76);
+ rect(.49,2.34,2.42,.85,white,.72);
+ for(let row=0;row<3;row++)for(let col=0;col<2;col++){
+   const x=.49+col*1.24,y=1.86-row*.43;
+   rect(x,y,1.1,.32,row===0?lime:cyan,.62);
+ }
+ for(let i=0;i<22;i++)dot(screen(.52+i*.105,2.75,.039),i%5===0?lime:cyan,.66,1.8);
  const vertical:P=[0,0,-1],top:P=[0,1,0];
  panel([0,0,.36],7.34,4.46,.19,vertical,top,.145,white,1,[.008,.017,.02]);
  panel([0,.02,-.374],6.54,2.54,.09,vertical,top,.02,white,.6);
