@@ -424,13 +424,13 @@
   }
 }
 
-.pref-layout footer button:disabled {
+.pref-layout footer button[data-inactive="true"] {
   opacity: 1;
   background: var(--rc-sub);
   color: var(--rc-mute);
   border: 1px solid var(--rc-line);
 }
-.pref-layout footer button:disabled:hover {
+.pref-layout footer button[data-inactive="true"]:hover {
   background: var(--rc-sub);
 }
 .pref-quotas {
@@ -451,5 +451,145 @@
   }
   .pref-limit {
     gap: 1px 10px;
+  }
+}
+.pref-location {
+  display: grid;
+  gap: 12px;
+}
+.pref-picker,
+.pref-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.pref-picker-label,
+.pref-select,
+.pref-schools button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font: 550 14px/1.4 var(--ui);
+}
+.pref-picker-label small {
+  font-size: 12px;
+}
+.pref-select,
+.pref-options {
+  border: 1px solid var(--rc-line);
+  background: var(--rc-page);
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: left;
+  min-height: 44px;
+}
+.pref-select {
+  scroll-margin-top: 32px;
+  overflow-wrap: anywhere;
+}
+.pref-select svg,
+.pref-tags svg,
+.pref-schools svg {
+  flex: none;
+}
+.pref-select[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.pref-select:is(:hover, [aria-expanded="true"]),
+.pref-page :is(select, input, textarea):focus {
+  border-color: var(--rc-accent);
+}
+.pref-options {
+  background: var(--rc-sub);
+  padding: 9px;
+  gap: 9px;
+}
+.pref-choices,
+.pref-tags,
+.pref-generator {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pref-generator {
+  margin-top: -7px;
+}
+.pref-generator small {
+  width: 100%;
+}
+.pref-choices,
+.pref-schools {
+  max-height: min(200px, 30dvh);
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 5px;
+}
+.pref-choices button,
+.pref-tags button,
+.pref-generator button,
+.pref-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--rc-line);
+  border-radius: 9px;
+  padding: 7px 11px;
+  background: var(--rc-surface);
+  font: 550 14px/1.4 var(--ui);
+  overflow-wrap: anywhere;
+}
+.pref-tags button {
+  background: var(--rc-select);
+  color: var(--rc-ink);
+}
+.pref-schools button {
+  text-align: left;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border-radius: 7px;
+}
+.pref-schools button small {
+  margin-left: auto;
+}
+.pref-options button:enabled:hover,
+.pref-generator button:enabled:hover,
+.pref-tags button:hover {
+  background: var(--rc-hover);
+  border-color: var(--rc-accent);
+}
+.pref-options button[aria-pressed="true"] {
+  background: #0065d4;
+  border-color: #00d5c8;
+  color: white;
+}
+.pref-options button[aria-pressed="true"] small {
+  color: white;
+}
+.pref-done {
+  justify-self: end;
+}
+.pref-generator button,
+.pref-done {
+  color: var(--rc-accent);
+  min-height: 40px;
+}
+.pref-quotas:empty {
+  display: none;
+}
+@media (max-width: 660px) {
+  .pref-choices button,
+  .pref-tags button {
+    min-height: 40px;
+  }
+  .pref-select {
+    font-size: 15px;
+  }
+  .pref-options {
+    padding: 6px;
+  }
+  .pref-generator button {
+    padding-inline: 8px;
   }
 }

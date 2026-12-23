@@ -140,7 +140,9 @@ export async function POST(req: Request) {
           ? {
               leagueAlias: patch.leagueAlias ?? "",
               leagueCity: patch.leagueCity ?? "",
-              leagueSchool: patch.leagueSchool ?? "",
+              ...(patch.leagueSchool !== undefined
+                ? { leagueSchool: patch.leagueSchool ?? "" }
+                : {}),
             }
           : undefined,
     },

@@ -15,7 +15,9 @@ import {
 } from "@phosphor-icons/react";
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { cities } from "@/lib/league";
+import { Picker, Province } from "./ProfileSelectors";
+import NewPassword from "./NewPassword";
+import { validTags } from "@/lib/profile-options";
 import {
   avatars,
   budget,
@@ -59,24 +61,48 @@ function Limit({
   group,
   usage,
   now,
+  owner,
 }: {
   group: Group;
   usage: Usage;
   now: number;
+  owner: string;
 }) {
-  const { left, max, days, reset, last } = budget(group, usage, now);
+  const { left, max, days, reset } = budget(group, usage, now);
+  const [show, setShow] = useState(false);
+  const interval = days === 1 ? 1 : 7;
+  useEffect(() => {
+    // Only a reminder timestamp is stored here. The API enforces the limit.
+    const key = "riencode:limit:" + owner + ":" + group;
+    try {
+      const previous = Number(localStorage.getItem(key));
+      if (!previous || Date.now() - previous >= interval * 86400000) {
+        setShow(true);
+        localStorage.setItem(key, String(Date.now()));
+      }
+    } catch {
+      setShow(true);
+    }
+  }, [owner, group, interval]);
+  const title =
+    group === "username"
+      ? "Username"
+      : group === "profile"
+        ? "Details"
+        : "Changes";
+  if (!show && left) return null;
   return (
     <div className="pref-limit">
       <span>
-        {group === "username"
-          ? "Username · "
-          : group === "profile"
-            ? "Details · "
-            : ""}
-        {left} of {max} left · {days === 1 ? "24 hours" : "30 days"}
+        {title} · {left ? left + " of " + max + " left" : "Limit reached"}
       </span>
-      {last && <span>Last change {date(last)}</span>}
-      {reset && <span>Resets {date(reset)}</span>}
+      {reset ? (
+        <time dateTime={new Date(reset).toISOString()}>
+          {left ? "Resets" : "Available"} {date(reset)}
+        </time>
+      ) : (
+        <span>{days === 1 ? "per day" : "per " + days + " days"}</span>
+      )}
     </div>
   );
 }
@@ -201,7 +227,10 @@ function Editor({
   const update: Partial<Settings> = {};
   if (panel === "profile") {
     for (const [key] of profileFields)
-      if (draft[key].trim() !== saved[key]) update[key] = draft[key].trim();
+      if (draft[key] !== saved[key] && draft[key].trim() !== saved[key])
+        update[key] = draft[key].trim();
+    if (draft.leagueSchool !== saved.leagueSchool)
+      update.leagueSchool = draft.leagueSchool;
   }
   if (panel === "privacy") Object.assign(update, privacyChanges(saved, draft));
   if (panel === "photo" && draft.image !== saved.image)
@@ -217,13 +246,12 @@ function Editor({
     update.preferences = prefs;
   if (
     panel === "league" &&
-    (["leagueAlias", "leagueCity", "leagueSchool"] as const).some(
+    (["leagueAlias", "leagueCity"] as const).some(
       (key) => draft[key] !== saved[key],
     )
   ) {
     update.leagueAlias = draft.leagueAlias.trim();
     update.leagueCity = draft.leagueCity.trim();
-    update.leagueSchool = draft.leagueSchool.trim();
   }
   const { left } = budget(panel, saved.usage, now);
   const first = !saved.hasPassword;
@@ -232,12 +260,15 @@ function Editor({
   const changed = security || Object.keys(update).length > 0;
   const removing =
     panel === "league" &&
+    !!saved.leagueCity &&
     !draft.leagueAlias &&
-    !draft.leagueCity &&
-    !draft.leagueSchool;
+    !draft.leagueCity;
   const disabled =
     busy ||
     !changed ||
+    (panel === "league" &&
+      !removing &&
+      (!draft.leagueCity || draft.leagueAlias.trim().length < 2)) ||
     blocked ||
     (!left && panel !== "profile" && panel !== "privacy" && !removing);
   const picture = draft.image;
@@ -260,6 +291,20 @@ function Editor({
     event.preventDefault();
     if (disabled) return;
     const form = event.currentTarget;
+    for (const key of ["interests", "skills", "toolstack"] as const) {
+      if (update[key] && !validTags(key, update[key])) {
+        say(
+          "Remove previous entries from " +
+            (key === "toolstack" ? "tools" : key) +
+            " before saving new choices.",
+        );
+        return;
+      }
+    }
+    if (update.summary && update.summary.length > 160) {
+      say("Shorten your bio to 160 characters.");
+      return;
+    }
 
     const payload: Record<string, unknown> = security
       ? Object.fromEntries(new FormData(form))
@@ -268,7 +313,6 @@ function Editor({
             league: {
               alias: update.leagueAlias,
               city: update.leagueCity,
-              school: update.leagueSchool,
             },
           }
         : update;
@@ -328,7 +372,13 @@ function Editor({
     }
   }
   const limit = (group: Group) => (
-    <Limit group={group} usage={saved.usage} now={now} />
+    <Limit
+      key={group}
+      owner={saved.owner}
+      group={group}
+      usage={saved.usage}
+      now={now}
+    />
   );
   function permission([key, label]: readonly [Preference, string]) {
     const child = ["showInRankings", "showRegion", "showCollection"].includes(
@@ -374,7 +424,7 @@ function Editor({
       <form onSubmit={save}>
         <div className="pref-page" ref={scroll}>
           <fieldset
-            disabled={busy || (!left && panel === "preferences")}
+            disabled={busy || (!left && (panel === "preferences" || security))}
             key={panel}
           >
             {panel === "profile" && (
@@ -407,48 +457,84 @@ function Editor({
                   {limit("username")}
                 </div>
                 <div className="pref-fields">
-                  {profileFields.map(([key, label, max]) => (
-                    <label
-                      key={key}
-                      className={
-                        key === "summary" || key === "location"
-                          ? "pref-wide"
-                          : ""
-                      }
-                    >
-                      {label}
-                      {key === "summary" ? (
-                        <textarea
-                          maxLength={max}
-                          rows={2}
-                          value={draft[key]}
+                  {profileFields.map(([key, label, max]) =>
+                    key === "location" ? (
+                      <div key={key} className="pref-wide pref-location">
+                        <Province
+                          value={draft.location}
                           disabled={!left}
-                          onChange={(e) => change({ summary: e.target.value })}
+                          onChange={(location) => change({ location })}
+                        />{" "}
+                        <Picker
+                          kind="school"
+                          label="University or institute"
+                          value={draft.leagueSchool}
+                          disabled={!left}
+                          onChange={(leagueSchool) => change({ leagueSchool })}
                         />
-                      ) : (
-                        <input
-                          aria-label={label}
-                          value={draft[key]}
-                          autoComplete="off"
-                          maxLength={max}
-                          required={key === "username"}
-                          disabled={
-                            key === "username"
-                              ? !budget("username", saved.usage, now).left
-                              : !left
-                          }
-                          pattern={
-                            key === "username"
-                              ? "[a-zA-Z0-9_\\-]{3,40}"
-                              : key === "name"
-                                ? "[^@]*"
-                                : undefined
-                          }
-                          onChange={(e) => change({ [key]: e.target.value })}
-                        />
-                      )}
-                    </label>
-                  ))}
+                      </div>
+                    ) : key === "skills" ||
+                      key === "interests" ||
+                      key === "toolstack" ? (
+                      <Picker
+                        key={key}
+                        kind={key}
+                        label={label}
+                        value={draft[key]}
+                        disabled={!left}
+                        onChange={(value) => change({ [key]: value })}
+                      />
+                    ) : (
+                      <label
+                        key={key}
+                        className={key === "summary" ? "pref-wide" : ""}
+                      >
+                        {key === "summary" ? (
+                          <span className="pref-picker-label">
+                            {label}
+                            <small>
+                              {draft.summary.length} / {max}
+                            </small>
+                          </span>
+                        ) : (
+                          label
+                        )}
+                        {key === "summary" ? (
+                          <textarea
+                            aria-label="Bio"
+                            maxLength={max}
+                            rows={2}
+                            value={draft[key]}
+                            disabled={!left}
+                            onChange={(e) =>
+                              change({ summary: e.target.value })
+                            }
+                          />
+                        ) : (
+                          <input
+                            aria-label={label}
+                            value={draft[key]}
+                            autoComplete="off"
+                            maxLength={max}
+                            required={key === "username"}
+                            disabled={
+                              key === "username"
+                                ? !budget("username", saved.usage, now).left
+                                : !left
+                            }
+                            pattern={
+                              key === "username"
+                                ? "[a-zA-Z0-9_\\-]{3,40}"
+                                : key === "name"
+                                  ? "[^@]*"
+                                  : undefined
+                            }
+                            onChange={(e) => change({ [key]: e.target.value })}
+                          />
+                        )}
+                      </label>
+                    ),
+                  )}
                 </div>
               </>
             )}
@@ -542,29 +628,14 @@ function Editor({
                     onChange={(e) => change({ leagueAlias: e.target.value })}
                   />
                 </label>
-                <label>
-                  City or province
-                  <select
-                    value={draft.leagueCity}
-                    required={!removing}
-                    onChange={(e) => change({ leagueCity: e.target.value })}
-                  >
-                    <option value="">Choose city</option>
-                    {cities.map((city) => (
-                      <option key={city}>{city}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  School (optional)
-                  <input
-                    maxLength={80}
-                    value={draft.leagueSchool}
-                    onChange={(e) => change({ leagueSchool: e.target.value })}
-                  />
-                </label>
+                <Province
+                  required={!removing}
+                  value={draft.leagueCity}
+                  onChange={(leagueCity) => change({ leagueCity })}
+                />
                 <small>
-                  Your school stays private. Rankings follow Privacy.
+                  Rankings follow your privacy settings. Choose your university
+                  or institute in Profile. It stays private.
                 </small>
                 {saved.leagueCity && (
                   <Button
@@ -574,7 +645,6 @@ function Editor({
                       change({
                         leagueAlias: "",
                         leagueCity: "",
-                        leagueSchool: "",
                       })
                     }
                   >
@@ -714,29 +784,7 @@ function Editor({
                         />
                       </label>
                     )}
-                    <label>
-                      New password
-                      <input
-                        type="password"
-                        name="password"
-                        autoComplete="new-password"
-                        minLength={15}
-                        maxLength={128}
-                        placeholder="15–128 characters"
-                        required
-                      />
-                    </label>
-                    <label>
-                      Confirm password
-                      <input
-                        type="password"
-                        name="confirm"
-                        autoComplete="new-password"
-                        minLength={15}
-                        maxLength={128}
-                        required
-                      />
-                    </label>
+                    <NewPassword key={saved.revision} />
                     <small>Saving signs out other sessions.</small>
                   </>
                 )}
@@ -746,9 +794,14 @@ function Editor({
           </fieldset>
         </div>
         <footer>
-          <span role="status">{message || (!left ? "Limit reached" : "")}</span>
+          <span role="status">{message}</span>
           {!blocked && (
-            <Button type="submit" variant="primary" disabled={disabled}>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={disabled}
+              data-inactive={disabled}
+            >
               {busy ? "Saving…" : submit}
             </Button>
           )}

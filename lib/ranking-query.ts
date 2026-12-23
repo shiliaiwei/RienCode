@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "./db";
 import { displayName, reservedUsernames, usernamePattern } from "./identity";
-import { cities } from "./league";
+import { provinces, cityAliases } from "./league";
 import type { RankingFilters } from "./rankings";
 import { currentLesson, lessonScore } from "./score";
 
@@ -17,8 +17,14 @@ export type Standing = {
 
 const listed = sql`u."isPublic" AND u."showInRankings"
   AND u.username ~ ${usernamePattern} AND lower(u.username) NOT IN ${reservedUsernames}`;
+const region = sql`CASE u."leagueCity" ${sql.join(
+  Object.entries(cityAliases).map(
+    ([city, province]) => sql`WHEN ${city} THEN ${province}`,
+  ),
+  sql` `,
+)} ELSE u."leagueCity" END`;
 const enrolled = sql`nullif(trim(u."leagueAlias"), '') IS NOT NULL
-  AND u."leagueCity" IN ${cities}`;
+  AND u."leagueCity" IN ${[...provinces, ...Object.keys(cityAliases)]}`;
 const regional = sql`${enrolled} AND u."showRegion"`;
 
 // The same scope governs ranks, aggregates and the podium. Neither the
@@ -36,11 +42,11 @@ export function standingsQuery({ view, city }: RankingFilters) {
   return sql`
     WITH learners AS (
       SELECT ${display} AS name, u.username, u.image, u.level,
-        ${byRegion ? sql`u."leagueCity"` : sql`NULL::text`} AS region,
+        ${byRegion ? region : sql`NULL::text`} AS region,
         coalesce(sum(${lessonScore}), 0)::int AS score
       FROM "user" u
       LEFT JOIN progress ON progress."userId" = u.id AND ${currentLesson}
-      WHERE ${listed} AND ${scope} ${city ? sql`AND u."leagueCity" = ${city}` : sql``}
+      WHERE ${listed} AND ${scope} ${city ? sql`AND ${region} = ${city}` : sql``}
       GROUP BY u.id
     ), entries AS (${group})
     SELECT name, username, image, level, members, score,
@@ -60,8 +66,8 @@ export async function readRankings(filters: RankingFilters) {
       ? await db.batch([
           scores,
           db.execute(sql`
-      SELECT u."leagueCity" AS city, count(*)::int AS members
-      FROM "user" u WHERE ${listed} AND ${regional} GROUP BY u."leagueCity"`),
+      SELECT ${region} AS city, count(*)::int AS members
+      FROM "user" u WHERE ${listed} AND ${regional} GROUP BY 1`),
         ])
       : [await scores];
   if (regions) {

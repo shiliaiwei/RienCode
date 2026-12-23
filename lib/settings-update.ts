@@ -1,5 +1,6 @@
 import { validUsername } from "./identity";
-import { cities } from "./league";
+import { provinces } from "./league";
+import { validTags, validSchool } from "./profile-options";
 import { privacyKeys } from "./privacy";
 import {
   avatars,
@@ -31,6 +32,13 @@ export function planUpdate(
     if (key === "username" && !validUsername(value)) return null;
     if (key === "name" && value.includes("@")) return null;
     if (value === (me[key] ?? "")) continue;
+    if (key === "location" && value && !provinces.includes(value)) return null;
+    if (
+      (key === "skills" || key === "interests" || key === "toolstack") &&
+      value &&
+      !validTags(key, value)
+    )
+      return null;
     patch[key] = value || null;
     groups.add(key === "username" ? "username" : "profile");
   }
@@ -84,6 +92,20 @@ export function planUpdate(
       groups.add("preferences");
     }
   }
+  keys.add("leagueSchool");
+  if (Object.hasOwn(body, "leagueSchool")) {
+    const school = body.leagueSchool;
+    if (
+      Object.hasOwn(body, "league") ||
+      typeof school !== "string" ||
+      !validSchool(school)
+    )
+      return null;
+    if (school !== (me.leagueSchool ?? "")) {
+      patch.leagueSchool = school || null;
+      groups.add("profile");
+    }
+  }
   keys.add("league");
   if (Object.hasOwn(body, "league")) {
     const p = body.league;
@@ -95,23 +117,27 @@ export function planUpdate(
     const { alias, city, school } = p as Record<string, unknown>;
     const a = clean(alias),
       c = clean(city),
-      s = clean(school);
+      s = school === undefined ? "" : clean(school);
     if (a === null || c === null || s === null) return null;
     if (
       (a || c || s) &&
-      (!cities.includes(c) ||
+      ((!provinces.includes(c) && c !== me.leagueCity) ||
         !/^[-\p{L}\p{M}\p{N}_ ]{2,24}$/u.test(a) ||
-        !/^[-\p{L}\p{M}\p{N} .'&()]{0,80}$/u.test(s))
+        (!validSchool(s) && s !== me.leagueSchool))
     )
       return null;
     if (
       (a || null) !== me.leagueAlias ||
       (c || null) !== me.leagueCity ||
-      (s || null) !== me.leagueSchool
+      (school !== undefined && (s || null) !== me.leagueSchool)
     ) {
       patch.leagueAlias = a || null;
       patch.leagueCity = c || null;
-      patch.leagueSchool = s || null;
+      // Older clients send the institution along with league details.
+      if (school !== undefined && (s || null) !== me.leagueSchool) {
+        patch.leagueSchool = s || null;
+        if (s) groups.add("profile");
+      }
       groups.add("league");
     }
   }

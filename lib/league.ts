@@ -1,35 +1,52 @@
-export const cities = [
+// Capital and provinces, https://db.ncdd.gov.kh/gazetteer/
+export const provinces = [
   "Phnom Penh",
-  "Siem Reap",
+  "Banteay Meanchey",
   "Battambang",
-  "Sihanoukville",
-  "Kampot",
-  "Kep",
   "Kampong Cham",
   "Kampong Chhnang",
+  "Kampong Speu",
   "Kampong Thom",
-  "Khemarak Phoumin",
+  "Kampot",
+  "Kandal",
+  "Kep",
+  "Koh Kong",
   "Kratie",
+  "Mondulkiri",
+  "Oddar Meanchey",
   "Pailin",
+  "Preah Sihanouk",
   "Preah Vihear",
   "Prey Veng",
   "Pursat",
-  "Samraong",
-  "Sen Monorom",
-  "Serei Saophoan",
+  "Ratanakiri",
+  "Siem Reap",
   "Stung Treng",
   "Svay Rieng",
-  "Ta Khmau",
-  "Doun Kaev",
-  "Suong",
-  "Banlung",
-  "Poipet",
-  "Bavet",
-  "Chbar Mon",
-  "Koh Rong",
+  "Takeo",
+  "Tboung Khmum",
 ];
+// Preserve old ranking URLs and group existing city records with the province.
+export const cityAliases: Record<string, string> = {
+  Sihanoukville: "Preah Sihanouk",
+  "Khemarak Phoumin": "Koh Kong",
+  Samraong: "Oddar Meanchey",
+  "Sen Monorom": "Mondulkiri",
+  "Serei Saophoan": "Banteay Meanchey",
+  "Ta Khmau": "Kandal",
+  "Doun Kaev": "Takeo",
+  Suong: "Tboung Khmum",
+  Banlung: "Ratanakiri",
+  Poipet: "Banteay Meanchey",
+  Bavet: "Svay Rieng",
+  "Chbar Mon": "Kampong Speu",
+  "Koh Rong": "Preah Sihanouk",
+};
+export function provinceOf(value: string) {
+  return Object.hasOwn(cityAliases, value) ? cityAliases[value] : value;
+}
 export const countries = [
-  { code: "KH", name: "Cambodia", flag: "/flags/cambodia.svg", cities },
+  { code: "KH", name: "Cambodia", flag: "/flags/cambodia.svg", provinces },
 ] as const;
 export const levelTiers = [
   { min: 1, name: "Beginner", metal: "Bronze", color: "#CD7F32" },
@@ -41,7 +58,9 @@ export const levelTiers = [
 ] as const;
 export function levelTier(level: number) {
   let index = 0;
-  levelTiers.forEach((t, i) => { if (level >= t.min) index = i; });
+  levelTiers.forEach((t, i) => {
+    if (level >= t.min) index = i;
+  });
   return { ...levelTiers[index], index };
 }
 export function tier(level: number) {

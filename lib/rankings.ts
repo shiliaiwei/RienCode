@@ -1,4 +1,4 @@
-import { cities } from "./league";
+import { provinces, provinceOf } from "./league";
 
 export type RankingView = "top" | "region" | "league";
 export const bands = ["all", "1-10", "11-50", "51-100"] as const;
@@ -9,10 +9,8 @@ export type RankingParams = Partial<
 >;
 
 export function rankingFilters(params: RankingParams): RankingFilters {
-  const city =
-    typeof params.city === "string" && cities.includes(params.city)
-      ? params.city
-      : "";
+  const region = typeof params.city === "string" ? provinceOf(params.city) : "";
+  const city = provinces.includes(region) ? region : "";
   // Keep old links such as /leaderboard?city=Kep working.
   const view =
     params.view === "league"

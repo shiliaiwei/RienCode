@@ -84,12 +84,6 @@
 .standings .rank-range a:hover {
   border-color: var(--aqua);
 }
-.standings .leaderboard-menu {
-  left: 0;
-  right: auto;
-  width: 100%;
-  color: #fff;
-}
 .stand-totals {
   gap: 0;
   padding: 17px 0;

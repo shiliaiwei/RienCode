@@ -42,8 +42,8 @@ export const avatars = [
 export const profileFields = [
   ["name", "Display name", 80],
   ["username", "Username", 40],
-  ["location", "Location", 80],
-  ["summary", "About me", 500],
+  ["location", "Province or capital", 80],
+  ["summary", "Bio", 160],
   ["interests", "Interests", 300],
   ["skills", "Skills", 300],
   ["toolstack", "Tools", 300],

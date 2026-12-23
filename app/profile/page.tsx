@@ -1,3 +1,4 @@
+import { provinceOf } from "@/lib/league";
 import { and, eq, sql } from "drizzle-orm";
 import { defaultUsername } from "@/lib/usernames";
 import { redirect } from "next/navigation";
@@ -39,7 +40,7 @@ async function loadProfile(uid: string): Promise<ProfileData | null> {
     level: u.level,
     streak: u.streak,
     username: u.username ?? "",
-    location: u.location ?? "",
+    location: provinceOf(u.location ?? ""),
     summary: u.summary ?? "",
     socials: u.socials ?? "",
     interests: u.interests ?? "",

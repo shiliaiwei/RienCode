@@ -246,7 +246,7 @@ export default async function Page({
           <p>
             Top includes public learners who share their scores. League includes
             Cambodia league members. Region adds up the scores of members who
-            share their region. Choose a city to see local ranks.
+            share their region. Choose a province or the capital to see local ranks.
           </p>
         </details>
       </main>

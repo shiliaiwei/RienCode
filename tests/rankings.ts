@@ -106,6 +106,17 @@ async function rankings() {
       regions.map((r) => [r.name, r.username, r.members, Number(r.score)]),
       [["Kep", null, 2, 200]],
     );
+    await client.exec(`UPDATE "user" SET "leagueCity"='Poipet' WHERE id='a';
+      UPDATE "user" SET "leagueCity"='Banteay Meanchey' WHERE id='b';`);
+    assert.deepEqual(
+      (await query({ view: "region" })).map((r) => [r.name, r.members]),
+      [["Banteay Meanchey", 2]],
+    );
+    assert.equal((await query({ city: "Poipet" })).length, 2);
+    assert.equal((await query({ city: "Banteay Meanchey" })).length, 2);
+    await client.exec(
+      `UPDATE "user" SET "leagueCity"='Kep' WHERE id IN ('a','b');`,
+    );
     await client.exec(`UPDATE "user" SET "showInRankings"=false WHERE id='a';`);
     assert.deepEqual(
       (await query({ city: "Kep" })).map((r) => r.username),

@@ -5,6 +5,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { eq } from "drizzle-orm";
 import { users } from "../lib/db/schema";
+import { universities, choices, validTags } from "../lib/profile-options";
+import { provinces } from "../lib/league";
 import { planUpdate } from "../lib/settings-update";
 import {
   avatars,
@@ -75,12 +77,59 @@ async function test() {
       { isPublic: 1 },
       { name: "x@y" },
       { skills: "x".repeat(301) },
+      { skills: "HTML, HTML" },
+      { skills: "HTML, CSS, JavaScript, Python, Java, SQL" },
+      { interests: "Python" },
+      { location: "unknown" },
+      { summary: "x".repeat(161) },
+      { leagueSchool: "RUPP" },
+      { league: { alias: "Dev", city: "Kep", school: "Fake College" } },
       { preferences: { lang: "en" } },
       { league: { alias: "test", school: "", city: "none" } },
       { username: "dev" },
     ]) {
       assert.equal(planUpdate(me, invalid, now), null);
     }
+    assert.equal(new Set(provinces).size, 25);
+    assert.equal(
+      new Set(universities.map(([name]) => name)).size,
+      universities.length,
+    );
+    for (const [leagueSchool] of universities) {
+      const profile = planUpdate(
+        me,
+        {
+          leagueSchool,
+          summary: "x".repeat(160),
+          location: "Kandal",
+          skills: "CSS, HTML",
+          interests: "Mobile apps",
+        },
+        now,
+      )?.patch;
+      assert.equal(profile?.leagueSchool, leagueSchool);
+      assert.equal(profile?.leagueAlias, undefined);
+    }
+    for (const key of Object.keys(choices) as (keyof typeof choices)[]) {
+      assert.ok(validTags(key, choices[key].slice(0, 5).join(", ")));
+    }
+    const old = {
+      ...me,
+      skills: "My old skill",
+      summary: "x".repeat(500),
+      leagueSchool: "Original school",
+      leagueAlias: "Dev",
+      leagueCity: "Ta Khmau",
+    };
+    const edit = planUpdate(
+      old,
+      { name: "Dev", league: { alias: "", city: "" } },
+      now,
+    )?.patch;
+    assert.equal(edit?.leagueAlias, null);
+    assert.equal(edit?.leagueSchool, undefined);
+    assert.equal(edit?.summary, undefined);
+    assert.equal(edit?.skills, undefined);
     for (const provider of ["google", "github"]) {
       const url =
         provider === "google"

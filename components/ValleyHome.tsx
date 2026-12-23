@@ -73,7 +73,7 @@ export default function ValleyHome({children,signedIn}:{children:ReactNode;signe
       <Contours/>
       <div className="rc-width">
         <Brand/>
-        <nav aria-label="Footer"><a href="/courses">All courses</a><a href="/leaderboard">Leaderboard</a></nav>
+        <nav aria-label="Footer"><a href="/courses">All courses</a><a href="/leaderboard">Leaderboard</a><a href="/legal/privacy">Privacy Policy</a><a href="/legal/terms">Terms of Service</a></nav>
         <a className="rc-return" href="#top">Back to top</a>
       </div>
       <p className="rc-width">© {new Date().getFullYear()} RienCode</p>

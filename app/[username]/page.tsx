@@ -1,3 +1,4 @@
+import { provinceOf } from "@/lib/league";
 import Link from "next/link";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -66,7 +67,7 @@ export default async function PublicProfile({
   if (!u.isPublic && !owner) notFound();
   const stats = await readPublicProgress(db, u).catch(() => null);
   const name = u.name || u.username || username;
-  const state = u.showRegion && (u.leagueCity || u.location);
+  const state = u.showRegion && provinceOf(u.leagueCity || u.location || "");
   return (
     <main className="public-profile">
       <header className="public-top">

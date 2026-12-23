@@ -90,3 +90,5 @@
   .rc-course-scan img{transition:transform .35s ease}
   .rc-path-card:is(:hover,:focus-visible) .rc-course-scan img{transform:scale(1.045) translateY(-2px)}
 }
+.rc-home .rc-end nav{flex-wrap:wrap;gap:14px clamp(18px,2vw,36px)}
+@media(max-width:730px){.rc-home .rc-end nav{display:grid;grid-template-columns:1fr 1fr}}

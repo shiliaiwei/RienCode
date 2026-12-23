@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Button } from "@cloudflare/kumo";
 import { MarkGithubIcon } from "@primer/octicons-react";
 import { policyVersion } from "@/lib/login-policy";
 import LoginPolicy from "./LoginPolicy";
@@ -52,7 +51,7 @@ export default function PasswordLogin({ target }: { target: string }) {
         );
       } else if (response.status === 401) {
         say(
-          "Check your email and RienCode password. For first access, use Google or GitHub.",
+          "Check your email and password. New here? Sign in with Google or GitHub, then set a password in Settings.",
         );
       } else if (response.status === 403)
         say("Refresh the page and review the terms again.");
@@ -81,33 +80,31 @@ export default function PasswordLogin({ target }: { target: string }) {
         <div id="accept-label">
           <label htmlFor="accept-policy">I agree to the </label>
           <LoginPolicy />
-          <label htmlFor="accept-policy"> and acknowledge the </label>
+          <label htmlFor="accept-policy"> and </label>
           <LoginPolicy notice />.
         </div>
       </div>
       <div className="login-providers">
-        <Button
+        <button
           type="button"
-          variant="secondary"
           disabled={disabled}
           aria-label="Sign in with Google"
           title="Sign in with Google"
           onClick={() => start("google")}
         >
-          <img src="/logos/google.svg" alt="" width={34} height={34} />
-        </Button>
-        <Button
+          <img src="/logos/google.svg" alt="" width={44} height={44} />
+        </button>
+        <button
           type="button"
-          variant="secondary"
           disabled={disabled}
           aria-label="Sign in with GitHub"
           title="Sign in with GitHub"
           onClick={() => start("github")}
         >
-          <MarkGithubIcon size={34} aria-hidden />
-        </Button>
+          <MarkGithubIcon size={44} aria-hidden />
+        </button>
       </div>
-      <span className="login-divider">or use email</span>
+      <span className="login-divider">or</span>
       <form
         className="email-login"
         method="post"
@@ -127,9 +124,17 @@ export default function PasswordLogin({ target }: { target: string }) {
             maxLength={254}
           />
         </label>
-        <label>
-          RienCode password
+        <div className="login-password">
+          <label htmlFor="login-password">RienCode password</label>
+          <details>
+            <summary>First time?</summary>
+            <p id="password-hint">
+              Sign in with Google or GitHub first. Set your RienCode password in
+              Settings → Security.
+            </p>
+          </details>
           <input
+            id="login-password"
             name="password"
             type="password"
             autoComplete="current-password"
@@ -137,15 +142,11 @@ export default function PasswordLogin({ target }: { target: string }) {
             maxLength={128}
             aria-describedby="password-hint"
           />
-        </label>
-        <small id="password-hint">
-          First time? Use Google or GitHub, then set a password in Settings →
-          Security.
-        </small>
+        </div>
         {message && <p role="alert">{message}</p>}
-        <Button type="submit" variant="primary" disabled={disabled}>
+        <button type="submit" disabled={disabled}>
           {busy === "password" ? "Signing in…" : "Sign in"}
-        </Button>
+        </button>
       </form>
     </div>
   );

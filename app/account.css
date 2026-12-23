@@ -764,60 +764,37 @@
 }
 .leaderboard-filter {
   position: relative;
-  z-index: 5;
-}
-.leaderboard-filter button,
-.leaderboard-country {
   display: flex;
   align-items: center;
-  gap: 10px;
+  max-width: 100%;
+}
+.leaderboard-filter select {
   width: 100%;
-  padding: 10px 13px;
-  border-radius: 9px;
-  font-size: 14px;
-  font-weight: 580;
-}
-.leaderboard-select {
-  border: 1px solid var(--rc-line);
+  appearance: none;
+  cursor: pointer;
   background: var(--rc-surface);
-  min-width: 216px;
+  color: var(--rc-ink);
+  border: 1px solid var(--rc-line);
+  border-radius: 12px;
+  padding: 11px 38px 11px 54px;
+  font: 600 16px/1.4 var(--ui);
 }
-.leaderboard-select svg,
-.leaderboard-menu svg:last-child {
-  margin-left: auto;
-}
-.leaderboard-select:is(:hover, [aria-expanded="true"]) {
+.leaderboard-filter select:hover {
   border-color: var(--rc-accent);
 }
-.leaderboard-menu {
+.leaderboard-filter :is(img, svg) {
   position: absolute;
-  top: calc(100% + 7px);
-  right: 0;
-  min-width: min(310px, 90vw);
-  max-height: min(410px, 49dvh);
-  overflow: auto;
-  padding: 7px;
-  border-radius: 14px;
-  border: 1px solid var(--rc-line);
-  background: var(--rc-surface);
-  box-shadow: var(--rc-rim);
+  pointer-events: none;
 }
-.leaderboard-country {
-  color: var(--rc-accent);
+.leaderboard-filter img {
+  left: 14px;
 }
-.leaderboard-menu button:hover {
-  background: var(--rc-sub);
-}
-.leaderboard-menu button.active {
-  background: var(--rc-select);
+.leaderboard-filter svg {
+  right: 13px;
 }
 @media (max-width: 700px) {
   .leaderboard-filter {
     width: 100%;
-  }
-  .leaderboard-menu {
-    width: 100%;
-    min-width: 0;
   }
   .rc-rank-list {
     padding: 0 10px;
