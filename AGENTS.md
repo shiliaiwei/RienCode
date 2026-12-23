@@ -2,6 +2,8 @@
 
 Read [.agents/skills/lidar-wireframe/SKILL.md](.agents/skills/lidar-wireframe/SKILL.md) first for all visual work. It is the primary project design skill and supersedes conflicting historical visual notes below. Use the first-person hands and laptop scene without a table, cyan point clouds, fine white geometry, sparse lime accents, three interactive course cards, an isolated live playground and a contour footer.
 
+**Mandatory artwork style (user): LiDAR programming aesthetic.** Every newly designed shape, image, illustration, 3D model, course graphic, achievement artwork or decorative visual across RienCode must follow the primary LiDAR skill. Tell any image or design agent to use the exact phrase "LiDAR programming aesthetic" and include its point-cloud, wireframe, contour, color and depth requirements in the brief. Preserve recognizable brand marks and their real colors, functional icons, user-supplied photos and existing UI accessibility. Do not fall back to unrelated abstract shapes or generic flat artwork.
+
 Use [.agents/skills/riencode-learning/SKILL.md](.agents/skills/riencode-learning/SKILL.md) for the learning journey. Keep course outlines and theory public. The homepage example is local and unsaved. Require server authentication for graded practice, keep the selected destination through sign-in and preserve personal progress. Follow [.agents/skills/security-holes/SKILL.md](.agents/skills/security-holes/SKILL.md) for security.
 
 ## 2026-12-23 homepage hero caption (user)

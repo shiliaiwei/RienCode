@@ -47,7 +47,6 @@
 .rc-home-paths-grid{margin-top:34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .rc-home .rc-path-card{border:1px solid var(--rim);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#000 25%,#040c0d);transition:border-color .22s,transform .22s}
 .rc-path-card:hover,.rc-path-card:focus-visible{border-color:#5aa5a4;transform:translateY(-4px)}
-.rc-orbit{width:100%;height:auto;display:block;mask-image:linear-gradient(transparent,black 9%,black 80%,transparent);margin-top:12px}
 .rc-path-copy{padding:14px clamp(18px,2vw,33px) 24px;display:flex;flex-direction:column;flex:1}
 .rc-path-copy h3{font-weight:560;font-size:clamp(30px,2.7vw,42px);letter-spacing:-.04em;line-height:1.1}
 .rc-path-copy p{margin:12px 0 28px;color:var(--sub);font-size:17px;flex:1}
@@ -84,3 +83,10 @@
   .rc-home-paths:is(:hover,:focus-within) .rc-program-art img{transform:translate(var(--art-x,0px),var(--art-y,-3px)) scale(1.025)}
 }
 @media(max-width:730px){.rc-course-intro{grid-template-columns:1fr;gap:8px}.rc-course-intro .rc-program-art{width:100%}}
+/* Recognizable technology marks, rendered as an original LiDAR survey. */
+.rc-course-scan{aspect-ratio:960/526;overflow:hidden;margin-top:12px;background:#000}
+.rc-course-scan img{display:block;width:100%;height:auto;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .rc-course-scan img{transition:transform .35s ease}
+  .rc-path-card:is(:hover,:focus-visible) .rc-course-scan img{transform:scale(1.045) translateY(-2px)}
+}
