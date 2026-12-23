@@ -1,7 +1,13 @@
+import type { Preferences, Usage } from "../settings";
 import { jsonb, index, boolean, integer, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
 
 export const users = pgTable("user", {
+  providerImage: text("providerImage"),
+  photoProvider: text("photoProvider"),
+  preferences: jsonb("preferences").$type<Preferences>(),
+  settingsUsage: jsonb("settingsUsage").$type<Usage>().notNull().default({}),
+  settingsRevision: integer("settingsRevision").notNull().default(0),
   leagueAlias: text("leagueAlias"), leagueCity: text("leagueCity"), leagueSchool: text("leagueSchool"),
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   name: text("name"), email: text("email").unique(), emailVerified: timestamp("emailVerified", { mode: "date" }),
@@ -22,6 +28,7 @@ export const accounts = pgTable("account", {
   expires_at: integer("expires_at"), token_type: text("token_type"), scope: text("scope"), id_token: text("id_token"), session_state: text("session_state"),
 }, (t) => [primaryKey({ columns: [t.provider, t.providerAccountId] })]);
 export const sessions = pgTable("session", {
+  oauthAt: timestamp("oauthAt").defaultNow(),
   sessionToken: text("sessionToken").primaryKey(), userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
   expires: timestamp("expires", { mode: "date" }).notNull(),
 });
@@ -68,3 +75,13 @@ export const hintUsage = pgTable("hint_usage", {
   day: text("day").notNull(),
   used: integer("used").notNull().default(0),
 }, (t) => [primaryKey({ columns: [t.userId, t.day] })]);
+
+export const credentials = pgTable("password_credential", {
+  userId: text("userId").primaryKey().references(() => users.id, {onDelete:"cascade"}),
+  digest: text("digest").notNull(),
+});
+export const loginLimits = pgTable("login_limit", {
+  bucket: text("bucket").primaryKey(),
+  attempts: integer("attempts").notNull(),
+  expires: timestamp("expires").notNull(),
+}, (t) => [index("login_expiration").on(t.expires)]);

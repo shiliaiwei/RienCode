@@ -71,34 +71,45 @@ export default function MyLearning() {
       </div>
     );
   const { summary, history } = data;
+  const kh = data.lang === "kh";
   const next = summary?.next;
   const target = next && lessons.get(next.lessonId);
   const cards = summary
     ? [
         {
           Icon: Trophy,
-          label: "Total score",
+          label: kh ? "ពិន្ទុសរុប" : "Total score",
           value: summary.score.toLocaleString(),
         },
         {
           Icon: CheckCircle,
-          label: "Lessons complete",
+          label: kh ? "មេរៀនបានបញ្ចប់" : "Lessons complete",
           value: summary.completed,
         },
-        { Icon: Lightning, label: "Level", value: summary.level },
-        { Icon: Fire, label: "Day streak", value: summary.streak },
+        { Icon: Lightning, label: kh ? "កម្រិត" : "Level", value: summary.level },
+        {
+          Icon: Fire,
+          label: kh ? "ថ្ងៃជាប់គ្នា" : "Day streak",
+          value: summary.streak,
+        },
       ]
     : [];
   return (
-    <div className="rc-account">
+    <div className="rc-account" lang={kh ? "km" : "en"}>
       <div className="rc-banner rc-panel rc-interactive-banner">
         <div>
           {target && (
             <span>
-              {target.track.name} · Lesson {target.index + 1}
+              {target.track.name} · {kh ? "មេរៀន" : "Lesson"} {target.index + 1}
             </span>
           )}
-          <h1>{target ? lessonName(target.drill) : "My learning"}</h1>
+          <h1>
+            {target
+              ? lessonName(target.drill)
+              : kh
+                ? "ការសិក្សារបស់ខ្ញុំ"
+                : "My learning"}
+          </h1>
           {next && target ? (
             <div className="rc-resume">
               <ProgressLine
@@ -106,12 +117,23 @@ export default function MyLearning() {
                 total={2}
                 label="Lesson progress"
               />
-              <span>{next.steps}/2 missions</span>
+              <span>
+                {next.steps}/2 {kh ? "បេសកកម្ម" : "missions"}
+              </span>
             </div>
           ) : (
             summary && (
               <p>
-                {summary.completed} of {lessons.size} lessons complete
+                {kh
+                  ? "បានបញ្ចប់ " +
+                    summary.completed +
+                    " ក្នុងចំណោម " +
+                    lessons.size +
+                    " មេរៀន"
+                  : summary.completed +
+                    " of " +
+                    lessons.size +
+                    " lessons complete"}
               </p>
             )
           )}
@@ -126,7 +148,13 @@ export default function MyLearning() {
                 : "/courses"
             }
           >
-            {target ? "Continue lesson" : "Choose a course"}
+            {target
+              ? kh
+                ? "បន្តមេរៀន"
+                : "Continue lesson"
+              : kh
+                ? "ជ្រើសរើសវគ្គសិក្សា"
+                : "Choose a course"}
             <ArrowRight size={17} />
           </Link>
         </div>
@@ -146,27 +174,31 @@ export default function MyLearning() {
             ))}
           </div>
           <div className="rc-titlebar">
-            <h2>Course progress</h2>
+            <h2>{kh ? "វឌ្ឍនភាពនៃវគ្គសិក្សា" : "Course progress"}</h2>
             <Link href="/profile" className="rc-row">
-              View profile <ArrowRight size={16} />
+              {kh ? "មើលប្រវត្តិរូប" : "View profile"} <ArrowRight size={16} />
             </Link>
           </div>
-          <TrackProgress done={summary.courses} />
+          <TrackProgress done={summary.courses} kh={kh} />
         </>
       )}
-      {history && <DashboardHistory history={history} />}
-      {!summary && !history && (
-        <Link href="/settings#privacy" className="rc-text-link">
-          Dashboard settings
-        </Link>
+      {data.reminder && (
+        <p lang={kh ? "km" : "en"} className="rc-row">
+          <Lightning size={18} />
+          {kh ? "គោលដៅថ្ងៃនេះ" : "Today’s goal"} · {data.reminder.earned} /{" "}
+          {data.reminder.goal} XP
+        </p>
       )}
+      {history && <DashboardHistory history={history} kh={kh} />}
     </div>
   );
 }
 
 function DashboardHistory({
   history,
+  kh,
 }: {
+  kh: boolean;
   history: NonNullable<DashboardData["history"]>;
 }) {
   const { rows, recent, siteSeconds: site } = history;
@@ -177,14 +209,14 @@ function DashboardHistory({
     <div className="rc-detail-grid">
       <section className="rc-panel rc-breakdown">
         <div className="rc-titlebar">
-          <h2>Active time</h2>
+          <h2>{kh ? "រយៈពេលសកម្ម" : "Active time"}</h2>
           <strong>{duration(totalTime)}</strong>
         </div>
         {(
           [
-            ["Practice", practice],
-            ["Reading", read],
-            ["Other pages", site],
+            [kh ? "អនុវត្ត" : "Practice", practice],
+            [kh ? "អាន" : "Reading", read],
+            [kh ? "ទំព័រផ្សេងៗ" : "Other pages", site],
           ] as const
         ).map(([name, n]) => (
           <div key={name}>
@@ -201,7 +233,7 @@ function DashboardHistory({
         ))}
       </section>
       <section className="rc-panel rc-history">
-        <h2>Activity</h2>
+        <h2>{kh ? "សកម្មភាព" : "Activity"}</h2>
         <p>
           {count(
             rows.reduce((n, r) => n + r.attempts, 0),
@@ -216,7 +248,7 @@ function DashboardHistory({
         {rows.length > 0 && (
           <details>
             <summary className="cursor-pointer py-3 font-semibold">
-              Lesson history
+              {kh ? "ប្រវត្តិមេរៀន" : "Lesson history"}
             </summary>
             <div className="grid max-h-96 overflow-auto">
               {rows.map((r) => {
@@ -248,7 +280,7 @@ function DashboardHistory({
         {recent.length > 0 && (
           <details>
             <summary className="cursor-pointer py-3 font-semibold">
-              Recent activity
+              {kh ? "សកម្មភាពថ្មីៗ" : "Recent activity"}
             </summary>
             <ol className="grid max-h-96 overflow-auto">
               {recent.map((event, i) => {

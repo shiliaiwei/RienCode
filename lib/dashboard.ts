@@ -2,6 +2,7 @@ import { and, desc, eq, notInArray, sql } from "drizzle-orm";
 import type { db } from "./db";
 import { activity, progress, users } from "./db/schema";
 import { currentLesson, lessonScore } from "./score";
+import { defaults } from "./settings";
 import { tracks } from "./path";
 import type { Action } from "./activity";
 
@@ -12,6 +13,10 @@ export async function readDashboard(database: Database, uid: string) {
     .select({
       progress: users.dashboardProgress,
       activity: users.dashboardActivity,
+      preferences: users.preferences,
+      earned: sql<number>`(SELECT count(*)::int*5 FROM learning_activity
+       WHERE "userId"=${uid} AND action IN ('first','finish','claim','daily')
+       AND "createdAt">=date_trunc('day', now() AT TIME ZONE 'Asia/Phnom_Penh') - interval '7 hours')`,
       level: users.level,
       streak: users.streak,
     })
@@ -80,7 +85,16 @@ export async function readDashboard(database: Database, uid: string) {
   const next =
     summary?.find((row) => !row.completed && row.started) ??
     summary?.find((row) => !row.completed);
+  const prefs = me.preferences ?? defaults;
   return {
+    lang: prefs.lang,
+    reminder:
+      me.progress && prefs.notify && me.earned < prefs.goal
+        ? {
+            earned: me.earned,
+            goal: prefs.goal,
+          }
+        : null,
     summary: summary
       ? {
           score: summary.reduce((total, row) => total + row.score, 0),

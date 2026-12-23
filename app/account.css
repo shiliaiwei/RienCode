@@ -417,90 +417,6 @@
   background: var(--rc-hover);
   color: var(--rc-accent);
 }
-.rc-settings-dialog.rc-settings {
-  width: min(840px, 94vw);
-  max-width: 840px;
-  max-height: 91dvh;
-  overflow: auto;
-  background: var(--rc-surface);
-  border: 1px solid var(--rc-line);
-  box-shadow: none;
-  padding: 26px;
-  border-radius: 20px;
-}
-.rc-settings-dialog > .rc-titlebar {
-  font: 610 29px var(--display);
-  margin-bottom: 18px;
-}
-.rc-settings-grid {
-  display: grid;
-  gap: 17px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.rc-settings-grid > section {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  align-items: start;
-  border: 1px solid var(--rc-line);
-  background: var(--rc-surface);
-  padding: 22px;
-  border-radius: 15px;
-  min-width: 0;
-}
-.rc-settings-grid > .rc-privacy {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
-  gap: 24px;
-  scroll-margin-top: 16px;
-}
-.rc-privacy-options {
-  display: grid;
-  grid-template-columns: minmax(0,1fr);
-  align-content: start;
-  gap: 15px;
-}
-.rc-privacy-options label {
-  white-space: normal;
-  line-height: 1.45;
-}
-.rc-settings-grid > section > label,
-.rc-settings-grid > section > div {
-  font-size: 14px;
-  font-weight: 540;
-  max-width: 100%;
-  width: 100%;
-}
-.rc-settings-grid small {
-  display: block;
-  font-size: 14px;
-  color: var(--rc-mute);
-  overflow-wrap: anywhere;
-}
-.rc-settings-grid label:has(input[type="text"]),
-.rc-profile-edit label {
-  display: grid;
-  gap: 7px;
-}
-.rc-settings-grid .rc-segment {
-  margin-top: 6px;
-}
-.rc-settings-grid .rc-segment button {
-  font-size: 13px;
-  padding: 7px 10px;
-}
-.rc-form-actions {
-  display: flex;
-  gap: 14px;
-  margin-top: 20px;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-.rc-form-actions [role="status"] {
-  color: var(--rc-accent);
-}
 .rc-settings form button[type="submit"],
 .rc-account form button[type="submit"] {
   background: var(--rc-blue);
@@ -537,9 +453,6 @@
   }
 }
 @media (max-width: 950px) {
-  .rc-stage-body .rc-settings-grid {
-    grid-template-columns: 1fr;
-  }
   .rc-numbers {
     grid-template-columns: 1fr 1fr;
     row-gap: 18px;
@@ -571,8 +484,7 @@
     mask-image: linear-gradient(90deg, transparent, #000);
   }
   .rc-paths,
-  .rc-topic-grid,
-  .rc-settings-grid {
+  .rc-topic-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .rc-path {
@@ -611,13 +523,6 @@
     font-size: 13px;
     padding: 7px 8px;
   }
-  .rc-settings-dialog.rc-settings {
-    padding: 16px;
-  }
-  .rc-settings-grid > section {
-    padding: 16px;
-  }
-  .rc-settings-grid input,
   .rc-account input[type="search"] {
     font-size: 16px;
   }
@@ -633,23 +538,6 @@
 .rc-top button svg {
   min-width: 22px;
   min-height: 22px;
-}
-.rc-settings-grid > section > label:has(input:not([type="checkbox"])),
-.rc-profile-edit label {
-  display: grid;
-  gap: 7px;
-  min-width: 0;
-}
-.rc-settings-grid input:not([type="checkbox"]),
-.rc-profile-edit :is(input, textarea) {
-  min-width: 0;
-  width: 100%;
-  font-size: 15px;
-}
-.rc-settings-grid label > div:has(input:not([type="checkbox"])),
-.rc-profile-edit label > div {
-  width: 100%;
-  min-width: 0;
 }
 .rc-profile,
 .rc-profile-pic,
@@ -712,23 +600,10 @@
   font-size: clamp(22px, 2.5vw, 34px);
 }
 .rc-identity > span,
-.rc-visibility,
 .rc-level p,
 .rc-stats small {
   color: var(--rc-mute);
   font-size: 14px;
-}
-.rc-profile-actions button {
-  font-size: 14px;
-  min-height: 37px;
-}
-.rc-profile-edit {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-.rc-profile-edit label:has(textarea) {
-  grid-column: 1/-1;
 }
 .rc-level,
 .rc-stats,
@@ -819,27 +694,12 @@
   .rc-profile-pic {
     width: 58px;
   }
-  .rc-profile-edit {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .rc-profile-actions {
-    width: 100%;
-  }
-  .rc-profile-actions button {
-    flex: 1;
-    min-width: 110px;
-    font-size: 13px;
-  }
   .rc-heat {
     gap: 2px;
   }
   .rc-league,
   .rc-about {
     padding: 16px;
-  }
-  .rc-settings-grid input:not([type="checkbox"]),
-  .rc-profile-edit :is(input, textarea) {
-    font-size: 16px;
   }
   .rc-path button svg {
     display: block;

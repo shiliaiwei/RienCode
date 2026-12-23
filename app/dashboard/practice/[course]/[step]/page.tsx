@@ -1,3 +1,6 @@
+import { db } from "@/lib/db";
+import { users } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { notFound, redirect } from "next/navigation";
 import { catalog, trackFor, practiceAddress, lessonId } from "@/lib/path";
@@ -18,8 +21,16 @@ export default async function Lesson({
     redirect(
       "/login?callbackUrl=" + encodeURIComponent(practiceAddress(course, i)),
     );
+  const [settings] = db
+    ? await db
+        .select({ preferences: users.preferences })
+        .from(users)
+        .where(eq(users.id, session.user.id))
+    : [];
   return (
     <Practice
+      sound={settings?.preferences?.sound}
+      mode={settings?.preferences?.mode}
       key={lessonId(course, i)}
       track={t}
       drill={rows[i]}

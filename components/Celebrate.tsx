@@ -1,8 +1,12 @@
 "use client";
+let enabled = true;
+export function setSound(value: boolean) {
+  enabled = value;
+}
 let context: AudioContext | undefined;
 export function unlock() {
   try {
-    if (localStorage.getItem("practice-muted") !== "1") {
+    if (enabled) {
       context ??= new AudioContext();
       void context.resume();
     }
@@ -58,7 +62,7 @@ export function ambient() {
 }
 export function celebrate(complete = true) {
   try {
-    if (context && localStorage.getItem("practice-muted") !== "1") {
+    if (context && enabled) {
       const audio = context;
       (complete ? [523, 659, 784, 1047, 1318] : [523, 659]).forEach(
         (freq, i) => {
@@ -98,14 +102,4 @@ export function celebrate(complete = true) {
       { duration: 900 + Math.random() * 500 },
     ).onfinish = () => particle.remove();
   }
-}
-export async function rewardRequest(body: Record<string, string>) {
-  const response = await fetch("/api/rewards", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const data = await response.json();
-  if (!response.ok || !data.saved) throw Error();
-  return data;
 }

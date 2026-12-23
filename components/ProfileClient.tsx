@@ -1,37 +1,21 @@
 "use client";
 import Link from "@/components/LearningLink";
-import { useRouter } from "next/navigation";
+import { profileFields as fields } from "@/lib/settings";
 import { useEffect, useState, type CSSProperties } from "react";
-import { Button, Dialog, Input, Textarea } from "@cloudflare/kumo";
-import {
-  ArrowRight,
-  BookmarkSimple,
-  Globe,
-  LockSimple,
-  MapPin,
-  PencilSimple,
-  X,
-} from "@phosphor-icons/react";
-import RewardsPanel from "./RewardsPanel";
+import { ArrowRight, BookmarkSimple, MapPin } from "@phosphor-icons/react";
 import MemberIdentity from "./MemberIdentity";
 import TrackProgress from "./TrackProgress";
 import { TrackLogo } from "./LearningUI";
 import { levelTier } from "@/lib/league";
 import ProfileUnlocks from "./ProfileUnlocks";
 import ProfileActivity from "./ProfileActivity";
-import {
-  sharesCollection,
-  type Collection,
-  type Visibility,
-} from "@/lib/collection";
+import type { Collection } from "@/lib/collection";
 import { address, lessonIndex, tracks } from "@/lib/path";
 import { lessonName } from "@/lib/course-view";
-export type ProfileData = Visibility & {
+export type ProfileData = {
+  isPublic: boolean;
   owner: string;
-  showInRankings: boolean;
-  showRegion: boolean;
   siteSeconds: number;
-  league: { alias: string; city: string; school: string };
   name: string;
   image: string;
   xp: number;
@@ -60,25 +44,10 @@ export type ProfileData = Visibility & {
 };
 
 const lessons = lessonIndex();
-const fields = [
-  ["name", "Display name", 80],
-  ["username", "Username", 40],
-  ["location", "Location", 80],
-  ["summary", "About me", 500],
-  ["interests", "Interests", 300],
-  ["skills", "Skills", 300],
-  ["toolstack", "Tools", 300],
-  ["socials", "Social links", 500],
-  ["certifications", "Certifications", 500],
-] as const;
 const tabs = ["Overview", "Collection", "About", "Saved courses"] as const;
 export default function ProfileClient({ data }: { data: ProfileData }) {
   const [tab, pick] = useState<(typeof tabs)[number]>("Overview");
   const { isPublic } = data;
-  const [editing, edit] = useState(false),
-    [msg, notify] = useState(""),
-    [saving, busy] = useState(false);
-  const router = useRouter();
   const storage = "riencode:fav-modules:" + data.owner;
   const [saved, favorite] = useState<string[]>([]);
   useEffect(() => {
@@ -94,30 +63,6 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
     try {
       localStorage.setItem(storage, JSON.stringify(list));
     } catch {}
-  }
-  async function save(patch: Record<string, unknown>) {
-    busy(true);
-    notify("");
-    try {
-      const res = await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(patch),
-      });
-      if (res.status === 409) {
-        notify("Username already taken. Choose another.");
-        return;
-      }
-      if (!res.ok) throw Error();
-      edit(false);
-      notify("Profile saved.");
-      window.dispatchEvent(new Event("riencode:account"));
-      router.refresh();
-    } catch {
-      notify("Profile could not be saved. Check your username and sign-in.");
-    } finally {
-      busy(false);
-    }
   }
   const current = levelTier(data.level);
   return (
@@ -148,98 +93,7 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
             </span>
           )}
         </div>
-        <div className="rc-row rc-profile-actions">
-          <Dialog.Root
-            open={editing}
-            onOpenChange={(v) => {
-              edit(v);
-              notify("");
-            }}
-          >
-            <Dialog.Trigger
-              render={(p) => (
-                <Button variant="secondary" {...p}>
-                  <PencilSimple size={16} />
-                  Edit profile
-                </Button>
-              )}
-            />
-            <Dialog className="rc-settings rc-settings-dialog kumo-double-dialog">
-              <div className="rc-titlebar">
-                <Dialog.Title>Edit profile</Dialog.Title>
-                <Dialog.Close
-                  render={(p) => (
-                    <Button
-                      variant="ghost"
-                      {...p}
-                      aria-label="Close profile editor"
-                    >
-                      <X size={20} />
-                    </Button>
-                  )}
-                />
-              </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void save(Object.fromEntries(new FormData(e.currentTarget)));
-                }}
-              >
-                <div className="rc-profile-edit">
-                  {fields.map(([key, label, max]) => (
-                    <label key={key}>
-                      {label}
-                      {key === "summary" ? (
-                        <Textarea
-                          name={key}
-                          defaultValue={data[key]}
-                          aria-label={label}
-                          maxLength={max}
-                        />
-                      ) : (
-                        <Input
-                          name={key}
-                          aria-label={label}
-                          defaultValue={data[key]}
-                          maxLength={max}
-                          required={key === "username"}
-                          minLength={key === "username" ? 3 : undefined}
-                        />
-                      )}
-                    </label>
-                  ))}
-                </div>
-                <div className="rc-form-actions">
-                  <span role="status">{msg}</span>
-                  <Button type="submit" variant="primary" disabled={saving}>
-                    Save profile
-                  </Button>
-                </div>
-              </form>
-            </Dialog>
-          </Dialog.Root>
-          <Button
-            variant="secondary"
-            disabled={saving}
-            title={
-              isPublic
-                ? "Hide profile and rankings"
-                : "Publish profile with saved privacy settings"
-            }
-            onClick={() => save({ isPublic: !isPublic })}
-          >
-            {isPublic ? <LockSimple size={16} /> : <Globe size={16} />}
-            {isPublic
-              ? "Make private"
-              : data.showCollection
-                ? "Publish with collection"
-                : data.showInRankings
-                  ? "Publish with ranking"
-                  : "Make public"}
-          </Button>
-        </div>
       </header>
-      {msg && !editing && <p role="status">{msg}</p>}
       <div className="rc-titlebar">
         <div className="rc-segment" aria-label="Profile views" role="group">
           {tabs.map((t) => (
@@ -248,30 +102,6 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
             </button>
           ))}
         </div>
-        {tab === "Collection" ? (
-          <Link
-            href="/settings#privacy"
-            className="rc-row"
-            title="Collection privacy settings"
-          >
-            {sharesCollection(data) ? (
-              <Globe size={16} />
-            ) : (
-              <LockSimple size={16} />
-            )}
-            {sharesCollection(data)
-              ? "Public collection"
-              : "Private collection"}
-          </Link>
-        ) : (
-          <span className="rc-visibility">
-            {!isPublic
-              ? "Private profile"
-              : data.showInRankings
-                ? "Public on leaderboard"
-                : "Public profile"}
-          </span>
-        )}
       </div>
       {tab === "Overview" && (
         <>
@@ -280,7 +110,7 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
           </div>
           <h2>Course progress</h2>
           <TrackProgress done={data.courseDone} />
-          <RewardsPanel data={data} />
+
           {data.history.length > 0 && (
             <section className="rc-panel rc-about">
               <h2>Recent lessons</h2>
@@ -319,14 +149,9 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
                 <p>{data[key]}</p>
               </div>
             ))}
-          <button
-            type="button"
-            className="rc-action"
-            onClick={() => edit(true)}
-          >
-            <PencilSimple size={17} />
-            Edit details
-          </button>
+          {!fields.slice(3).some(([key]) => data[key]) && (
+            <p>No details yet.</p>
+          )}
         </section>
       )}
       {tab === "Collection" && <ProfileUnlocks data={data} />}

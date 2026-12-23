@@ -7,7 +7,7 @@
     "build": "node scripts/migrate.mjs && next build",
     "db:migrate": "node scripts/migrate.mjs --force",
     "start": "next start",
-    "test": "node --import tsx tests/missions.ts && node --import tsx tests/learning.ts && node --import tsx tests/unlocks.ts && node --import tsx tests/rankings.ts",
+    "test": "node --import tsx tests/missions.ts && node --import tsx tests/learning.ts && node --import tsx tests/unlocks.ts && node --import tsx tests/rankings.ts && node --import tsx tests/settings.ts",
     "lint": "next lint"
   },
   "dependencies": {

@@ -89,3 +89,48 @@
   height: min(100%, 540px);
   mask-image: linear-gradient(#0009, transparent);
 }
+.email-login,
+.email-login label {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.email-login label {
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.email-login input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 13px;
+  background: var(--rc-page);
+  border: 1px solid var(--rc-line);
+  border-radius: 9px;
+  font: 400 16px var(--ui);
+}
+.rc-sign-in .email-login button {
+  background: #006fe8;
+  color: white;
+  margin-top: 5px;
+}
+.rc-sign-in .email-login button:hover {
+  background: #0080f0;
+}
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--rc-mute);
+}
+.login-divider:before,
+.login-divider:after {
+  content: "";
+  height: 1px;
+  background: var(--rc-line);
+  flex: 1;
+}
+:root[data-mode="light"] .rc-sign-in {
+  background: var(--rc-page);
+}

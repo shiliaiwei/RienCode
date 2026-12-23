@@ -78,19 +78,11 @@ export default async function PublicProfile({
           <Link href="/courses">Courses</Link>
           <Link href="/leaderboard">Leaderboard</Link>
           <Link href={owner ? "/profile" : "/login"}>
-            {owner ? "Edit profile" : "Sign in"}
+            {owner ? "Profile" : "Sign in"}
           </Link>
         </nav>
       </header>
       <section className="public-card">
-        {owner && (
-          <p className="public-owner">
-            {u.isPublic
-              ? "Public profile"
-              : "Private preview · only you can see this"}{" "}
-            · <Link href="/settings#privacy">Privacy settings</Link>
-          </p>
-        )}
         <div className="public-head">
           {u.image ? (
             <img className="public-avatar" src={u.image} alt={name} />

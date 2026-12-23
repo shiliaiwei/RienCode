@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from "react";
 import Link from "@/components/LearningLink";
 import { Dialog, Button } from "@cloudflare/kumo";
+import SettingsDialog from "./SettingsDialog";
 import PracticeHint from "./PracticeHint";
 import { Avatar, TrackLogo, ProgressLine } from "./LearningUI";
 import { Theory, MissionList } from "./LessonGuide";
@@ -18,8 +19,6 @@ import {
   CloudCheck,
   Trophy,
   Play,
-  SpeakerHigh,
-  SpeakerSlash,
   Stop,
   X,
 } from "@phosphor-icons/react";
@@ -32,7 +31,7 @@ import {
 } from "@/lib/path";
 import { mission } from "@/lib/missions";
 import { starterFiles, filenames, type Language } from "@/lib/workspace";
-import { unlock, ambient } from "./Celebrate";
+import { unlock, ambient, setSound } from "./Celebrate";
 import { useActiveTime } from "./useActiveTime";
 import useWorkspace from "./useWorkspace";
 import CodePad from "./CodePad";
@@ -56,7 +55,11 @@ export default function Practice({
   total,
   owner,
   photo,
+  sound,
+  mode,
 }: {
+  sound?: boolean;
+  mode?: "dark" | "light";
   track: Track;
   drill: Drill;
   index: number;
@@ -70,7 +73,7 @@ export default function Practice({
   const { tasks, starter, definition } = mission(key, index, drill);
   const initial = useMemo(() => starterFiles(key, starter), [key, starter]);
   const [tab, choose] = useState<Language>(key),
-    [muted, mute] = useState(false);
+    [muted, mute] = useState(sound === false);
   const [runJS, run] = useState(false);
   const [position, setPosition] = useState("Ln 1, Col 1");
   const {
@@ -96,10 +99,18 @@ export default function Practice({
   const [splash, setSplash] = useState(false);
   const props = { track, drill, index };
   useEffect(() => {
-    try {
-      mute(localStorage.getItem("practice-muted") === "1");
-    } catch {}
-  }, []);
+    if (mode) document.documentElement.dataset.mode = mode;
+    let enabled = sound;
+    if (enabled === undefined) {
+      try {
+        enabled = localStorage.getItem("practice-muted") !== "1";
+      } catch {
+        enabled = true;
+      }
+    }
+    mute(!enabled);
+    setSound(enabled);
+  }, [sound, mode]);
   useEffect(() => {
     if (muted || done) return;
     return ambient();
@@ -110,14 +121,6 @@ export default function Practice({
     const timer = setTimeout(() => setSplash(false), 2400);
     return () => clearTimeout(timer);
   }, [reward]);
-  function sound() {
-    mute(!muted);
-    try {
-      localStorage.setItem("practice-muted", muted ? "0" : "1");
-    } catch {}
-    record(muted ? "sound" : "mute");
-    if (muted) unlock();
-  }
   const feedback = notice || (failed ? "Time sync failed" : message);
   return (
     <main
@@ -155,13 +158,7 @@ export default function Practice({
           <Clock size={17} />
           {clock(elapsed)}
         </span>
-        <button
-          title={muted ? "Enable sound" : "Mute sound"}
-          aria-label={muted ? "Enable sound" : "Mute sound"}
-          onClick={sound}
-        >
-          {muted ? <SpeakerSlash size={19} /> : <SpeakerHigh size={19} />}
-        </button>
+        <SettingsDialog />
         <Avatar photo={photo} />
       </header>
       <section

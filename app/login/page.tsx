@@ -1,3 +1,4 @@
+import PasswordLogin from "@/components/PasswordLogin";
 import { Circuit } from "@/components/lidar/Circuit";
 import Link from "@/components/LearningLink";
 import { Brand, TrackLogo } from "@/components/LearningUI";
@@ -42,6 +43,8 @@ export default async function LoginPage({
             RienCode.
           </p>
         )}
+        <PasswordLogin target={target} />
+        <span className="login-divider">or</span>
         <form
           action={async () => {
             "use server";

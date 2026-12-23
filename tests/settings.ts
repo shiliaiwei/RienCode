@@ -1,0 +1,188 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import { eq } from "drizzle-orm";
+import { users } from "../lib/db/schema";
+import { planUpdate } from "../lib/settings-update";
+import {
+  avatars,
+  budget,
+  charge,
+  policies,
+  type Group,
+  type Usage,
+} from "../lib/settings";
+import {
+  attemptQuery,
+  changePasswordQuery,
+  encodePassword,
+  loginQuery,
+  matchesPassword,
+} from "../lib/password";
+import { signInPhoto } from "../lib/provider-photo";
+
+async function test() {
+  const now = Date.now();
+  for (const group of Object.keys(policies) as Group[]) {
+    let usage: Usage = {};
+    const [limit, days] = policies[group];
+    for (let i = 0; i < limit; i++) usage = charge(usage, group, now + i)!;
+    const reset = now + days * 86400000;
+    assert.equal(charge(usage, group, reset - 1), null);
+    assert.equal(budget(group, usage, reset).left, limit);
+    assert.equal(budget(group, usage, reset).last, now + limit - 1);
+  }
+  assert.equal(new Set(avatars.map((a) => a.src)).size, 36);
+  for (const { src } of avatars)
+    assert.equal(readFileSync("public" + src).toString("ascii", 8, 12), "WEBP");
+  assert.equal(
+    signInPhoto("unknown", { picture: "https://example.org" }),
+    null,
+  );
+  assert.equal(signInPhoto("google", { picture: "data:invalid" }), null);
+  const db = new PGlite();
+  try {
+    for (const migration of readdirSync("drizzle")
+      .filter((f) => f.endsWith(".sql"))
+      .sort()) {
+      await db.exec(readFileSync("drizzle/" + migration, "utf8"));
+    }
+    const client = drizzle(db);
+    const [me] = await client
+      .insert(users)
+      .values({
+        id: "owner",
+        email: "test@example.org",
+        emailVerified: new Date(),
+        username: "dev",
+      })
+      .returning();
+    for (const invalid of [
+      { username: "login" },
+      { email: "new@example.org" },
+      { xp: 1 },
+      { image: "https://example.org/test" },
+      { image: "provider" },
+      { image: "/avatars/37.webp" },
+      { image: "data:image/png;base64,AA==" },
+      { providerImage: "https://example.org/test" },
+      { isPublic: 1 },
+      { name: "x@y" },
+      { skills: "x".repeat(301) },
+      { preferences: { lang: "en" } },
+      { league: { alias: "test", school: "", city: "none" } },
+      { username: "dev" },
+    ]) {
+      assert.equal(planUpdate(me, invalid, now), null);
+    }
+    for (const provider of ["google", "github"]) {
+      const url =
+        provider === "google"
+          ? "https://lh3.googleusercontent.com/test"
+          : "https://avatars.githubusercontent.com/u/123";
+      const sync = async (image: string) => {
+        const profile =
+          provider === "google" ? { picture: image } : { avatar_url: image };
+        const [row] = await client
+          .update(users)
+          .set(signInPhoto(provider, profile)!)
+          .where(eq(users.id, me.id))
+          .returning();
+        return row;
+      };
+      const first = await sync(url);
+      assert.equal(first.image, url);
+      for (const a of avatars)
+        assert.equal(
+          planUpdate(first, { image: a.src }, now)?.patch?.image,
+          a.src,
+        );
+      const pick = planUpdate(first, { image: avatars[35].src }, now)!;
+      await client.update(users).set(pick.patch!).where(eq(users.id, me.id));
+      const again = await sync(url + "?v=2");
+      assert.equal(again.image, avatars[35].src);
+      assert.equal(again.providerImage, url + "?v=2");
+      const restore = planUpdate(again, { image: "provider" }, now)!;
+      assert.equal(restore.patch?.image, url + "?v=2");
+      await client
+        .update(users)
+        .set({
+          image: restore.patch!.image,
+          settingsRevision: 0,
+          settingsUsage: {},
+        })
+        .where(eq(users.id, me.id));
+    }
+    const result = planUpdate(
+      me,
+      { username: "dev22", name: " Name ", location: "Kep" },
+      now,
+    );
+    assert.equal(result?.patch?.name, "Name");
+    assert.equal(result?.patch?.settingsUsage.profile?.used, 1);
+    assert.equal(result?.patch?.settingsUsage.username?.used, 1);
+    assert.equal(result?.patch?.isPublic, undefined);
+    const limit = { used: 20, last: now, reset: now + 1000 };
+    me.settingsUsage = { privacy: limit };
+    assert.equal(planUpdate(me, { isPublic: true }, now)?.limited, "privacy");
+    assert.equal(
+      planUpdate({ ...me, isPublic: true }, { isPublic: false }, now)?.patch
+        ?.isPublic,
+      false,
+    );
+    const value = randomUUID(),
+      digest = await encodePassword(value);
+    assert(await matchesPassword(value, digest));
+    assert(!(await matchesPassword(randomUUID(), digest)));
+    assert(!(await matchesPassword(value, null)));
+    await db.exec(`INSERT INTO "session" ("sessionToken","userId",expires,"oauthAt")
+ VALUES ('fresh','owner',now()+interval '1 hour',now()),('stale','owner',now()+interval '1 hour',null)`);
+    for (const token of ["stale", "missing", "fresh", "fresh"]) {
+      const changed = await client.execute(
+        changePasswordQuery("owner", 0, {}, digest, token, true),
+      );
+      if (token !== "fresh") assert.equal(changed.rows.length, 0);
+    }
+    assert.equal((await client.select().from(users))[0].settingsRevision, 1);
+    assert.equal(
+      (await client.execute(loginQuery("owner", "incorrect", "invalid"))).rows
+        .length,
+      0,
+    );
+    assert.equal(
+      (await client.execute(loginQuery("owner", digest, "issued"))).rows.length,
+      1,
+    );
+    const next = await encodePassword(randomUUID());
+    assert.equal(
+      (
+        await client.execute(
+          changePasswordQuery("owner", 1, {}, next, "issued", false),
+        )
+      ).rows.length,
+      1,
+    );
+    assert.equal(
+      (await client.execute(loginQuery("owner", digest, "old"))).rows.length,
+      0,
+    );
+    for (let i = 1; i <= 9; i++)
+      assert.equal(
+        (await client.execute(attemptQuery("bucket"))).rows[0].attempts,
+        i,
+      );
+    await db.exec("UPDATE login_limit SET expires=now()-interval '1 minute'");
+    assert.equal(
+      (await client.execute(attemptQuery("bucket"))).rows[0].attempts,
+      1,
+    );
+  } finally {
+    await db.close();
+  }
+  console.log(
+    "Settings, privacy, avatars, passwords, limits and session checks passed.",
+  );
+}
+void test();

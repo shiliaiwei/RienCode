@@ -2,7 +2,6 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  Button,
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -11,11 +10,10 @@ import {
   SidebarMenuButton,
   SidebarProvider,
   SidebarTrigger,
-  Dialog,
 } from "@cloudflare/kumo";
-import { Gear, GraduationCap, House, Trophy, X } from "@phosphor-icons/react";
+import { GraduationCap, House, Trophy } from "@phosphor-icons/react";
 import { Avatar, Brand, ProgressLine } from "./LearningUI";
-import SettingsForm from "./SettingsForm";
+import SettingsDialog from "./SettingsDialog";
 import MemberIdentity from "./MemberIdentity";
 
 const nav = [
@@ -24,6 +22,7 @@ const nav = [
   { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
 ];
 type Account = {
+  lang?: "en" | "kh";
   name?: string;
   image?: string;
   username?: string;
@@ -57,14 +56,23 @@ export default function KumoShell({
       request?.abort();
       const controller = new AbortController();
       request = controller;
-      const view = path === "/dashboard" ? "dashboard" : "shell";
+      const view =
+        path === "/dashboard" || path === "/settings" ? "dashboard" : "shell";
       try {
         const details = await fetch("/api/settings?view=" + view, {
           cache: "no-store",
           signal: controller.signal,
         });
         const info = details.ok ? await details.json() : undefined;
-        if (!controller.signal.aborted) setUser(info);
+        if (!controller.signal.aborted) {
+          setUser(info);
+          if (info?.mode) {
+            document.documentElement.dataset.mode = info.mode;
+            try {
+              localStorage.setItem("riencode:mode", info.mode);
+            } catch {}
+          }
+        }
       } catch {
         if (!controller.signal.aborted) setUser(undefined);
       } finally {
@@ -163,40 +171,16 @@ export default function KumoShell({
               aria-label="Toggle sidebar"
               title="Toggle sidebar"
             />
-            <strong>{title}</strong>
+            <strong>
+              {user?.lang === "kh" && title === "Dashboard" ? (
+                <span lang="km">ផ្ទាំងគ្រប់គ្រង</span>
+              ) : (
+                title
+              )}
+            </strong>
             {user && (
               <>
-                <Dialog.Root>
-                  <Dialog.Trigger
-                    render={(p) => (
-                      <Button
-                        variant="ghost"
-                        aria-label="Settings"
-                        title="Settings"
-                        {...p}
-                      >
-                        <Gear size={23} />
-                      </Button>
-                    )}
-                  />
-                  <Dialog className="rc-settings rc-settings-dialog kumo-double-dialog">
-                    <div className="rc-titlebar">
-                      <Dialog.Title>Settings</Dialog.Title>
-                      <Dialog.Close
-                        render={(p) => (
-                          <Button
-                            variant="ghost"
-                            {...p}
-                            aria-label="Close settings"
-                          >
-                            <X size={20} />
-                          </Button>
-                        )}
-                      />
-                    </div>
-                    <SettingsForm />
-                  </Dialog>
-                </Dialog.Root>
+                <SettingsDialog direct={path === "/settings"} />
                 <Avatar photo={user.image} />
               </>
             )}

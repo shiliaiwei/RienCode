@@ -1,139 +1,149 @@
-import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { and, eq, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { accounts, users } from "@/lib/db/schema";
+import { accounts, users, credentials, sessions } from "@/lib/db/schema";
 import { assertSameOrigin, readJsonBody } from "@/lib/security";
-import { displayName, validUsername } from "@/lib/identity";
-import { claimUsername, defaultUsername } from "@/lib/usernames";
-import { privacyKeys } from "@/lib/privacy";
+import { displayName } from "@/lib/identity";
+import { defaultUsername } from "@/lib/usernames";
+import { readPrivacy } from "@/lib/privacy";
+import { defaults, profileFields } from "@/lib/settings";
+import { planUpdate } from "@/lib/settings-update";
+import { sessionCookie } from "@/lib/auth-session";
 
+const headers = { "Cache-Control": "private, no-store" };
+const fail = (status: number, message: string) =>
+  Response.json({ saved: false, message }, { status, headers });
 export async function GET(req: Request) {
   const uid = (await auth())?.user?.id;
-  if (!uid) return NextResponse.json({ saved: false }, { status: 401 });
-  if (!db) return NextResponse.json({ saved: false }, { status: 503 });
-  const {
-    name,
-    username,
-    image,
-    xp,
-    level,
-    isPublic,
-    showCollection,
-    showInRankings,
-    showRegion,
-    dashboardIdentity,
-    dashboardActivity,
-    dashboardProgress,
-  } = users;
+  if (!uid) return fail(401, "Sign in again.");
+  if (!db) return fail(503, "Account unavailable.");
   const view = new URL(req.url).searchParams.get("view");
-  const headers = { "Cache-Control": "private, no-store" };
+  const [me] = await db.select().from(users).where(eq(users.id, uid));
+  if (!me) return fail(404, "Account unavailable.");
+  const username = me.username || (await defaultUsername(db, uid));
   if (view === "dashboard" || view === "shell") {
-    const [me] = await db
-      .select({
-        name,
-        username,
-        image,
-        level,
-        xp,
-        dashboardIdentity,
-        dashboardProgress,
-      })
-      .from(users)
-      .where(eq(users.id, uid))
-      .limit(1);
-    if (!me) return NextResponse.json({ saved: false }, { status: 404 });
+    const mode = me.preferences?.mode,
+      lang = me.preferences?.lang;
     if (view === "dashboard" && !me.dashboardIdentity)
-      return NextResponse.json({}, { headers });
-    const handle = me.username || (await defaultUsername(db, uid));
-    return NextResponse.json(
+      return Response.json({ mode, lang }, { headers });
+    return Response.json(
       {
-        name: displayName(me.name, handle),
-        username: handle,
+        name: displayName(me.name, username),
+        username,
         image: me.image,
         level: me.level,
+        mode,
+        lang,
         ...(view !== "dashboard" || me.dashboardProgress ? { xp: me.xp } : {}),
       },
       { headers },
     );
   }
-  const [account] = await db
+  const token = (await cookies()).get(sessionCookie.name)?.value;
+  const [security] = await db
     .select({
-      name,
-      username,
-      xp,
-      level,
-      isPublic,
-      showCollection,
-      showInRankings,
-      showRegion,
-      dashboardIdentity,
-      dashboardProgress,
-      dashboardActivity,
       provider: accounts.provider,
+      hasPassword: sql<boolean>`${credentials.userId} is not null`,
+      fresh: sql<boolean>`${sessions.oauthAt}>now()-interval '15 minutes' and ${users.emailVerified}>now()-interval '15 minutes'`,
     })
     .from(users)
     .leftJoin(accounts, eq(users.id, accounts.userId))
+    .leftJoin(credentials, eq(users.id, credentials.userId))
+    .leftJoin(
+      sessions,
+      and(
+        eq(users.id, sessions.userId),
+        eq(sessions.sessionToken, token ?? ""),
+      ),
+    )
     .where(eq(users.id, uid))
     .limit(1);
-  if (!account) return NextResponse.json({ saved: false }, { status: 404 });
-  account.username ||= await defaultUsername(db, uid);
-  return NextResponse.json(account, { headers });
+  return Response.json(
+    {
+      ...Object.fromEntries(profileFields.map(([key]) => [key, me[key] ?? ""])),
+      username,
+      ...readPrivacy(me),
+      image: me.image ?? "",
+      providerImage: me.providerImage,
+      photoProvider: me.photoProvider,
+      email: me.email,
+      provider: security.provider,
+      hasPassword: security.hasPassword,
+      canSetPassword: !!security.fresh,
+      leagueAlias: me.leagueAlias ?? "",
+      leagueCity: me.leagueCity ?? "",
+      leagueSchool: me.leagueSchool ?? "",
+      preferences: me.preferences ?? defaults,
+      hasPreferences: !!me.preferences,
+      usage: me.settingsUsage,
+      revision: me.settingsRevision,
+      owner: uid,
+    },
+    { headers },
+  );
 }
-const clean = (v: unknown, n: number) =>
-  typeof v === "string" ? v.trim().slice(0, n) : undefined;
+
 export async function POST(req: Request) {
   const csrf = assertSameOrigin(req);
   if (csrf) return csrf;
-  const session = await auth();
+  const uid = (await auth())?.user?.id;
+  if (!uid) return fail(401, "Sign in again.");
+  if (!db) return fail(503, "Account unavailable.");
   const body = await readJsonBody(req);
-  if (!body) return NextResponse.json({ saved: false }, { status: 400 });
-  if (!session?.user?.id)
-    return NextResponse.json(
-      { saved: false, reason: "signed-out" },
-      { status: 401 },
-    );
-  if (!db) return NextResponse.json({ saved: false }, { status: 503 });
-  const patch: Record<string, unknown> = {};
-  const fields: [string, number][] = [
-    ["name", 80],
-    ["location", 80],
-    ["summary", 500],
-    ["socials", 500],
-    ["interests", 300],
-    ["skills", 300],
-    ["toolstack", 300],
-    ["certifications", 500],
-  ];
-  for (const [k, n] of fields) {
-    const v = clean(body[k], n);
-    if (v !== undefined) {
-      patch[k] = v || null;
-    }
-  }
-  for (const key of privacyKeys) {
-    if (!Object.hasOwn(body, key)) continue;
-    if (typeof body[key] !== "boolean")
-      return NextResponse.json({ saved: false }, { status: 400 });
-    patch[key] = body[key];
-  }
-  const uid = session.user.id;
-  if (Object.hasOwn(body, "username")) {
-    const username =
-      typeof body.username === "string" ? body.username.trim() : "";
-    if (!validUsername(username))
-      return NextResponse.json(
-        { saved: false, reason: "invalid-username" },
-        { status: 400 },
+  if (!body) return fail(400, "Invalid settings.");
+  const [me] = await db.select().from(users).where(eq(users.id, uid));
+  const stale = () => fail(409, "Settings changed. Reopen to refresh.");
+  if (!me || body.owner !== uid || body.revision !== me.settingsRevision)
+    return stale();
+  const plan = planUpdate(me, body, Date.now());
+  if (!plan) return fail(400, "Check your changes and try again.");
+  if (plan.limited)
+    return fail(429, "Change limit reached for " + plan.limited + ".");
+  const { patch } = plan;
+  const handle = patch.username?.toLowerCase();
+  const update = db
+    .update(users)
+    .set(patch)
+    .where(
+      and(
+        eq(users.id, uid),
+        eq(users.settingsRevision, me.settingsRevision),
+        body.image === "provider" && me.providerImage
+          ? eq(users.providerImage, me.providerImage)
+          : undefined,
+        handle
+          ? sql`not exists (select 1 from "user" other where lower(other.username)=${handle} and other.id<>${uid})`
+          : undefined,
+      ),
+    )
+    .returning({ id: users.id });
+  if (handle) {
+    const [, changed] = await db.batch([
+      db.execute(sql`select pg_advisory_xact_lock(hashtext(${handle}))`),
+      update,
+    ]);
+    if (!changed.length)
+      return fail(
+        409,
+        "Username taken or settings changed. Reopen to refresh.",
       );
-    if (!(await claimUsername(db, uid, username, patch)))
-      return NextResponse.json(
-        { saved: false, reason: "username-taken" },
-        { status: 409 },
-      );
-    return NextResponse.json({ saved: true, username });
-  }
-  if (Object.keys(patch).length)
-    await db.update(users).set(patch).where(eq(users.id, uid));
-  return NextResponse.json({ saved: true });
+  } else if (!(await update).length) return stale();
+  return Response.json(
+    {
+      saved: true,
+      usage: patch.settingsUsage,
+      revision: patch.settingsRevision,
+      image: patch.image,
+      league:
+        patch.leagueAlias !== undefined
+          ? {
+              leagueAlias: patch.leagueAlias ?? "",
+              leagueCity: patch.leagueCity ?? "",
+              leagueSchool: patch.leagueSchool ?? "",
+            }
+          : undefined,
+    },
+    { headers },
+  );
 }

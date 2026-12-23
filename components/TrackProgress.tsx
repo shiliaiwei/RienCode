@@ -4,7 +4,9 @@ import { catalog, tracks } from "@/lib/path";
 import { ProgressLine, TrackLogo } from "./LearningUI";
 export default function TrackProgress({
   done,
+  kh = false,
 }: {
+  kh?: boolean;
   done: Record<string, number>;
 }) {
   return (
@@ -31,7 +33,7 @@ export default function TrackProgress({
             />
             <div className="rc-titlebar">
               <span>
-                {count} / {total} lessons
+                {count} / {total} {kh ? "មេរៀន" : "lessons"}
               </span>
               <b>{Math.round((count / total) * 100)}%</b>
             </div>

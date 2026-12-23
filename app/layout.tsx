@@ -3,6 +3,7 @@ import "@fontsource-variable/dm-sans";
 import "./globals.css";
 import "./learning.css";
 import "./account.css";
+import "./settings.css";
 export const metadata = {
   icons: {
     icon: [

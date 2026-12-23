@@ -124,10 +124,7 @@ export default async function Page({
         <nav>
           <Link href="/courses">Courses</Link>
           {session?.user?.id ? (
-            <>
-              <Link href="/dashboard">Dashboard</Link>
-              <Link href="/settings#privacy">Privacy</Link>
-            </>
+            <Link href="/dashboard">Dashboard</Link>
           ) : (
             <Link href="/login?callbackUrl=%2Fleaderboard">Sign in</Link>
           )}

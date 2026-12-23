@@ -57,6 +57,13 @@
       "when": 1798003167172,
       "tag": "0007_ranking_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798031000000,
+      "tag": "0008_account_settings",
+      "breakpoints": true
     }
   ]
 }
