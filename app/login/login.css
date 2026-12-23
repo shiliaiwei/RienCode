@@ -1,42 +1,60 @@
 .rc-public.rc-sign-in {
   min-height: 100svh;
-  position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 50% 10%, #06252c, transparent 72%), #010407;
+  position: relative;
+  background: #010608;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  padding: 32px 18px max(32px, 8vh);
+  padding: 36px 18px;
+}
+.login-art,
+.login-art canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.login-art {
+  z-index: -1;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 52% 32%, #053439, transparent 69%);
+}
+.login-art .chip-board {
+  opacity: 0.43;
+  height: min(55%, 490px);
+  pointer-events: none;
+  mask-image: linear-gradient(#000, transparent);
 }
 .rc-sign-in > section {
-  padding: clamp(20px, 5vw, 34px);
+  padding: clamp(22px, 4vw, 34px) clamp(20px, 4vw, 36px) 15px;
   display: grid;
-  gap: 12px;
-  width: min(420px, 100%);
-  box-shadow: var(--rc-rim);
+  gap: 16px;
+  width: min(432px, 100%);
+  box-shadow:
+    var(--rc-rim),
+    0 18px 72px #0009;
 }
 .rc-sign-in .rc-brand {
-  margin: 0 auto 9px;
-  font-size: 23px;
+  margin: auto;
+  font-size: 24px;
 }
 .rc-sign-in .rc-brand img {
   height: 32px;
 }
 .rc-sign-in h1 {
-  font: 620 clamp(26px, 6.3vw, 32px)/1.15 var(--display);
+  font: 620 32px/1.1 var(--display);
   letter-spacing: -0.035em;
   text-align: center;
-  margin-bottom: 8px;
 }
 .rc-sign-lesson {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   align-items: center;
-  padding: 14px 16px;
+  padding: 12px;
   border-radius: 11px;
   background: var(--rc-page);
   border: 1px solid var(--rc-line);
-  margin-bottom: 9px;
 }
 .rc-sign-lesson span {
   color: var(--rc-mute);
@@ -47,84 +65,80 @@
   overflow-wrap: anywhere;
   font-weight: 600;
 }
-.rc-sign-in form button {
-  width: 100%;
-  min-height: 46px;
-  gap: 10px;
-  justify-content: center;
-  font: 580 15px var(--ui);
-  color: var(--rc-ink);
-  border: 1px solid var(--rc-line);
-  background: var(--rc-sub);
-  border-radius: 10px;
-}
-.rc-sign-in form button:hover {
-  border-color: var(--rc-accent);
-  background: var(--rc-hover);
-}
-.rc-read-free {
-  justify-content: center;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 4px;
-  min-height: 44px;
-  color: var(--rc-accent);
-  font-weight: 600;
-}
-.rc-read-free:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.rc-sign-in [role="alert"] {
-  font-size: 14px;
-  color: var(--rc-ink);
-}
-.rc-sign-in .chip-board {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: -1;
-  width: 100%;
-  height: min(100%, 540px);
-  mask-image: linear-gradient(#0009, transparent);
-}
+.login-methods,
 .email-login,
 .email-login label {
   display: grid;
-  gap: 12px;
+  gap: 15px;
   min-width: 0;
 }
-.email-login label {
-  gap: 6px;
+.login-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  line-height: 1.55;
   font-size: 14px;
+}
+.login-consent label,
+.login-consent input {
+  cursor: pointer;
+}
+.login-consent input {
+  flex: none;
+  accent-color: var(--rc-blue);
+  width: 19px;
+  height: 19px;
+  margin-top: 2px;
+}
+.policy-link,
+.login-policy a {
+  font: inherit;
+  color: var(--rc-accent);
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--rc-accent) 42%, transparent);
 }
-.email-login input {
-  width: 100%;
-  min-width: 0;
-  padding: 10px 13px;
-  background: var(--rc-page);
-  border: 1px solid var(--rc-line);
-  border-radius: 9px;
-  font: 400 16px var(--ui);
+.policy-link:hover,
+.login-policy a:hover {
+  text-decoration-color: currentColor;
 }
+.login-providers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.login-methods .login-providers button,
 .rc-sign-in .email-login button {
-  background: #006fe8;
-  color: white;
-  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 62px;
+  color: var(--rc-ink);
+  border: 1px solid var(--rc-line);
+  background: var(--rc-sub);
+  border-radius: 11px;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    opacity 0.18s;
 }
-.rc-sign-in .email-login button:hover {
-  background: #0080f0;
+.login-providers :is(svg, img) {
+  width: 34px;
+  height: 34px;
 }
-.email-login small {
-  font-size: 13px;
-  color: var(--rc-mute);
+.login-methods .login-providers button:disabled {
+  opacity: 0.75;
+}
+.login-methods .login-providers button:enabled:hover {
+  border-color: var(--rc-accent);
+  background: var(--rc-hover);
 }
 .login-divider {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   font-size: 13px;
   color: var(--rc-mute);
 }
@@ -135,6 +149,136 @@
   background: var(--rc-line);
   flex: 1;
 }
-:root[data-mode="light"] .rc-sign-in {
+.email-login label {
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.email-login input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 10px 13px;
   background: var(--rc-page);
+  border: 1px solid var(--rc-line);
+  border-radius: 9px;
+  font: 400 16px var(--ui);
+}
+.rc-sign-in .email-login button {
+  height: 47px;
+  background: #0967d6;
+  color: white;
+  font: 600 16px var(--ui);
+}
+.rc-sign-in .email-login button:disabled {
+  opacity: 0.55;
+  background: var(--rc-select);
+  color: var(--rc-mute);
+}
+.rc-sign-in .email-login button:enabled:hover {
+  background: #0359c2;
+}
+.email-login small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--rc-mute);
+  margin-top: -4px;
+}
+.rc-read-free {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  color: var(--rc-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.rc-read-free:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rc-sign-in [role="alert"] {
+  font-size: 14px;
+  border-left: 2px solid #e11d48;
+  padding-left: 10px;
+}
+.login-policy {
+  margin: auto;
+  width: min(540px, 92vw);
+  max-height: 84dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+  border: 1px solid var(--rc-line);
+  box-shadow: var(--rc-rim);
+  border-radius: 16px;
+}
+.login-policy::backdrop {
+  background: #000b;
+}
+.login-policy header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rc-line);
+  background: var(--rc-surface);
+  position: sticky;
+  top: 0;
+}
+.login-policy h2 {
+  font: 620 23px/1.1 var(--display);
+}
+.login-policy header button {
+  padding: 10px;
+  color: var(--rc-accent);
+  font-weight: 600;
+}
+.login-policy article {
+  padding: 18px 22px 28px;
+  font-size: 15px;
+}
+.login-policy time {
+  font-size: 13px;
+  color: var(--rc-mute);
+}
+.login-policy .policy-summary {
+  margin-top: 10px;
+  color: var(--rc-accent);
+  font-weight: 600;
+}
+.login-policy h3 {
+  font: 600 18px var(--display);
+  margin: 20px 0 5px;
+}
+:root[data-mode="light"] .rc-sign-in {
+  background: #dcefee;
+}
+:root[data-mode="light"] .login-art {
+  opacity: 0.26;
+}
+@media (max-width: 500px), (max-height: 760px) {
+  .rc-public.rc-sign-in {
+    padding: 22px 16px;
+  }
+  .rc-sign-in > section {
+    gap: 12px;
+    padding-block: 20px 10px;
+  }
+  .login-methods,
+  .email-login {
+    gap: 12px;
+  }
+  .rc-sign-in h1 {
+    font-size: 28px;
+  }
+  .login-methods .login-providers button {
+    height: 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-methods button {
+    transition: none !important;
+  }
 }

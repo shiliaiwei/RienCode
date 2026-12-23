@@ -5,11 +5,12 @@ import { db } from "@/lib/db";
 import { credentials, users } from "@/lib/db/schema";
 import { sessionCookie } from "@/lib/auth-session";
 import {
-  allowed,
+  attemptBucket,
   changePasswordQuery,
   encodePassword,
   matchesPassword,
 } from "@/lib/password";
+import { reserve } from "@/lib/login-limit";
 import { charge } from "@/lib/settings";
 import { assertSameOrigin, readJsonBody } from "@/lib/security";
 
@@ -50,7 +51,8 @@ export async function POST(req: Request) {
     return fail(409, "Reopen Settings to refresh your account.");
   const usage = charge(account.usage, "password", Date.now());
   if (!usage) return fail(429, "Password change limit reached.");
-  if (!(await allowed(db, "change:" + uid, 8)))
+  if (!process.env.AUTH_SECRET) return fail(503, "Try again later.");
+  if ((await reserve(db, "change:" + uid, 8)).retry)
     return fail(429, "Try again in 15 minutes.");
   if (account.digest) {
     if (
@@ -62,6 +64,7 @@ export async function POST(req: Request) {
     if (value === current) return fail(400, "Choose a different password.");
   }
   const digest = await encodePassword(value);
+  const bucket = attemptBucket("login:" + account.email.trim().toLowerCase());
   // A separate statement in the same transaction sees any sessions committed
   // while the credential update was waiting for its row lock.
   const [changed] = await db.batch([
@@ -76,6 +79,10 @@ export async function POST(req: Request) {
       ),
     ),
     db.execute(sql`DELETE FROM "session" WHERE "userId"=${uid} AND "sessionToken"<>${token}
+ AND EXISTS (SELECT 1 FROM password_credential WHERE "userId"=${uid} AND digest=${digest})`),
+    // Old failures must not block the new password. The digest check
+    // keeps stale or rejected changes from clearing an account limit.
+    db.execute(sql`DELETE FROM login_limit WHERE bucket=${bucket}
  AND EXISTS (SELECT 1 FROM password_credential WHERE "userId"=${uid} AND digest=${digest})`),
   ]);
   if (!changed.rows.length)

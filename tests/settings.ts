@@ -16,13 +16,15 @@ import {
 } from "../lib/settings";
 import {
   attemptQuery,
-  blockedQuery,
   changePasswordQuery,
   clearQuery,
   encodePassword,
   loginQuery,
   matchesPassword,
 } from "../lib/password";
+import { refundQuery } from "../lib/login-limit";
+import { loginInput, policyVersion } from "../lib/login-policy";
+import { readJsonBody } from "../lib/security";
 import { signInPhoto } from "../lib/provider-photo";
 
 async function test() {
@@ -180,22 +182,69 @@ async function test() {
       (await client.execute(attemptQuery("bucket"))).rows[0].attempts,
       1,
     );
-    // Failure-only login limits: peek sees recorded failures, an expired
-    // bucket does not block, and success clears the bucket.
+    const slot = (await client.execute(attemptQuery("bucket"))).rows[0];
+    assert.equal(slot.attempts, 2);
+    assert(Number(slot.retry) > 0 && Number(slot.retry) <= 900);
+    await client.execute(
+      refundQuery({ bucket: "bucket", window: String(slot.window_id) }),
+    );
     assert.equal(
-      (await client.execute(blockedQuery("bucket"))).rows[0].attempts,
-      1,
+      (await client.execute(attemptQuery("bucket"))).rows[0].attempts,
+      2,
     );
     await db.exec("UPDATE login_limit SET expires=now()-interval '1 minute'");
-    assert.equal(
-      (await client.execute(blockedQuery("bucket"))).rows.length,
-      0,
-    );
     await client.execute(attemptQuery("bucket"));
+    await client.execute(
+      refundQuery({ bucket: "bucket", window: String(slot.window_id) }),
+    );
+    assert.equal(
+      (await client.execute(attemptQuery("bucket"))).rows[0].attempts,
+      2,
+    );
     await client.execute(clearQuery("bucket"));
     assert.equal(
-      (await client.execute(blockedQuery("bucket"))).rows.length,
-      0,
+      (await client.execute(attemptQuery("bucket"))).rows[0].attempts,
+      1,
+    );
+    for (const data of [
+      { provider: "github", target: "/" },
+      { provider: "google", target: "/settings" },
+      { email: "A@example.org", password: value },
+    ]) {
+      assert.equal(loginInput(data), null);
+      assert.equal(loginInput({ ...data, accepted: true }), null);
+      assert.equal(loginInput({ ...data, accepted: "old" }), null);
+      assert(loginInput({ ...data, accepted: policyVersion }));
+      assert.equal(
+        loginInput({ ...data, accepted: policyVersion, role: "other" }),
+        null,
+      );
+    }
+    const valid = {
+      email: "A@example.org",
+      password: value,
+      accepted: policyVersion,
+    };
+    assert.equal(loginInput(valid)?.email, "a@example.org");
+    for (const change of [
+      { email: {} },
+      { password: [] },
+      { provider: "other" },
+      { email: "a@b@c.net" },
+      { password: "x".repeat(129) },
+    ])
+      assert.equal(loginInput({ ...valid, ...change }), null);
+    const json = (type: string) =>
+      new Request("https://example.org", {
+        method: "POST",
+        headers: { "Content-Type": type },
+        body: JSON.stringify({ name: "ខ្មែរ" }),
+      });
+    assert.equal(await readJsonBody(json("application/json"), 18), null);
+    assert.equal(await readJsonBody(json("text/application/json")), null);
+    assert.equal(
+      (await readJsonBody(json("application/json; charset=utf-8")))?.name,
+      "ខ្មែរ",
     );
   } finally {
     await db.close();

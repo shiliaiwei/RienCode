@@ -38,7 +38,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter,
   cookies: { sessionToken: sessionCookie },
   session: { strategy: hasDatabase ? "database" : "jwt", maxAge },
-  providers: [Google, GitHub],
+  providers: [
+    Google({ checks: ["pkce", "state", "nonce"] }),
+    GitHub({ checks: ["pkce", "state"] }),
+  ],
   pages: { signIn: "/login" },
   // Host is validated by Vercel domain routing (apex 307 to www).
   // Never gate this on AUTH_TRUST_HOST: that env is not set in Vercel,
@@ -96,10 +99,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   callbacks: {
     redirect({ url, baseUrl }) {
-      if (url.startsWith("/") && !url.startsWith("//"))
-        return `${baseUrl}${url}`;
       try {
-        if (new URL(url).origin === baseUrl) return url;
+        const dest = new URL(url, baseUrl);
+        if (dest.origin === baseUrl && !dest.username && !dest.password)
+          return dest.href;
       } catch {}
       return baseUrl;
     },
