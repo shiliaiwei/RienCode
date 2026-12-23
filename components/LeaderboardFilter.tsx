@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CaretDown, Check, MapPin } from "@phosphor-icons/react";
 import { countries } from "@/lib/league";
+import { rankingLink } from "@/lib/rankings";
 
 export default function LeaderboardFilter({
   city,
@@ -23,10 +24,7 @@ export default function LeaderboardFilter({
   }, []);
   const go = (value: string) => {
     setOpen(false);
-    router.push(
-      value ? `/leaderboard?city=${encodeURIComponent(value)}` : "/leaderboard",
-      { scroll: false },
-    );
+    router.push(rankingLink("region", value), { scroll: false });
   };
   return (
     <div

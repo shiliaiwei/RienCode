@@ -8,6 +8,11 @@ export const users = pgTable("user", {
   image: text("image"), xp: integer("xp").notNull().default(0), level: integer("level").notNull().default(1),
   streak: integer("streak").notNull().default(0), username: text("username"), location: text("location"), summary: text("summary"), socials: text("socials"), interests: text("interests"), skills: text("skills"), toolstack: text("toolstack"), certifications: text("certifications"), isPublic: boolean("isPublic").notNull().default(false),
   showCollection: boolean("showCollection").notNull().default(false),
+  showInRankings: boolean("showInRankings").notNull().default(false),
+  showRegion: boolean("showRegion").notNull().default(false),
+  dashboardIdentity: boolean("dashboardIdentity").notNull().default(true),
+  dashboardProgress: boolean("dashboardProgress").notNull().default(true),
+  dashboardActivity: boolean("dashboardActivity").notNull().default(false),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export const accounts = pgTable("account", {

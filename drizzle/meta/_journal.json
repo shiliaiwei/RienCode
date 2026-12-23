@@ -50,6 +50,13 @@
       "when": 1798000874452,
       "tag": "0006_collection_privacy",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798003167172,
+      "tag": "0007_ranking_visibility",
+      "breakpoints": true
     }
   ]
 }

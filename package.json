@@ -7,7 +7,7 @@
     "build": "node scripts/migrate.mjs && next build",
     "db:migrate": "node scripts/migrate.mjs --force",
     "start": "next start",
-    "test": "node --import tsx tests/missions.ts && node --import tsx tests/learning.ts && node --import tsx tests/unlocks.ts",
+    "test": "node --import tsx tests/missions.ts && node --import tsx tests/learning.ts && node --import tsx tests/unlocks.ts && node --import tsx tests/rankings.ts",
     "lint": "next lint"
   },
   "dependencies": {
@@ -41,6 +41,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",

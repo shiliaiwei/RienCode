@@ -1,0 +1,91 @@
+import { sql } from "drizzle-orm";
+import { db } from "./db";
+import { displayName, reservedUsernames, usernamePattern } from "./identity";
+import { cities } from "./league";
+import type { RankingFilters } from "./rankings";
+import { currentLesson, lessonScore } from "./score";
+
+export type Standing = {
+  name: string;
+  username: string | null;
+  image: string | null;
+  level: number | null;
+  members: number;
+  score: number;
+  rank: number | null;
+};
+
+const listed = sql`u."isPublic" AND u."showInRankings"
+  AND u.username ~ ${usernamePattern} AND lower(u.username) NOT IN ${reservedUsernames}`;
+const enrolled = sql`nullif(trim(u."leagueAlias"), '') IS NOT NULL
+  AND u."leagueCity" IN ${cities}`;
+const regional = sql`${enrolled} AND u."showRegion"`;
+
+// The same scope governs ranks, aggregates and the podium. Neither the
+// display order for ties nor the 100-row display limit changes anyone's rank.
+export function standingsQuery({ view, city }: RankingFilters) {
+  const byRegion = view === "region" && !city;
+  const scope =
+    view === "region" ? regional : view === "league" ? enrolled : sql`true`;
+  const display = view === "top" ? sql`u.name` : sql`u."leagueAlias"`;
+  const group = byRegion
+    ? sql`SELECT region AS name, NULL::text AS username, NULL::text AS image,
+        NULL::int AS level, count(*)::int AS members, sum(score)::bigint AS score
+        FROM learners GROUP BY region`
+    : sql`SELECT name, username, image, level, 1 AS members, score FROM learners`;
+  return sql`
+    WITH learners AS (
+      SELECT ${display} AS name, u.username, u.image, u.level,
+        ${byRegion ? sql`u."leagueCity"` : sql`NULL::text`} AS region,
+        coalesce(sum(${lessonScore}), 0)::int AS score
+      FROM "user" u
+      LEFT JOIN progress ON progress."userId" = u.id AND ${currentLesson}
+      WHERE ${listed} AND ${scope} ${city ? sql`AND u."leagueCity" = ${city}` : sql``}
+      GROUP BY u.id
+    ), entries AS (${group})
+    SELECT name, username, image, level, members, score,
+      CASE WHEN score > 0 THEN rank() OVER (ORDER BY score DESC)::int END AS rank,
+      sum(members) OVER ()::int AS users, sum(score) OVER ()::bigint AS total
+    FROM entries
+    ORDER BY score DESC, lower(coalesce(username, name)), coalesce(username, name)
+    LIMIT 100`;
+}
+
+export async function readRankings(filters: RankingFilters) {
+  if (!db) return null;
+  const scores = db.execute(standingsQuery(filters));
+  const counts: Record<string, number> = {};
+  const [table, regions] =
+    filters.view === "region"
+      ? await db.batch([
+          scores,
+          db.execute(sql`
+      SELECT u."leagueCity" AS city, count(*)::int AS members
+      FROM "user" u WHERE ${listed} AND ${regional} GROUP BY u."leagueCity"`),
+        ])
+      : [await scores];
+  if (regions) {
+    for (const row of regions.rows)
+      counts[String(row.city)] = Number(row.members);
+  }
+  const rows = table.rows.map(
+    ({ name, username, image, level, members, score, rank }) => ({
+      name: displayName(
+        name == null ? null : String(name),
+        username == null ? null : String(username),
+      ),
+      username: username === null ? null : String(username),
+      image: image === null ? null : String(image),
+      level: level === null ? null : Number(level),
+      members: Number(members),
+      score: Number(score),
+      rank: rank === null ? null : Number(rank),
+    }),
+  );
+  return {
+    rows,
+    counts,
+    users: Number(table.rows[0]?.users ?? 0),
+    total: Number(table.rows[0]?.total ?? 0),
+  };
+}

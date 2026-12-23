@@ -13,7 +13,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import RewardsPanel from "./RewardsPanel";
-import LevelPin from "./LevelPin";
+import MemberIdentity from "./MemberIdentity";
 import TrackProgress from "./TrackProgress";
 import { TrackLogo } from "./LearningUI";
 import { levelTier } from "@/lib/league";
@@ -28,6 +28,8 @@ import { address, lessonIndex, tracks } from "@/lib/path";
 import { lessonName } from "@/lib/course-view";
 export type ProfileData = Visibility & {
   owner: string;
+  showInRankings: boolean;
+  showRegion: boolean;
   siteSeconds: number;
   league: { alias: string; city: string; school: string };
   name: string;
@@ -132,22 +134,13 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
           )}
         </div>
         <div className="rc-identity">
-          <div className="rc-row">
-            <h1>{data.name || data.username}</h1>
-            <LevelPin level={data.level} />
-          </div>
-          {data.username &&
-            (isPublic ? (
-              <Link
-                className="rc-text-link"
-                href={"/" + data.username}
-                title="View public profile"
-              >
-                @{data.username}
-              </Link>
-            ) : (
-              <span>@{data.username}</span>
-            ))}
+          <MemberIdentity
+            name={data.name}
+            username={data.username}
+            level={data.level}
+            profile
+            linked={isPublic}
+          />
           {data.location && (
             <span className="rc-row">
               <MapPin size={15} />
@@ -230,10 +223,8 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
             disabled={saving}
             title={
               isPublic
-                ? "Hide from leaderboard"
-                : data.showCollection
-                  ? "Publish my profile, collection and leaderboard scores"
-                  : "Show my username and scores on the leaderboard"
+                ? "Hide profile and rankings"
+                : "Publish profile with saved privacy settings"
             }
             onClick={() => save({ isPublic: !isPublic })}
           >
@@ -242,7 +233,9 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
               ? "Make private"
               : data.showCollection
                 ? "Publish with collection"
-                : "Make public"}
+                : data.showInRankings
+                  ? "Publish with ranking"
+                  : "Make public"}
           </Button>
         </div>
       </header>
@@ -272,7 +265,11 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
           </Link>
         ) : (
           <span className="rc-visibility">
-            {isPublic ? "Public on leaderboard" : "Private profile"}
+            {!isPublic
+              ? "Private profile"
+              : data.showInRankings
+                ? "Public on leaderboard"
+                : "Public profile"}
           </span>
         )}
       </div>

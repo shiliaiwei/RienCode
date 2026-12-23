@@ -1,5 +1,5 @@
 import { and, eq, sql } from "drizzle-orm";
-import { randomBytes } from "crypto";
+import { defaultUsername } from "@/lib/usernames";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
@@ -12,34 +12,7 @@ async function loadProfile(uid: string): Promise<ProfileData | null> {
   if (!db) return null;
   const [u] = await db.select().from(users).where(eq(users.id, uid)).limit(1);
   if (!u) return null;
-  if (!u.username) {
-    for (let i = 0; i < 20 && !u.username; i++) {
-      const candidate =
-        "rc" +
-        randomBytes(4)
-          .readUInt32BE(0)
-          .toString(36)
-          .padStart(6, "0")
-          .slice(0, 6);
-      const [taken] = await db
-        .select({ id: users.id })
-        .from(users)
-        .where(sql`lower(${users.username}) = ${candidate}`)
-        .limit(1);
-      if (taken) continue;
-      const claimed = await db
-        .update(users)
-        .set({ username: candidate })
-        .where(
-          and(
-            eq(users.id, uid),
-            sql`(${users.username} IS NULL OR ${users.username} = '')`,
-          ),
-        )
-        .returning({ username: users.username });
-      if (claimed[0]?.username) u.username = claimed[0].username;
-    }
-  }
+  u.username ||= await defaultUsername(db, uid);
 
   const [progress, [time]] = await Promise.all([
     readProfileProgress(db, u),
@@ -62,6 +35,8 @@ async function loadProfile(uid: string): Promise<ProfileData | null> {
     ...progress,
     courseDone,
     showCollection: u.showCollection,
+    showInRankings: u.showInRankings,
+    showRegion: u.showRegion,
     league: {
       alias: u.leagueAlias || "",
       city: u.leagueCity || "",

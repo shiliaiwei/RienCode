@@ -92,9 +92,6 @@
   display: grid;
   gap: 13px;
 }
-.rc-side-user .rc-row > strong {
-  overflow-wrap: anywhere;
-}
 .rc-side-user .rc-titlebar {
   color: var(--rc-mute);
   font-size: 13px;
@@ -453,8 +450,20 @@
 }
 .rc-settings-grid > .rc-privacy {
   grid-column: 1 / -1;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+  gap: 24px;
   scroll-margin-top: 16px;
+}
+.rc-privacy-options {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-content: start;
+  gap: 15px;
+}
+.rc-privacy-options label {
+  white-space: normal;
+  line-height: 1.45;
 }
 .rc-settings-grid > section > label,
 .rc-settings-grid > section > div {
@@ -1041,4 +1050,78 @@
     opacity: 0.64;
     mask-image: linear-gradient(90deg, transparent, #000 68%);
   }
+}
+
+/* Shared by profiles, the dashboard, podium and standings. */
+.rc-member {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  gap: 3px;
+  text-align: left;
+}
+.rc-member-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.rc-member-line .level-pin {
+  flex: none;
+  white-space: nowrap;
+  font-family: var(--ui);
+  line-height: 1.3;
+}
+.rc-member .rc-member-name,
+.rc-member-handle {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  overflow-x: auto;
+  scrollbar-width: none;
+  line-height: 1.4;
+}
+.rc-member .rc-member-name::-webkit-scrollbar,
+.rc-member-handle::-webkit-scrollbar {
+  display: none;
+}
+.rc-handle-link {
+  min-width: 0;
+  max-width: 100%;
+  width: fit-content;
+}
+.rc-member-handle {
+  font: 500 14px/1.5 var(--ui);
+  color: var(--rc-mute);
+  direction: ltr;
+}
+.rc-handle-link:hover .rc-member-handle {
+  color: var(--rc-accent);
+  text-decoration: underline;
+}
+.rc-member-profile .rc-member-line { gap: 12px; }
+.rc-member-profile .rc-member-handle { font-size: 16px; }
+.rc-side-user .rc-member-name { font-size: 15px; }
+.rc-side-user .level-pin { padding: 3px 8px; }
+.rc-sidebar[data-state="collapsed"]:not([data-mobile]) [data-sidebar="footer"] {
+  display: none;
+}
+.rc-identity, .public-head .profile-identity {
+  min-width: 0;
+  flex: 1 1 260px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 700px) {
+  .rc-identity, .public-head .profile-identity { flex: 1 1 0; }
+  .public-head { gap: 16px; }
+  .public-avatar { width: 56px; height: 56px; }
+  .rc-member-profile .rc-member-line { gap: 7px; }
+  .rc-member-profile .rc-member-name { font-size: clamp(17px, 4.7vw, 24px); }
+  .rc-member-profile .level-pin { font-size: 12px; padding: 4px 7px; }
+  .rc-member-profile .rc-member-handle { font-size: 14px; }
 }

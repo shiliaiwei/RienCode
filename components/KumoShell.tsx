@@ -16,7 +16,7 @@ import {
 import { Gear, GraduationCap, House, Trophy, X } from "@phosphor-icons/react";
 import { Avatar, Brand, ProgressLine } from "./LearningUI";
 import SettingsForm from "./SettingsForm";
-import LevelPin from "./LevelPin";
+import MemberIdentity from "./MemberIdentity";
 
 const nav = [
   { href: "/dashboard", label: "Dashboard", icon: House },
@@ -27,8 +27,8 @@ type Account = {
   name?: string;
   image?: string;
   username?: string;
-  level: number;
-  xp: number;
+  level?: number;
+  xp?: number;
 };
 export default function KumoShell({
   title,
@@ -52,38 +52,39 @@ export default function KumoShell({
     } catch {
       toggle(true);
     }
-    let active = true;
+    let request: AbortController | undefined;
     async function refresh() {
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      const view = path === "/dashboard" ? "dashboard" : "shell";
       try {
-        const res = await fetch("/api/auth/session", { cache: "no-store" });
-        const session = await res.json();
-        if (!session?.user?.id) {
-          if (active) {
-            setUser(undefined);
-            setAuthReady(true);
-          }
-          return;
-        }
-        const details = await fetch("/api/settings", { cache: "no-store" });
-        const info = details.ok ? await details.json() : {};
-        if (active) {
-          setUser({ ...session.user, ...info });
-          setAuthReady(true);
-        }
+        const details = await fetch("/api/settings?view=" + view, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const info = details.ok ? await details.json() : undefined;
+        if (!controller.signal.aborted) setUser(info);
       } catch {
-        if (active) setAuthReady(true);
+        if (!controller.signal.aborted) setUser(undefined);
+      } finally {
+        if (!controller.signal.aborted) setAuthReady(true);
       }
     }
+    function accountChanged() {
+      setUser((current) => (current ? {} : undefined));
+      void refresh();
+    }
     void refresh();
-    window.addEventListener("riencode:account", refresh);
-    window.addEventListener("focus", refresh);
+    window.addEventListener("riencode:account", accountChanged);
+    window.addEventListener("focus", accountChanged);
     return () => {
-      active = false;
+      request?.abort();
       media.removeEventListener("change", resize);
-      window.removeEventListener("riencode:account", refresh);
-      window.removeEventListener("focus", refresh);
+      window.removeEventListener("riencode:account", accountChanged);
+      window.removeEventListener("focus", accountChanged);
     };
-  }, []);
+  }, [path]);
   function setOpen(value: boolean) {
     toggle(value);
     try {
@@ -114,40 +115,44 @@ export default function KumoShell({
             <SidebarMenu>
               {nav
                 .filter(
-                  (item) =>
-                    item.href !== "/dashboard" || (authReady && user),
+                  (item) => item.href !== "/dashboard" || (authReady && user),
                 )
                 .map(({ href, label, icon: Icon }) => (
-                <SidebarMenuButton
-                  key={href}
-                  icon={<Icon size={36} />}
-                  href={href}
-                  active={path === href}
-                  aria-label={label}
-                  aria-current={path === href ? "page" : undefined}
-                  tooltip={label}
-                >
-                  {label}
-                </SidebarMenuButton>
-              ))}
+                  <SidebarMenuButton
+                    key={href}
+                    icon={<Icon size={36} />}
+                    href={href}
+                    active={path === href}
+                    aria-label={label}
+                    aria-current={path === href ? "page" : undefined}
+                    tooltip={label}
+                  >
+                    {label}
+                  </SidebarMenuButton>
+                ))}
             </SidebarMenu>
           </SidebarContent>
           {user?.level && (
             <SidebarFooter>
               <div className="rc-side-user">
-                <div className="rc-row">
-                  <strong>{user.name || user.username}</strong>
-                  <LevelPin level={user.level} size="sm" />
-                </div>
-                <ProgressLine
-                  value={user.xp % 100}
-                  total={100}
-                  label="Current level"
+                <MemberIdentity
+                  name={user.name}
+                  username={user.username}
+                  level={user.level}
                 />
-                <div className="rc-titlebar">
-                  <span>Level {user.level}</span>
-                  {user.xp.toLocaleString()} XP
-                </div>
+                {user.xp !== undefined && (
+                  <>
+                    <ProgressLine
+                      value={user.xp % 100}
+                      total={100}
+                      label="Current level"
+                    />
+                    <div className="rc-titlebar">
+                      <span>Level {user.level}</span>
+                      {user.xp.toLocaleString()} XP
+                    </div>
+                  </>
+                )}
               </div>
             </SidebarFooter>
           )}

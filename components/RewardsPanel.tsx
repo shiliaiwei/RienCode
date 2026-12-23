@@ -40,7 +40,7 @@ export default function RewardsPanel({ data }: { data: ProfileData }) {
           />
           Cambodia league
         </strong>
-        <Link className="rc-text-link" href="/leaderboard">
+        <Link className="rc-text-link" href="/leaderboard?view=league">
           View rankings
         </Link>
       </div>
@@ -56,9 +56,14 @@ export default function RewardsPanel({ data }: { data: ProfileData }) {
           }}
         >
           <p className="text-sm">
-            Only public profiles appear in rankings. Use a nickname without
-            personal details. Your city sets your region. Your school stays
-            private.
+            Use a public nickname. Your school stays private.{" "}
+            <Link href="/settings#privacy" className="rc-text-link">
+              {data.isPublic && data.showInRankings
+                ? data.showRegion
+                  ? "Regional rankings on"
+                  : "Regional rankings off"
+                : "Leaderboard hidden"}
+            </Link>
           </p>
           <div className="grid gap-3 md:grid-cols-3">
             <input

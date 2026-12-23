@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { eq, and, sql, desc, getTableColumns, notInArray } from "drizzle-orm";
+import { eq, and, sql, desc, getTableColumns } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { progress, activity, users } from "@/lib/db/schema";
 import { assertSameOrigin, readJsonBody } from "@/lib/security";
+import { readDashboard } from "@/lib/dashboard";
 import { grade, known } from "@/lib/assess";
 import { activities, pageNames } from "@/lib/activity";
 
@@ -27,38 +28,17 @@ export async function GET(req: Request) {
       { headers },
     );
   }
+  if (params.has("history")) {
+    const dashboard = await readDashboard(db, uid);
+    if (!dashboard) return unauthorized();
+    return NextResponse.json({ saved: true, ...dashboard }, { headers });
+  }
   const { files, savedCode, claimedAt, ...summary } = getTableColumns(progress);
   const rows = await db
     .select(summary)
     .from(progress)
     .where(eq(progress.userId, uid))
     .orderBy(desc(progress.updatedAt));
-  const recent = params.has("history")
-    ? await db
-        .select({
-          action: activity.action,
-          target: activity.target,
-          seconds: activity.seconds,
-          createdAt: activity.createdAt,
-        })
-        .from(activity)
-        .where(
-          and(
-            eq(activity.userId, uid),
-            notInArray(activity.action, ["claim", "daily"]),
-          ),
-        )
-        .orderBy(desc(activity.createdAt))
-        .limit(60)
-    : [];
-  const [other] = params.has("history")
-    ? await db
-        .select({
-          seconds: sql<number>`coalesce(sum(${activity.seconds}),0)::int`,
-        })
-        .from(activity)
-        .where(and(eq(activity.userId, uid), eq(activity.action, "visit")))
-    : [];
   const [me] = await db
     .select({ xp: users.xp, level: users.level, streak: users.streak })
     .from(users)
@@ -69,8 +49,6 @@ export async function GET(req: Request) {
       saved: true,
       user: me || null,
       progress: rows,
-      recent,
-      siteSeconds: other?.seconds ?? 0,
     },
     { headers },
   );

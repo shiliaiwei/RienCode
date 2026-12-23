@@ -2,37 +2,17 @@ import Link from "next/link";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { sql } from "drizzle-orm";
+import { displayName, validUsername } from "@/lib/identity";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { readPublicProgress } from "@/lib/collection-query";
 import CollectionItems from "@/components/AchievementSystem";
-import LevelPin from "@/components/LevelPin";
+import MemberIdentity from "@/components/MemberIdentity";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-const reserved = new Set([
-  "api",
-  "courses",
-  "daily",
-  "dashboard",
-  "leaderboard",
-  "learn",
-  "login",
-  "profile",
-  "projects",
-  "quiz",
-  "resources",
-  "settings",
-  "variants",
-  "favicon.ico",
-]);
 const getUser = cache(async (username: string) => {
-  if (
-    !db ||
-    reserved.has(username.toLowerCase()) ||
-    !/^[a-zA-Z0-9_-]{3,40}$/.test(username)
-  )
-    return null;
+  if (!db || !validUsername(username)) return null;
   const [u] = await db
     .select({
       id: users.id,
@@ -41,6 +21,7 @@ const getUser = cache(async (username: string) => {
       image: users.image,
       isPublic: users.isPublic,
       showCollection: users.showCollection,
+      showRegion: users.showRegion,
       summary: users.summary,
       leagueCity: users.leagueCity,
       location: users.location,
@@ -53,7 +34,7 @@ const getUser = cache(async (username: string) => {
     .from(users)
     .where(sql`lower(${users.username})=${username.toLowerCase()}`)
     .limit(1);
-  return u || null;
+  return u ? { ...u, name: displayName(u.name, u.username) } : null;
 });
 export async function generateMetadata({
   params,
@@ -85,7 +66,7 @@ export default async function PublicProfile({
   if (!u.isPublic && !owner) notFound();
   const stats = await readPublicProgress(db, u).catch(() => null);
   const name = u.name || u.username || username;
-  const state = u.leagueCity || u.location || "Cambodia";
+  const state = u.showRegion && (u.leagueCity || u.location);
   return (
     <main className="public-profile">
       <header className="public-top">
@@ -119,15 +100,20 @@ export default async function PublicProfile({
             </span>
           )}
           <div className="profile-identity">
-            <div className="profile-name-row">
-              <h1>{name}</h1>
-              <LevelPin level={u.level} />
-            </div>
-            <span className="profile-username">@{u.username}</span>
-            <span className="public-state">
-              <img src="/flags/cambodia.svg" alt="Cambodia flag" />
-              {state}
-            </span>
+            <MemberIdentity
+              name={name}
+              username={u.username}
+              level={u.level}
+              profile
+            />
+            {state && (
+              <span className="public-state">
+                {u.leagueCity && (
+                  <img src="/flags/cambodia.svg" alt="Cambodia flag" />
+                )}
+                {state}
+              </span>
+            )}
           </div>
         </div>
         {u.summary && <p className="public-summary">{u.summary}</p>}
