@@ -1,5 +1,6 @@
+import { streakQuery } from "@/lib/daily";
 import { provinceOf } from "@/lib/league";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, sql, getTableColumns } from "drizzle-orm";
 import { defaultUsername } from "@/lib/usernames";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -11,7 +12,7 @@ import ProfileClient, { type ProfileData } from "@/components/ProfileClient";
 
 async function loadProfile(uid: string): Promise<ProfileData | null> {
   if (!db) return null;
-  const [u] = await db.select().from(users).where(eq(users.id, uid)).limit(1);
+  const [u] = await db.select({ ...getTableColumns(users), streak: streakQuery(uid) }).from(users).where(eq(users.id, uid)).limit(1);
   if (!u) return null;
   u.username ||= await defaultUsername(db, uid);
 

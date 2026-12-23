@@ -1,6 +1,7 @@
 "use client";
 import {
   useEffect,
+  useCallback,
   useRef,
   useState,
   type ReactNode,
@@ -159,14 +160,14 @@ export default function WorkspacePreview({
   const [expanded, setExpanded] = useState(false);
   const split = useRef<HTMLDivElement>(null);
   // Keep the editor and device controls reachable even on narrow split screens.
-  const limits = () => {
+  const limits = useCallback(() => {
     const rect = split.current?.getBoundingClientRect();
     if (!rect) return [28, 72];
     const range = stacked ? rect.height : rect.width;
     const min = stacked ? 160 : 290;
     const lower = Math.min(49, Math.max(28, Math.ceil((100 * min) / range)));
     return [lower, 100 - lower];
-  };
+  }, [stacked]);
   const move = (value: number) => {
     const [lower, upper] = limits();
     setRatio(Math.max(lower, Math.min(upper, Math.round(value))));
@@ -185,7 +186,7 @@ export default function WorkspacePreview({
     });
     observer.observe(split.current!);
     return () => observer.disconnect();
-  }, [stacked]);
+  }, [limits]);
   useEffect(() => {
     const escape = (e: KeyboardEvent) => {
       if (e.key === "Escape" && expanded) {

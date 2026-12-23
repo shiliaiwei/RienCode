@@ -1,3 +1,4 @@
+import { limitRequest } from "@/lib/request-limit";
 import { cookies } from "next/headers";
 import { and, eq, sql } from "drizzle-orm";
 import { auth } from "@/auth";
@@ -15,9 +16,15 @@ const headers = { "Cache-Control": "private, no-store" };
 const fail = (status: number, message: string) =>
   Response.json({ saved: false, message }, { status, headers });
 export async function GET(req: Request) {
+  try { return await handleGET(req); }
+  catch { return Response.json({ saved: false, message: "Service temporarily unavailable." }, { status: 503, headers: { "Cache-Control": "private, no-store" } }); }
+}
+async function handleGET(req: Request) {
   const uid = (await auth())?.user?.id;
   if (!uid) return fail(401, "Sign in again.");
   if (!db) return fail(503, "Account unavailable.");
+  const limited = await limitRequest(db, uid, "settings", 90);
+  if (limited) return limited;
   const view = new URL(req.url).searchParams.get("view");
   const [me] = await db.select().from(users).where(eq(users.id, uid));
   if (!me) return fail(404, "Account unavailable.");
@@ -85,11 +92,17 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  try { return await handlePOST(req); }
+  catch { return Response.json({ saved: false, message: "Service temporarily unavailable." }, { status: 503, headers: { "Cache-Control": "private, no-store" } }); }
+}
+async function handlePOST(req: Request) {
   const csrf = assertSameOrigin(req);
   if (csrf) return csrf;
   const uid = (await auth())?.user?.id;
   if (!uid) return fail(401, "Sign in again.");
   if (!db) return fail(503, "Account unavailable.");
+  const limited = await limitRequest(db, uid, "settings", 90);
+  if (limited) return limited;
   const body = await readJsonBody(req);
   if (!body) return fail(400, "Invalid settings.");
   const [me] = await db.select().from(users).where(eq(users.id, uid));

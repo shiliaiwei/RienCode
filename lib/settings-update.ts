@@ -69,6 +69,7 @@ export function planUpdate(
   if (Object.hasOwn(body, "preferences")) {
     const p = body.preferences;
     if (!p || typeof p !== "object" || Array.isArray(p)) return null;
+    if (Object.keys(p).some(key => !["mode","goal","sound","notify","lang"].includes(key))) return null;
     const { mode, goal, sound, notify, lang } = p as Record<string, unknown>;
     if (
       (mode !== "light" && mode !== "dark") ||
@@ -114,6 +115,7 @@ export function planUpdate(
       typeof s === "string"
         ? s.normalize("NFC").trim().replace(/\s+/gu, " ")
         : null;
+    if (Object.keys(p).some(key => !["alias","city","school"].includes(key))) return null;
     const { alias, city, school } = p as Record<string, unknown>;
     const a = clean(alias),
       c = clean(city),

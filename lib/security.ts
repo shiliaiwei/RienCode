@@ -3,14 +3,22 @@ import { NextResponse } from "next/server";
 /** CSRF guard for mutating API routes: Origin (or Referer) must match Host. */
 export function assertSameOrigin(req: Request): NextResponse | null {
   const host = req.headers.get("host");
-  const origin = req.headers.get("origin") ?? req.headers.get("referer");
-  if (!host || !origin)
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const explicit = req.headers.get("origin");
+  const source = explicit ?? req.headers.get("referer");
+  const forbidden = () => NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const site = req.headers.get("sec-fetch-site");
+  if (!host || !source || (site && site !== "same-origin")) return forbidden();
   try {
-    if (new URL(origin).host !== host)
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const protocol = process.env.VERCEL === "1" ? "https:" : new URL(req.url).protocol;
+    const target = new URL(protocol + "//" + host);
+    const origin = new URL(source);
+    // Compare the complete origin, not just hostname/port; reject credentials,
+    // malformed Origin headers and opaque sandboxed origins.
+    if (!["http:", "https:"].includes(protocol) || target.username || target.password || target.pathname !== "/" || target.search || target.hash ||
+        origin.username || origin.password || origin.origin !== target.origin ||
+        (explicit !== null && explicit !== origin.origin)) return forbidden();
   } catch {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return forbidden();
   }
   return null;
 }

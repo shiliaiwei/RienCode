@@ -40,7 +40,7 @@ export function attemptQuery(bucket: string) {
   return sql`INSERT INTO login_limit (bucket,attempts,expires)
  VALUES (${bucket},1,now()+interval '15 minutes')
  ON CONFLICT(bucket) DO UPDATE SET
- attempts=CASE WHEN login_limit.expires<=now() THEN 1 ELSE login_limit.attempts+1 END,
+ attempts=CASE WHEN login_limit.expires<=now() THEN 1 ELSE least(login_limit.attempts,2147483646)+1 END,
  expires=CASE WHEN login_limit.expires<=now() THEN excluded.expires ELSE login_limit.expires END
  RETURNING attempts, expires::text AS window_id,
  greatest(1,ceil(extract(epoch FROM expires-now())))::int AS retry`;

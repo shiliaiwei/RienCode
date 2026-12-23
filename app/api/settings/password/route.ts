@@ -15,6 +15,10 @@ import { charge } from "@/lib/settings";
 import { assertSameOrigin, readJsonBody } from "@/lib/security";
 
 export async function POST(req: Request) {
+  try { return await handlePOST(req); }
+  catch { return Response.json({ saved: false, message: "Service temporarily unavailable." }, { status: 503, headers: { "Cache-Control": "private, no-store" } }); }
+}
+async function handlePOST(req: Request) {
   const csrf = assertSameOrigin(req);
   if (csrf) return csrf;
   const uid = (await auth())?.user?.id;
@@ -24,6 +28,7 @@ export async function POST(req: Request) {
   if (!uid || !token) return fail(401, "Sign in again.");
   if (!db) return fail(503, "Try again later.");
   const body = await readJsonBody(req, 2048);
+  if (!body || Object.keys(body).some(key => !["owner","revision","password","current","confirm"].includes(key))) return fail(400, "Invalid password request.");
   const value = body?.password,
     current = body?.current;
   if (

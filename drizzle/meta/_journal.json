@@ -64,6 +64,20 @@
       "when": 1798031000000,
       "tag": "0008_account_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798060000000,
+      "tag": "0009_draft_revisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798060100000,
+      "tag": "0010_activity_clock",
+      "breakpoints": true
     }
   ]
 }

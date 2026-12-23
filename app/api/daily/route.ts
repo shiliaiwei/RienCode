@@ -1,24 +1,41 @@
-import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { auth } from "@/auth";
-import { db, hasDatabase } from "@/lib/db";
-import { assertSameOrigin } from "@/lib/security";
+import { db } from "@/lib/db";
+import { assertSameOrigin, readJsonBody } from "@/lib/security";
+import { dailyAwardQuery, validDailyCode, dailyDay, streakQuery } from "@/lib/daily";
+import { limitRequest } from "@/lib/request-limit";
+const reply = (data: object, status = 200) =>
+  Response.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
+
 export async function POST(req: Request) {
+  try { return await handlePOST(req); }
+  catch { return Response.json({ saved: false, message: "Service temporarily unavailable." }, { status: 503, headers: { "Cache-Control": "private, no-store" } }); }
+}
+async function handlePOST(req: Request) {
   const csrf = assertSameOrigin(req);
   if (csrf) return csrf;
-  const session = await auth();
-  if (!session?.user?.id || !hasDatabase || !db)
-    return NextResponse.json({ saved: false }, { status: 401 });
-  const day = new Date().toISOString().slice(0, 10);
-  const result = await db.execute(sql`
- WITH earned AS (
- INSERT INTO daily_practice(id,"userId",day,completed,"xpEarned")
- VALUES (${crypto.randomUUID()},${session.user.id},${day},true,5)
- ON CONFLICT ("userId",day) DO UPDATE SET completed=true,"xpEarned"=5
- WHERE NOT daily_practice.completed RETURNING "userId"),
- logged AS (INSERT INTO learning_activity (id,"userId",target,action)
- SELECT ${crypto.randomUUID()},"userId",'/daily','daily' FROM earned)
- UPDATE "user" SET xp=xp+5,level=((xp+5)/100)+1,streak=streak+1
- WHERE id IN (SELECT "userId" FROM earned) RETURNING id`);
-  return NextResponse.json({ saved: true, already: !result.rows.length });
+  const uid = (await auth())?.user?.id;
+  if (!uid) return reply({ saved: false }, 401);
+  if (!db) return reply({ saved: false }, 503);
+  const limited = await limitRequest(db, uid, "daily", 40);
+  if (limited) return limited;
+  const body = await readJsonBody(req, 92000);
+  if (!body || Object.keys(body).length !== 1 || !validDailyCode(body.code))
+    return reply({ saved: false, message: "Write both a non-empty heading and a paragraph." }, 400);
+  const result = await db.execute(dailyAwardQuery(uid));
+  return reply({ saved: true, already: !result.rows.length, ...result.rows[0] });
+}
+
+export async function GET() {
+  try {
+    const uid = (await auth())?.user?.id;
+    if (!uid) return reply({ saved: false }, 401);
+    if (!db) return reply({ saved: false }, 503);
+    const limited = await limitRequest(db, uid, "daily", 40);
+    if (limited) return limited;
+    const { rows: [row] } = await db.execute(sql`SELECT EXISTS (
+      SELECT 1 FROM daily_practice WHERE "userId"=${uid} AND day=${dailyDay}::text AND completed
+    ) AS completed, ${dailyDay}::text AS day, ${streakQuery(uid)} AS streak`);
+    return reply({ saved: true, ...row });
+  } catch { return reply({ saved: false }, 503); }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { makePreview } from "@/lib/workspace";
 import { useMemo, useState } from "react";
 
 type Tab = "html" | "css" | "js";
@@ -34,14 +35,15 @@ const LESSON: Record<Tab, { title: string; kh: string; text: string }> = {
 
 export default function PlaygroundHero({ compact = false }: { compact?: boolean }) {
   const [tab, setTab] = useState<Tab>("html");
+  const [run, setRun] = useState(false);
   const [code, setCode] = useState<Record<Tab, string>>(START);
 
   const srcDoc = useMemo(() => {
     const base = "body{font-family:Familjen Grotesk,system-ui,sans-serif;margin:0;padding:32px;color:#111827}h1{font-family:Funnel Display,sans-serif;font-size:40px;letter-spacing:-.015em;margin:0 0 12px}p{color:#4b5563;font-size:17px;line-height:1.6}button{background:#E11D48;color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:800;font-size:15px}li{font-size:19px;margin:8px 0}";
-    if (tab === "html") return `<style>${base}</style>${code.html}`;
-    if (tab === "css") return `<style>${base}${code.css}</style><div class="card"><h1>Hello RienCode</h1><p>My styled page.</p></div>`;
-    return `<style>${base}</style><script>${code.js.replace(/<\/script>/gi, "")}<\/script>`;
-  }, [tab, code]);
+    const files = { html: tab === "css" ? '<div class="card"><h1>Hello RienCode</h1><p>My styled page.</p></div>' : tab === "html" ? code.html.slice(0, 15000) : "",
+      css: base + (tab === "css" ? code.css.slice(0, 15000) : ""), javascript: tab === "js" ? code.js.slice(0, 15000) : "" };
+    return makePreview(files, tab === "js" ? "javascript" : tab, tab === "js" && run);
+  }, [tab, code, run]);
 
   const lesson = LESSON[tab];
 
@@ -56,7 +58,7 @@ export default function PlaygroundHero({ compact = false }: { compact?: boolean 
 
       <div className="play-tabs" role="tablist" aria-label="Language">
         {([["html", "HTML", "/logos/html5.svg"], ["css", "CSS", "/logos/css3.svg"], ["js", "JavaScript", "/logos/javascript.svg"]] as const).map(([id, label, logo]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "active" : ""} onClick={() => setTab(id)}>
+          <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "active" : ""} onClick={() => { setRun(false); setTab(id); }}>
             <img src={logo} alt="" />{label}
           </button>
         ))}
@@ -77,10 +79,12 @@ export default function PlaygroundHero({ compact = false }: { compact?: boolean 
           <textarea
             aria-label={`${tab} code editor`}
             value={code[tab]}
+            maxLength={15000}
             spellCheck={false}
             onChange={(e) => setCode({ ...code, [tab]: e.target.value })}
           />
           <div className="play-chips">
+            {tab === "js" && <button type="button" onClick={() => setRun(!run)}>{run ? "Stop JS" : "Run JS"}</button>}
             <span>Try:</span>
             {CHIPS[tab].map((c) => (
               <button key={c.label} type="button" onClick={() => setCode({ ...code, [tab]: c.code })}>{c.label}</button>
@@ -91,7 +95,7 @@ export default function PlaygroundHero({ compact = false }: { compact?: boolean 
 
         <div className="play-preview">
           <div className="play-bar light"><span>Preview</span><b className="live-dot">LIVE</b></div>
-          <iframe title="Live preview" sandbox="allow-scripts" srcDoc={srcDoc} />
+          <iframe title="Live preview" sandbox={tab === "js" && run ? "allow-scripts" : ""} referrerPolicy="no-referrer" srcDoc={srcDoc} />
         </div>
       </div>
     </section>

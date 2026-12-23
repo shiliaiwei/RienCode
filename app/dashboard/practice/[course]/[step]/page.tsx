@@ -31,7 +31,7 @@ export default async function Lesson({
     <Practice
       sound={settings?.preferences?.sound}
       mode={settings?.preferences?.mode}
-      key={lessonId(course, i)}
+      key={session.user.id + ":" + lessonId(course, i)}
       track={t}
       drill={rows[i]}
       index={i}

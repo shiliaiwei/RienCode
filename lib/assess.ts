@@ -1,6 +1,7 @@
 import { parseHTML } from "linkedom";
 import { parse } from "acorn";
 import postcss from "postcss";
+import { checkCode } from "./code-diagnostics";
 import { foundations } from "./foundations";
 import { lessonIndex } from "./path";
 import { markupPlans, mission, first } from "./missions";
@@ -53,6 +54,9 @@ export function grade(id: string, code: string) {
           ? 2
           : 1;
     }
+    // HTML's browser error recovery must not make invalid tag syntax pass a
+    // mission. Keep the editor's checks non-blocking, but verify awards on the server.
+    if (checkCode("html", code).some(issue => issue.severity === "error")) return 0;
     const { document: doc } = parseHTML(
       "<html><head></head><body></body></html>",
     );

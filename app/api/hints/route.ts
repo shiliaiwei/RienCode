@@ -1,3 +1,4 @@
+import { limitRequest } from "@/lib/request-limit";
 import { and, eq, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
@@ -46,9 +47,15 @@ async function githubPro(uid: string) {
 }
 
 export async function GET() {
+  try { return await handleGET(); }
+  catch { return Response.json({ saved: false, message: "Service temporarily unavailable." }, { status: 503, headers: { "Cache-Control": "private, no-store" } }); }
+}
+async function handleGET() {
   const uid = (await auth())?.user?.id;
   if (!uid) return reply({}, 401);
   if (!db) return reply({}, 503);
+  const limited = await limitRequest(db, uid, "hints", 80);
+  if (limited) return limited;
   const pro = await githubPro(uid);
   const { day, resetsAt } = hintWindow();
   const [usage] = await db
@@ -62,13 +69,19 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  try { return await handlePOST(req); }
+  catch { return Response.json({ saved: false, message: "Service temporarily unavailable." }, { status: 503, headers: { "Cache-Control": "private, no-store" } }); }
+}
+async function handlePOST(req: Request) {
   const csrf = assertSameOrigin(req);
   if (csrf) return csrf;
   const uid = (await auth())?.user?.id;
   if (!uid) return reply({}, 401);
   if (!db) return reply({}, 503);
+  const limited = await limitRequest(db, uid, "hints", 80);
+  if (limited) return limited;
   const body = await readJsonBody(req, 1000);
-  const id = String(body?.lessonId ?? "");
+  const id = typeof body?.lessonId === "string" ? body.lessonId : "";
   const lesson = known.get(id);
   if (!lesson || body?.owner !== uid) return reply({}, 400);
   const pro = await githubPro(uid);

@@ -4,6 +4,8 @@ import { lessonName } from "./course-view";
 const accountPages = new Set([
   "/",
   "/dashboard",
+  "/daily",
+  "/quiz",
   "/settings",
   "/profile",
   "/courses",

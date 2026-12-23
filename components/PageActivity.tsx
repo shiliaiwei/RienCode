@@ -26,15 +26,8 @@ function Visit({ page }: { page: string }) {
       });
       return response.json();
     }
-    function checkQuiz() {
-      if (session) void record("quiz", session.owner).catch(() => {});
-    }
     if (!session) void open().catch(() => {});
-    if (page === "/quiz") window.addEventListener("riencode:quiz", checkQuiz);
-    return () => {
-      active = false;
-      window.removeEventListener("riencode:quiz", checkQuiz);
-    };
+    return () => { active = false; };
   }, [page, session]);
   return null;
 }

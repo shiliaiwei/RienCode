@@ -1,3 +1,4 @@
+import { streakQuery } from "./daily";
 import { and, desc, eq, notInArray, sql } from "drizzle-orm";
 import type { db } from "./db";
 import { activity, progress, users } from "./db/schema";
@@ -18,7 +19,7 @@ export async function readDashboard(database: Database, uid: string) {
        WHERE "userId"=${uid} AND action IN ('first','finish','claim','daily')
        AND "createdAt">=date_trunc('day', now() AT TIME ZONE 'Asia/Phnom_Penh') - interval '7 hours')`,
       level: users.level,
-      streak: users.streak,
+      streak: streakQuery(uid),
     })
     .from(users)
     .where(eq(users.id, uid))

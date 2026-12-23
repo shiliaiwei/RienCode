@@ -1,3 +1,4 @@
+import { streakQuery } from "@/lib/daily";
 import { provinceOf } from "@/lib/league";
 import Link from "next/link";
 import { cache } from "react";
@@ -30,7 +31,7 @@ const getUser = cache(async (username: string) => {
       interests: users.interests,
       level: users.level,
       xp: users.xp,
-      streak: users.streak,
+      streak: streakQuery(users.id),
     })
     .from(users)
     .where(sql`lower(${users.username})=${username.toLowerCase()}`)

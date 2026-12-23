@@ -4,7 +4,7 @@ import Link from "@/components/LearningLink";
 import { Dialog, Button } from "@cloudflare/kumo";
 import SettingsDialog from "./SettingsDialog";
 import PracticeHint from "./PracticeHint";
-import { Avatar, TrackLogo, ProgressLine } from "./LearningUI";
+import { Avatar, TrackLogo } from "./LearningUI";
 import { Theory, MissionList } from "./LessonGuide";
 import { Processor } from "./lidar/Circuit";
 import { partFor } from "@/lib/parts";
@@ -17,7 +17,10 @@ import {
   CheckCircle,
   Clock,
   CloudCheck,
-  Trophy,
+  Sparkle,
+  Code,
+  FileCode,
+  ShieldCheck,
   Play,
   Stop,
   X,
@@ -26,12 +29,13 @@ import {
   practiceAddress,
   lessonId,
   tracks,
+  catalog,
   type Track,
   type Drill,
 } from "@/lib/path";
 import { mission } from "@/lib/missions";
 import { starterFiles, filenames, type Language } from "@/lib/workspace";
-import { unlock, ambient, setSound } from "./Celebrate";
+import { unlock, setSound } from "./Celebrate";
 import { useActiveTime } from "./useActiveTime";
 import useWorkspace from "./useWorkspace";
 import CodePad from "./CodePad";
@@ -85,7 +89,7 @@ export default function Practice({
     attempts,
     xpEarned,
     reward,
-    retry,
+    retry, conflict, resolveConflict,
     notice,
     message,
     record,
@@ -96,6 +100,12 @@ export default function Practice({
     "practice",
   );
   const done = steps === 2;
+  const next = catalog(key)[index + 1];
+  const nextName = next ? lessonName(next) : "Course complete";
+  const nextHref = next ? practiceAddress(key, index + 1) : "/profile";
+  const chooseFile = (language: Language) => {
+    if (ready && tab !== language) { choose(language); record(language); setPosition("Ln 1, Col 1"); }
+  };
   const [splash, setSplash] = useState(false);
   const props = { track, drill, index };
   useEffect(() => {
@@ -112,13 +122,9 @@ export default function Practice({
     setSound(enabled);
   }, [sound, mode]);
   useEffect(() => {
-    if (muted || done) return;
-    return ambient();
-  }, [muted, done]);
-  useEffect(() => {
     if (!reward) return;
     setSplash(true);
-    const timer = setTimeout(() => setSplash(false), 2400);
+    const timer = setTimeout(() => setSplash(false), 4600);
     return () => clearTimeout(timer);
   }, [reward]);
   const feedback = notice || (failed ? "Time sync failed" : message);
@@ -134,127 +140,105 @@ export default function Practice({
       }}
     >
       <header className="ws-nav">
-        <Link
-          href={courseLink(track, index, "practice")}
-          title={track.name + " lessons"}
-          className="ws-course"
-        >
-          <TrackLogo track={track} size={23} />
-          {track.name}
+        <Link href="/" className="ws-brand" aria-label="RienCode home">
+          <img src="/logo-primary.png" width={30} height={30} alt=""/>
+          <span>RienCode</span>
         </Link>
-        <CaretRight size={13} />
-        <span className="ws-part">
-          Part {part.number} · {part.name}
-        </span>
-        <CaretRight size={13} className="ws-part" />
-        <span className="ws-title">
-          {lessonName(drill)}
-          {drill.term ? " · " + drill.term : ""}
-        </span>
-        <span className="ws-count">
-          {index + 1} / {total}
-        </span>
-        <span className="ws-timer" title="Active time this session">
-          <Clock size={17} />
-          {clock(elapsed)}
-        </span>
-        <SettingsDialog />
-        <Avatar photo={photo} />
+        <div className="ws-breadcrumb">
+          <Link href={courseLink(track, index, "practice")} title={track.name + " lessons"} className="ws-course">
+            <TrackLogo track={track} size={22}/><span>{track.name}</span>
+          </Link>
+          <CaretRight size={12} className="ws-crumb-separator" />
+          <span className="ws-title">{lessonName(drill)}</span>
+        </div>
+        <span className="ws-count" title={"Lesson " + (index + 1) + " of " + total}>{index + 1}<span> / {total}</span></span>
+        <span className="ws-timer" title="Active time this session"><Clock size={17}/>{clock(elapsed)}</span>
+        <SettingsDialog/>
+        <Avatar photo={photo}/>
       </header>
-      <section
-        className={"ws-task" + (done ? " ws-complete" : "")}
-        aria-label="Current mission"
-      >
-        <Processor language={key} />
-        <div className="ws-copy" aria-live="polite">
-          <div className="ws-label">
-            <strong>Hands-on</strong>
-            {done ? (
+      <section className={"ws-task" + (done ? " ws-complete" : "")} aria-label="Current mission">
+        <div className="ws-scan-art" aria-hidden="true">
+          <i className="ws-orbit ws-orbit-1"/><i className="ws-orbit ws-orbit-2"/><i className="ws-orbit ws-orbit-3"/>
+          <div className="ws-art-points"/>
+          <Processor language={key}/>
+          <span className="ws-scan-cross"/>
+        </div>
+        <div className="ws-copy">
+          <div className="ws-mission-top">
+            <span className="ws-stage">Part {part.number} · {part.name}</span>
+            <span className="ws-stage-dot"/>
+            <span className="ws-current-step">{done ? "Complete" : "Mission " + (steps + 1) + " of 2"}</span>
+          </div>
+          <h1 aria-live="polite">{done ? "Lesson complete" : tasks[Math.min(steps, 1)]}</h1>
+          <div className="ws-task-note">
+            {done ? <p>Both missions finished. Your progress is saved.</p> : (
               <>
-                <CheckCircle size={18} />
-                Both missions complete
+                <button type="button" className="ws-target-file" disabled={!ready} onClick={() => chooseFile(key)} title="Open the mission file"><FileCode size={16}/>{filenames[key]}</button>
+                <p>{definition}</p>
               </>
-            ) : (
-              "Mission " + (steps + 1) + " of 2"
             )}
-            <span>{done ? xpEarned + " XP earned" : "+5 XP"}</span>
           </div>
-          <h1>{done ? "Lesson complete" : tasks[steps]}</h1>
-          <p>{done ? tasks.join(" ") : definition}</p>
-        </div>
-        <div className="ws-mission-progress">
-          <div>
-            <span>
-              {attempts} {attempts === 1 ? "attempt" : "attempts"}
-            </span>
-            <strong>{steps * 50}%</strong>
-          </div>
-          <ProgressLine
-            value={steps}
-            total={2}
-            label="Mission progress"
-            hue={done ? "#43dda1" : undefined}
-          />
-        </div>
-        <div className="ws-actions">
-          <Dialog.Root>
-            <Dialog.Trigger
-              render={(p) => (
-                <button
-                  {...p}
-                  className="ws-secondary ws-notes-button"
-                  aria-label="Lesson theory"
-                  title="Lesson notes"
-                >
-                  <BookOpen size={20} aria-hidden />
-                  <span>Theory</span>
+          <div className="ws-actions">
+            <Dialog.Root>
+              <Dialog.Trigger render={p => (
+                <button {...p} className="ws-secondary ws-notes-button" aria-label="Lesson notes" title="Lesson notes">
+                  <BookOpen size={18} aria-hidden/><span>Notes</span>
                 </button>
-              )}
-            />
-            <Dialog className="rc-notes rc-settings kumo-double-dialog">
-              <div className="rc-titlebar">
-                <Dialog.Title>{lessonName(drill)}</Dialog.Title>
-                <Dialog.Close
-                  render={(p) => (
-                    <Button {...p} variant="ghost" aria-label="Close lesson">
-                      <X size={19} />
-                    </Button>
-                  )}
-                />
+              )}/>
+              <Dialog className="rc-notes rc-settings kumo-double-dialog">
+                <div className="rc-titlebar">
+                  <Dialog.Title>{lessonName(drill)}</Dialog.Title>
+                  <Dialog.Close render={p => (<Button {...p} variant="ghost" aria-label="Close lesson"><X size={19}/></Button>)}/>
+                </div>
+                <Theory {...props}/>
+                <MissionList tasks={tasks} steps={steps}/>
+              </Dialog>
+            </Dialog.Root>
+            {!done && <PracticeHint id={id} owner={owner} steps={steps}/>}
+            <span className="ws-attempts" title="Code checks in this lesson">{attempts} {attempts === 1 ? "check" : "checks"}</span>
+          </div>
+        </div>
+        <div className="ws-checkpoints">
+          <div className="ws-checkpoint-head">
+            <span>Progress</span>
+            <span><b>{xpEarned}</b> / 15 XP</span>
+          </div>
+          <div className="ws-checkpoint-track" aria-label={steps + " of 2 missions complete"}>
+            {[0,1].map(i => (
+              <div className={"ws-checkpoint" + (steps > i ? " is-earned" : steps === i ? " is-active" : "")} key={i}>
+                <div className="ws-checkpoint-line"><span/><i/></div>
+                <div className="ws-checkpoint-detail">
+                  <span>{steps > i ? <CheckCircle size={15} weight="fill"/> : <Code size={15}/>} Mission {i + 1}</span>
+                  <b>{steps > i ? "5 XP" : "+5 XP"}</b>
+                </div>
               </div>
-              <Theory {...props} />
-              <MissionList tasks={tasks} steps={steps} />
-            </Dialog>
-          </Dialog.Root>
+            ))}
+          </div>
+          <div className="ws-bonus"><Sparkle size={14}/><span>{done ? "Completion bonus earned" : "Complete both for a +5 XP bonus"}</span></div>
           {done ? (
-            <Link
-              className="ws-primary"
-              href={
-                index + 1 === total
-                  ? "/profile"
-                  : practiceAddress(key, index + 1)
-              }
-            >
-              {index + 1 === total ? "Profile" : "Next lesson"}
-              <ArrowRight size={17} />
+            <Link className="ws-next is-ready" href={nextHref}>
+              <span><small>{next ? "Next lesson" : "Course finished"}</small><strong>{next ? nextName : "View your collection"}</strong></span><ArrowRight size={20}/>
             </Link>
           ) : (
-            <PracticeHint id={id} owner={owner} steps={steps} />
+            <div className="ws-next" title={nextName}>
+              <span><small>{next ? "Up next" : "Final lesson"}</small><strong>{nextName}</strong></span><ArrowRight size={17}/>
+            </div>
           )}
         </div>
       </section>
-      {splash && (
-        <div
-          className="ws-splash"
-          role="status"
-          onClick={() => setSplash(false)}
-        >
-          <div>
-            <Trophy size={44} />
-            <h2>Lesson complete!</h2>
-            <span>+{reward} XP · Bonus included</span>
+      {splash && reward && (
+        <aside className="ws-reward-toast" role="status" aria-live="polite" key={reward.at}>
+          <div className="ws-reward-art" aria-hidden="true">
+            <i/><i/><i/><Processor language={key}/>
+            <span className="ws-reward-scan"/>
           </div>
-        </div>
+          <div className="ws-reward-info">
+            <span>{reward.levelUp ? "Level " + reward.level + " unlocked" : reward.complete ? "Lesson complete" : "Mission complete"}</span>
+            <strong>+{reward.xp} <small>XP</small></strong>
+            <p>{reward.complete ? (next ? "Next: " + nextName : "Course complete") : "One mission closer."}</p>
+          </div>
+          <button type="button" title="Dismiss reward" aria-label="Dismiss reward" onClick={() => setSplash(false)}><X size={17}/></button>
+        </aside>
       )}
       <WorkspacePreview
         files={ready ? files : initial}
@@ -271,11 +255,7 @@ export default function Practice({
                 title={filenames[t.key]}
                 disabled={!ready}
                 onClick={() => {
-                  if (tab !== t.key) {
-                    choose(t.key);
-                    record(t.key);
-                    setPosition("Ln 1, Col 1");
-                  }
+                  chooseFile(t.key);
                 }}
               >
                 <img
@@ -354,12 +334,13 @@ export default function Practice({
         <span role="status" className={notice || failed ? "ws-warning" : ""}>
           {feedback || (
             <>
-              <span className="ws-dot" />
-              Auto-check · {filenames[key]}
+              <ShieldCheck size={16}/>
+              Isolated preview · Auto-check on
             </>
           )}
         </span>
-        {sync === "Local only" && (
+        {conflict && <div className="ws-conflict-actions"><button onClick={() => void resolveConflict(true)}>Keep my draft</button><button onClick={() => void resolveConflict(false)}>Load saved draft</button></div>}
+        {sync === "Local only" && !conflict && (
           <button
             onClick={() => {
               if (notice.startsWith("Changes")) retry();
@@ -369,7 +350,7 @@ export default function Practice({
             Retry sync
           </button>
         )}
-        <span className="ws-total">{xpEarned} XP earned</span>
+        <span className="ws-total">{done ? "2 / 2 missions" : steps + " / 2 missions"}</span>
       </footer>
     </main>
   );

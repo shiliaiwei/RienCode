@@ -36,7 +36,7 @@ export const verificationTokens = pgTable("verificationToken", {
   identifier: text("identifier").notNull(), token: text("token").notNull(), expires: timestamp("expires", { mode: "date" }).notNull(),
 }, (t) => [primaryKey({ columns: [t.identifier, t.token] })]);
 export const progress = pgTable("progress", {
-  files: jsonb("files").$type<{html:string;css:string;javascript:string}>(), draftAt: timestamp("draftAt"),
+  files: jsonb("files").$type<{html:string;css:string;javascript:string}>(), draftAt: timestamp("draftAt"), draftRevision: integer("draftRevision").notNull().default(0), draftWriteId: text("draftWriteId"),
   readingSeconds: integer("readingSeconds").notNull().default(0), practiceSeconds: integer("practiceSeconds").notNull().default(0), timedAt: timestamp("timedAt"),
   steps: integer("steps").notNull().default(0), claimedAt: timestamp("claimedAt"),
   views: integer("views").notNull().default(0), attempts: integer("attempts").notNull().default(0), hints: integer("hints").notNull().default(0), runs: integer("runs").notNull().default(0), startedAt: timestamp("startedAt"), completedAt: timestamp("completedAt"),
@@ -85,3 +85,9 @@ export const loginLimits = pgTable("login_limit", {
   attempts: integer("attempts").notNull(),
   expires: timestamp("expires").notNull(),
 }, (t) => [index("login_expiration").on(t.expires)]);
+
+export const activityClock = pgTable("activity_clock", {
+  userId: text("userId").primaryKey().references(() => users.id, {onDelete:"cascade"}),
+  lastAt: timestamp("lastAt").notNull(),
+  credit: integer("credit").notNull().default(0),
+});

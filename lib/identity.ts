@@ -5,6 +5,8 @@ export const reservedUsernames = [
   "daily",
   "dashboard",
   "leaderboard",
+  "legal",
+  "_next",
   "learn",
   "login",
   "profile",

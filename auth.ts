@@ -48,6 +48,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   // and trustHost:false makes every /api/auth/* route return
   // "There is a problem with the server configuration" (2026-12-23).
   trustHost: true,
+  logger: { error(error) { console.error("Authentication failed:", error.name); } },
   events: {
     // Auth.js links the account once. Use the current authorization if GitHub
     // issues a fresh token on a later sign-in.
@@ -98,6 +99,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   callbacks: {
+    signIn() { return !!db; },
     redirect({ url, baseUrl }) {
       try {
         const dest = new URL(url, baseUrl);
@@ -106,11 +108,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       } catch {}
       return baseUrl;
     },
-    session({ session, user, token }) {
+    session({ session, user }) {
       // Never forward the database session token or private user columns.
       return {
         expires: session.expires,
-        user: { id: user?.id ?? token?.sub ?? "", image: user?.image ?? null },
+        user: { id: db ? user?.id ?? "" : "", image: db ? user?.image ?? null : null },
       };
     },
   },

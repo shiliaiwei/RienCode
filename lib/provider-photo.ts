@@ -13,7 +13,13 @@ export function signInPhoto(
       : provider === "github"
         ? profile?.avatar_url
         : null;
-  if (typeof url !== "string" || !url.startsWith("https://")) return null;
+  if (typeof url !== "string" || url.length > 2048) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port ||
+        (provider === "google" ? !parsed.hostname.endsWith(".googleusercontent.com") :
+         provider === "github" ? parsed.hostname !== "avatars.githubusercontent.com" : true)) return null;
+  } catch { return null; }
   return {
     providerImage: url,
     photoProvider: provider,

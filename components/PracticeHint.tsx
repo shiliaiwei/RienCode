@@ -28,6 +28,7 @@ export default function PracticeHint({
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    const requestGeneration = generation;
     async function refresh() {
       const n = ++generation.current;
       try {
@@ -42,7 +43,7 @@ export default function PracticeHint({
     void refresh();
     window.addEventListener("focus", refresh);
     return () => {
-      generation.current++;
+      requestGeneration.current++;
       window.removeEventListener("focus", refresh);
     };
   }, [owner, day]);

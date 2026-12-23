@@ -81,7 +81,7 @@ export default function Syllabus({
             values[id] = "Viewed";
           if (
             owner &&
-            localStorage.getItem("riencode:workspace:" + owner + ":" + id)
+            (sessionStorage.getItem("riencode:workspace:" + owner + ":" + id) || localStorage.getItem("riencode:workspace:" + owner + ":" + id))
           )
             values[id] = "Draft";
         }

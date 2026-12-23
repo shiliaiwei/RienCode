@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { makePreview } from "@/lib/workspace";
 import { useEffect, useState } from "react";
 import { Badge, Button, LayerCard, Text } from "@cloudflare/kumo";
 import { groups, lesson } from "@/lib/lessons";
@@ -82,7 +83,7 @@ export default function LearnScreen() {
             <span className="flex-1" />
             <Button variant="secondary" size="sm">Next lesson<CaretRight size={16} /></Button>
           </div>
-          <div className="min-h-0 flex-1"><iframe title="preview" sandbox="allow-scripts" srcDoc={code} /></div>
+          <div className="min-h-0 flex-1"><iframe title="preview" sandbox="" referrerPolicy="no-referrer" srcDoc={makePreview({ html: code, css: "", javascript: "" }, "html", false)} /></div>
         </LayerCard>
       </div>
     </KumoShell>
