@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { eq, and, sql, desc, getTableColumns } from "drizzle-orm";
+import { eq, and, sql, desc, getTableColumns, notInArray } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { progress, activity, users } from "@/lib/db/schema";
@@ -27,7 +27,7 @@ export async function GET(req: Request) {
       { headers },
     );
   }
-  const { files, savedCode, ...summary } = getTableColumns(progress);
+  const { files, savedCode, claimedAt, ...summary } = getTableColumns(progress);
   const rows = await db
     .select(summary)
     .from(progress)
@@ -42,7 +42,12 @@ export async function GET(req: Request) {
           createdAt: activity.createdAt,
         })
         .from(activity)
-        .where(eq(activity.userId, uid))
+        .where(
+          and(
+            eq(activity.userId, uid),
+            notInArray(activity.action, ["claim", "daily"]),
+          ),
+        )
         .orderBy(desc(activity.createdAt))
         .limit(60)
     : [];

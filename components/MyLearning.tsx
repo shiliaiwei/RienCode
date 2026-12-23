@@ -22,7 +22,6 @@ type Row = {
   steps: number;
   readingSeconds: number;
   practiceSeconds: number;
-  claimedAt: string | null;
   lessonId: string;
   updatedAt: string;
   completed: boolean;

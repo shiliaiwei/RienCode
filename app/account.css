@@ -451,6 +451,11 @@
   border-radius: 15px;
   min-width: 0;
 }
+.rc-settings-grid > .rc-privacy {
+  grid-column: 1 / -1;
+  gap: 12px;
+  scroll-margin-top: 16px;
+}
 .rc-settings-grid > section > label,
 .rc-settings-grid > section > div {
   font-size: 14px;

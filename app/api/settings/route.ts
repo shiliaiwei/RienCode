@@ -8,9 +8,17 @@ export async function GET() {
   const uid = (await auth())?.user?.id;
   if (!uid) return NextResponse.json({ saved: false }, { status: 401 });
   if (!db) return NextResponse.json({ saved: false }, { status: 503 });
-  const { name, username, xp, level } = users;
+  const { name, username, xp, level, isPublic, showCollection } = users;
   const [account] = await db
-    .select({ name, username, xp, level, provider: accounts.provider })
+    .select({
+      name,
+      username,
+      xp,
+      level,
+      isPublic,
+      showCollection,
+      provider: accounts.provider,
+    })
     .from(users)
     .leftJoin(accounts, eq(users.id, accounts.userId))
     .where(eq(users.id, uid))
@@ -54,7 +62,12 @@ export async function POST(req: Request) {
       patch[k] = v || null;
     }
   }
-  if (typeof body.isPublic === "boolean") patch.isPublic = body.isPublic;
+  for (const key of ["isPublic", "showCollection"] as const) {
+    if (!Object.hasOwn(body, key)) continue;
+    if (typeof body[key] !== "boolean")
+      return NextResponse.json({ saved: false }, { status: 400 });
+    patch[key] = body[key];
+  }
   if (
     typeof patch.username === "string" &&
     patch.username &&

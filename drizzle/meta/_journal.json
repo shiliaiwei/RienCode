@@ -43,6 +43,13 @@
       "when": 1797956981132,
       "tag": "0005_daily_hints_and_bonus",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798000874452,
+      "tag": "0006_collection_privacy",
+      "breakpoints": true
     }
   ]
 }

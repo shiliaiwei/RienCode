@@ -18,16 +18,20 @@ import TrackProgress from "./TrackProgress";
 import { TrackLogo } from "./LearningUI";
 import { levelTier } from "@/lib/league";
 import ProfileUnlocks from "./ProfileUnlocks";
-import AchievementSystem, { BadgeArt } from "./AchievementSystem";
+import ProfileActivity from "./ProfileActivity";
+import {
+  sharesCollection,
+  type Collection,
+  type Visibility,
+} from "@/lib/collection";
 import { address, lessonIndex, tracks } from "@/lib/path";
 import { lessonName } from "@/lib/course-view";
-export type ProfileData = {
+export type ProfileData = Visibility & {
   owner: string;
   siteSeconds: number;
   league: { alias: string; city: string; school: string };
   name: string;
   image: string;
-  provider: string;
   xp: number;
   level: number;
   streak: number;
@@ -40,8 +44,7 @@ export type ProfileData = {
   skills: string;
   toolstack: string;
   certifications: string;
-  isPublic: boolean;
-  badges: { name: string; description: string }[];
+  collection: Collection;
   activity: import("@/lib/profile-activity").ActivitySeries;
   history: {
     seconds: number;
@@ -66,16 +69,10 @@ const fields = [
   ["socials", "Social links", 500],
   ["certifications", "Certifications", 500],
 ] as const;
-const tabs = [
-  "Overview",
-  "About",
-  "Rewards",
-  "Badges",
-  "Saved courses",
-] as const;
+const tabs = ["Overview", "Collection", "About", "Saved courses"] as const;
 export default function ProfileClient({ data }: { data: ProfileData }) {
   const [tab, pick] = useState<(typeof tabs)[number]>("Overview");
-  const [isPublic, publish] = useState(data.isPublic);
+  const { isPublic } = data;
   const [editing, edit] = useState(false),
     [msg, notify] = useState(""),
     [saving, busy] = useState(false);
@@ -110,7 +107,6 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
         return;
       }
       if (!res.ok) throw Error();
-      if (typeof patch.isPublic === "boolean") publish(patch.isPublic);
       edit(false);
       notify("Profile saved.");
       window.dispatchEvent(new Event("riencode:account"));
@@ -122,8 +118,6 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
     }
   }
   const current = levelTier(data.level);
-  // Preserve the existing 35-day window for badge metrics.
-  const badgeDays = data.activity.days.slice(-35);
   return (
     <div className="rc-account">
       <header className="rc-profile rc-panel">
@@ -142,7 +136,18 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
             <h1>{data.name || data.username}</h1>
             <LevelPin level={data.level} />
           </div>
-          {data.username && <span>@{data.username}</span>}
+          {data.username &&
+            (isPublic ? (
+              <Link
+                className="rc-text-link"
+                href={"/" + data.username}
+                title="View public profile"
+              >
+                @{data.username}
+              </Link>
+            ) : (
+              <span>@{data.username}</span>
+            ))}
           {data.location && (
             <span className="rc-row">
               <MapPin size={15} />
@@ -226,12 +231,18 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
             title={
               isPublic
                 ? "Hide from leaderboard"
-                : "Show my username and scores on the leaderboard"
+                : data.showCollection
+                  ? "Publish my profile, collection and leaderboard scores"
+                  : "Show my username and scores on the leaderboard"
             }
             onClick={() => save({ isPublic: !isPublic })}
           >
             {isPublic ? <LockSimple size={16} /> : <Globe size={16} />}
-            {isPublic ? "Make private" : "Make public"}
+            {isPublic
+              ? "Make private"
+              : data.showCollection
+                ? "Publish with collection"
+                : "Make public"}
           </Button>
         </div>
       </header>
@@ -244,13 +255,32 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
             </button>
           ))}
         </div>
-        <span className="rc-visibility">
-          {isPublic ? "Public on leaderboard" : "Private profile"}
-        </span>
+        {tab === "Collection" ? (
+          <Link
+            href="/settings#privacy"
+            className="rc-row"
+            title="Collection privacy settings"
+          >
+            {sharesCollection(data) ? (
+              <Globe size={16} />
+            ) : (
+              <LockSimple size={16} />
+            )}
+            {sharesCollection(data)
+              ? "Public collection"
+              : "Private collection"}
+          </Link>
+        ) : (
+          <span className="rc-visibility">
+            {isPublic ? "Public on leaderboard" : "Private profile"}
+          </span>
+        )}
       </div>
       {tab === "Overview" && (
         <>
-          <ProfileUnlocks data={data} viewAll={() => pick("Rewards")} />
+          <div className="pu-board">
+            <ProfileActivity data={data} />
+          </div>
           <h2>Course progress</h2>
           <TrackProgress done={data.courseDone} />
           <RewardsPanel data={data} />
@@ -302,42 +332,7 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
           </button>
         </section>
       )}
-      {tab === "Rewards" && <ProfileUnlocks data={data} collection />}
-      {tab === "Badges" && (
-        <div className="mt-6 grid gap-8">
-          <AchievementSystem
-            metrics={{
-              xp: data.xp,
-              level: data.level,
-              streak: data.streak,
-              lessons: data.lessonsDone,
-              daily: badgeDays.filter((d) => d.xp > 0).length,
-              badges: data.badges.length,
-              dailyPeak: Math.max(0, ...badgeDays.map((d) => d.xp)),
-              claims:
-                data.history.filter((h) => h.claimed).length +
-                data.badges.length,
-            }}
-          />
-          {data.badges.length > 0 && (
-            <div className="rc-topic-grid">
-              {data.badges.map((b) => (
-                <section key={b.name} className="rc-panel rc-path">
-                  <BadgeArt
-                    color="#FFD700"
-                    deep="#7A5B00"
-                    kind="crown"
-                    label={b.name}
-                    size={92}
-                  />
-                  <h2>{b.name}</h2>
-                  <span>{b.description}</span>
-                </section>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      {tab === "Collection" && <ProfileUnlocks data={data} />}
       {tab === "Saved courses" && (
         <div className="rc-paths">
           {[...tracks]

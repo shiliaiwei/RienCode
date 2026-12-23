@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Input, Switch } from "@cloudflare/kumo";
 import { ArrowUpRight, Check, SignOut } from "@phosphor-icons/react";
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { LoadingLine } from "./LearningUI";
+import type { Visibility } from "@/lib/collection";
 
 export default function SettingsForm() {
   const [name, setName] = useState(""),
@@ -16,10 +17,20 @@ export default function SettingsForm() {
     [sound, setSound] = useState(true);
   const [lang, setLang] = useState("en"),
     [goal, setGoal] = useState("10");
+  const privacySection = useRef<HTMLElement>(null);
+  const [privacy, setPrivacy] = useState<Visibility>({
+    isPublic: false,
+    showCollection: false,
+  });
+  const [savedPrivacy, setSavedPrivacy] = useState(privacy);
   const [msg, say] = useState(""),
     [ready, loaded] = useState(false),
     [saving, busy] = useState(false);
   const router = useRouter();
+  useEffect(() => {
+    if (ready && window.location.hash === "#privacy")
+      privacySection.current?.focus();
+  }, [ready]);
   useEffect(() => {
     let active = true;
     async function load() {
@@ -35,6 +46,12 @@ export default function SettingsForm() {
       setName(account.name ?? "");
       setUsername(account.username ?? "");
       setProvider(account.provider ?? "");
+      const visibility = {
+        isPublic: account.isPublic === true,
+        showCollection: account.showCollection === true,
+      };
+      setPrivacy(visibility);
+      setSavedPrivacy(visibility);
       try {
         const prefs = JSON.parse(
           localStorage.getItem("riencode:settings") || "{}",
@@ -59,7 +76,17 @@ export default function SettingsForm() {
       const res = await fetch("/api/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, username }),
+        // Saving device preferences must not republish a profile hidden elsewhere.
+        body: JSON.stringify({
+          name,
+          username,
+          ...(privacy.isPublic !== savedPrivacy.isPublic && {
+            isPublic: privacy.isPublic,
+          }),
+          ...(privacy.showCollection !== savedPrivacy.showCollection && {
+            showCollection: privacy.showCollection,
+          }),
+        }),
       });
       if (res.status === 409) {
         say("That username is already taken.");
@@ -69,6 +96,7 @@ export default function SettingsForm() {
         say("Could not save. Check your username and sign-in.");
         return;
       }
+      setSavedPrivacy(privacy);
       document.documentElement.dataset.mode = dark ? "dark" : "light";
       window.dispatchEvent(new Event("riencode:account"));
       try {
@@ -216,6 +244,37 @@ export default function SettingsForm() {
             checked={notify}
             onCheckedChange={setNotify}
           />
+        </section>
+        <section
+          className="rc-privacy"
+          aria-label="Privacy"
+          ref={privacySection}
+          tabIndex={-1}
+        >
+          <h2>Privacy</h2>
+          <Switch
+            label="Public profile and leaderboard"
+            checked={privacy.isPublic}
+            disabled={saving}
+            onCheckedChange={(isPublic) => setPrivacy({ ...privacy, isPublic })}
+          />
+          <Switch
+            label="Show collection on public profile"
+            checked={privacy.showCollection}
+            disabled={saving}
+            onCheckedChange={(showCollection) =>
+              setPrivacy({ ...privacy, showCollection })
+            }
+          />
+          <small aria-live="polite">
+            {!privacy.isPublic
+              ? privacy.showCollection
+                ? "Your collection will be visible when you make your profile public."
+                : "Your profile and collection are private."
+              : privacy.showCollection
+                ? "Visitors can see earned rewards, badges and awards."
+                : "Only you can see your collection."}
+          </small>
         </section>
       </div>
       <div className="rc-form-actions">

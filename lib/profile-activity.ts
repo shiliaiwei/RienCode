@@ -22,6 +22,7 @@ export type ActivitySeries = {
   days: Bucket[];
   hours: Bucket[];
   xpDays: number;
+  dailyPeak: number;
 };
 export type Aggregate = {
   kind: string;
@@ -47,10 +48,12 @@ export function activitySeries(
     empty(monday + i * DAY),
   );
   const hours = Array.from({ length: 24 }, (_, i) => empty(start + i * HOUR));
-  let xpDays = 0;
+  let xpDays = 0,
+    dailyPeak = 0;
   for (const row of rows) {
     if (row.kind === "lifetime") {
       xpDays = Number(row.slot);
+      dailyPeak = Number(row.xp);
       continue;
     }
     const bucket = (row.kind === "hour" ? hours : days)[Number(row.slot)];
@@ -60,7 +63,7 @@ export function activitySeries(
     bucket.missions += Number(row.missions);
     bucket.actions += Number(row.actions);
   }
-  return { asOf, days, hours, xpDays };
+  return { asOf, days, hours, xpDays, dailyPeak };
 }
 export function clock(at: number) {
   return new Date(at + zone).toISOString().slice(11, 16);

@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "showCollection" boolean DEFAULT false NOT NULL;

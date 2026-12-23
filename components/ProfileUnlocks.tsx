@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, CheckCircle, LockSimple, X } from "@phosphor-icons/react";
-import { profileUnlocks, type Unlock } from "@/lib/unlocks";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, X } from "@phosphor-icons/react";
+import type { Unlock } from "@/lib/unlocks";
+import { filterCollection, type CollectionFilter } from "@/lib/collection";
 import type { ProfileData } from "./ProfileClient";
-import ProfileActivity from "./ProfileActivity";
+import CollectionItems, { PersonalRecords } from "./AchievementSystem";
 import { RewardArt, SaveArtwork } from "./RewardArt";
-import "./profile-unlocks.css";
 
 const definitions: Record<string, string> = {
   first: "A bootloader starts the operating system when a computer powers on.",
@@ -35,7 +35,7 @@ const definitions: Record<string, string> = {
   flame:
     "Hot reload applies code changes to a running app while preserving state where possible.",
 };
-const filters = ["All", "Unlocked", "Locked"] as const;
+const filters = ["Unlocked", "Locked", "All"] as const;
 
 function Detail({ item, close }: { item: Unlock; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -114,122 +114,78 @@ function Contours() {
   );
 }
 
-export default function ProfileUnlocks({
-  data,
-  collection = false,
-  viewAll,
-}: {
-  data: ProfileData;
-  collection?: boolean;
-  viewAll?: () => void;
-}) {
-  const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+export default function ProfileUnlocks({ data }: { data: ProfileData }) {
+  const [filter, setFilter] = useState<CollectionFilter>("Unlocked");
   const [selectedId, select] = useState<string | null>(null);
-  const { list, earned, closest } = useMemo(
-    () => profileUnlocks(data.history, data.xp, data.activity.xpDays),
-    [data.history, data.xp, data.activity.xpDays],
+  const items = filterCollection(data.collection, filter);
+  const selected = items.rewards.find((r) => r.id === selectedId);
+  const closest = items.rewards
+    .filter((r) => !r.earned)
+    .sort((a, b) => b.current / b.target - a.current / a.target)[0];
+  const count = Object.values(items).reduce(
+    (sum, group) => sum + group.length,
+    0,
   );
-  const selected = list.find((a) => a.id === selectedId);
-  const shown = collection
-    ? list.filter(
-        (a) => filter === "All" || a.earned === (filter === "Unlocked"),
-      )
-    : [
-        ...list.filter((a) => a.earned).slice(-4),
-        ...list
-          .filter((a) => !a.earned && a !== closest)
-          .sort((a, b) => b.current / b.target - a.current / a.target),
-      ].slice(0, 4);
   return (
     <div className="pu-board">
-      {!collection && <ProfileActivity data={data} />}
       <div className="pu-row">
         <h2>
-          Rewards{" "}
-          <span>
-            {earned} / {list.length}
-          </span>
+          Collection <span aria-live="polite">{count}</span>
         </h2>
-        {!collection ? (
-          <button className="pu-view" onClick={viewAll}>
-            View all <ArrowRight />
-          </button>
-        ) : (
-          <div className="pu-choice">
-            {filters.map((name) => (
-              <button
-                key={name}
-                aria-pressed={name === filter}
-                onClick={() => setFilter(name)}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="pu-choice" role="group" aria-label="Filter collection">
+          {filters.map((name) => (
+            <button
+              key={name}
+              aria-pressed={name === filter}
+              onClick={() => setFilter(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
       </div>
-      {!collection && (
+      {closest && (
         <button
           type="button"
           className="pu-next"
-          onClick={() => (closest ? select(closest.id) : viewAll?.())}
+          onClick={() => select(closest.id)}
         >
           <Contours />
-          <RewardArt id={closest?.id ?? "all"} />
+          <RewardArt id={closest.id} />
           <span className="pu-next-label">
-            <small>{closest ? "Next unlock" : "All rewards unlocked"}</small>
-            <b>{closest?.name ?? "Collection complete"}</b>
-            <span>{closest?.goal ?? "View your collection"}</span>
+            <small>Next unlock</small>
+            <b>{closest.name}</b>
+            <span>{closest.goal}</span>
           </span>
-          {closest && (
-            <span className="pu-count">
-              {closest.current} / {closest.target}
-              <progress
-                value={closest.current}
-                max={closest.target}
-                aria-label={closest.name}
-              />
-            </span>
-          )}
+          <span className="pu-count">
+            {closest.current} / {closest.target}
+            <progress
+              value={closest.current}
+              max={closest.target}
+              aria-label={closest.name}
+            />
+          </span>
           <ArrowRight size={19} />
         </button>
       )}
-      <div className="pu-grid">
-        {shown.map((a) => (
-          <button
-            className="pu-tile"
-            key={a.id}
-            data-earned={a.earned}
-            onClick={() => select(a.id)}
-          >
-            {a.earned ? (
-              <CheckCircle size={19} weight="fill" />
-            ) : (
-              <LockSimple size={17} weight="fill" />
-            )}
-            <RewardArt id={a.id} />
-            <b>{a.name}</b>
-            <small>
-              {a.earned
-                ? "Unlocked"
-                : "Locked · " +
-                  a.current +
-                  " / " +
-                  a.target +
-                  (a.id === "xp" ? " XP" : "")}
-            </small>
-            <progress value={a.current} max={a.target} aria-label={a.name} />
-          </button>
-        ))}
-      </div>
-      {!shown.length && (
+      {count > 0 ? (
+        <CollectionItems items={items} onSelect={select} />
+      ) : (
         <p>
-          {filter === "Unlocked"
-            ? "Complete a hands-on lesson to unlock Bootloader."
-            : "Every reward is unlocked."}
+          {filter === "Locked"
+            ? "Every reward is unlocked."
+            : "No rewards yet."}
         </p>
       )}
       {selected && <Detail item={selected} close={() => select(null)} />}
+      <PersonalRecords
+        metrics={{
+          level: data.level,
+          xp: data.xp,
+          streak: data.streak,
+          lessons: data.lessonsDone,
+        }}
+      />
     </div>
   );
 }
