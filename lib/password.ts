@@ -46,14 +46,51 @@ export function attemptQuery(bucket: string) {
  expires=CASE WHEN login_limit.expires<=now() THEN excluded.expires ELSE login_limit.expires END
  RETURNING attempts`;
 }
-export async function allowed(database: Database, key: string, limit: number) {
+export function attemptBucket(key: string) {
   const secret = process.env.AUTH_SECRET;
-  if (!secret) return false;
-  const bucket = createHmac("sha256", secret).update(key).digest("hex");
+  if (!secret) return null;
+  return createHmac("sha256", secret).update(key).digest("hex");
+}
+export async function allowed(database: Database, key: string, limit: number) {
+  const bucket = attemptBucket(key);
+  if (!bucket) return false;
   const result = await database.execute(attemptQuery(bucket));
   if (Math.random() < 0.02)
     await database.execute(sql`DELETE FROM login_limit WHERE expires<now()`);
   return Number(result.rows[0].attempts) <= limit;
+}
+// Login limits count failures only. Counting every attempt locked out
+// learners who typed their provider password here a few times, then set a
+// RienCode password and still could not sign in (2026-12-23).
+export function blockedQuery(bucket: string) {
+  return sql`SELECT attempts FROM login_limit
+ WHERE bucket=${bucket} AND expires>now()`;
+}
+export async function loginBlocked(
+  database: Database,
+  key: string,
+  limit: number,
+) {
+  const bucket = attemptBucket(key);
+  if (!bucket) return true;
+  const result = await database.execute(blockedQuery(bucket));
+  return Number(result.rows[0]?.attempts ?? 0) >= limit;
+}
+export async function recordLoginFailure(database: Database, key: string) {
+  const bucket = attemptBucket(key);
+  if (bucket) await database.execute(attemptQuery(bucket));
+}
+export function clearQuery(bucket: string) {
+  return sql`DELETE FROM login_limit WHERE bucket=${bucket}`;
+}
+export async function clearLoginFailures(
+  database: Database,
+  keys: string[],
+) {
+  for (const key of keys) {
+    const bucket = attemptBucket(key);
+    if (bucket) await database.execute(clearQuery(bucket));
+  }
 }
 
 // Lock the credential while issuing a session. A concurrent password change

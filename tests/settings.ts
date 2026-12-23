@@ -16,7 +16,9 @@ import {
 } from "../lib/settings";
 import {
   attemptQuery,
+  blockedQuery,
   changePasswordQuery,
+  clearQuery,
   encodePassword,
   loginQuery,
   matchesPassword,
@@ -177,6 +179,23 @@ async function test() {
     assert.equal(
       (await client.execute(attemptQuery("bucket"))).rows[0].attempts,
       1,
+    );
+    // Failure-only login limits: peek sees recorded failures, an expired
+    // bucket does not block, and success clears the bucket.
+    assert.equal(
+      (await client.execute(blockedQuery("bucket"))).rows[0].attempts,
+      1,
+    );
+    await db.exec("UPDATE login_limit SET expires=now()-interval '1 minute'");
+    assert.equal(
+      (await client.execute(blockedQuery("bucket"))).rows.length,
+      0,
+    );
+    await client.execute(attemptQuery("bucket"));
+    await client.execute(clearQuery("bucket"));
+    assert.equal(
+      (await client.execute(blockedQuery("bucket"))).rows.length,
+      0,
     );
   } finally {
     await db.close();

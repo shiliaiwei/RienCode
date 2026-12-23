@@ -117,6 +117,10 @@
 .rc-sign-in .email-login button:hover {
   background: #0080f0;
 }
+.email-login small {
+  font-size: 13px;
+  color: var(--rc-mute);
+}
 .login-divider {
   display: flex;
   align-items: center;

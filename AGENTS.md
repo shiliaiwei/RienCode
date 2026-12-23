@@ -1,3 +1,6 @@
+## 2026-12-23 email password login (user)
+- Email login uses a RienCode password set in Settings after a fresh verified Google/GitHub sign-in (15-128 chars), never the provider password. Login page says so and the 401 message sends first-time users to provider sign-in then Settings. Login limits count failures only and clear on success. A stored credential is the proof at login; do not re-require emailVerified there. Provider sign-in refreshes emailVerified by user id (stored email casing must not block it).
+
 ## Primary design and learning rules
 
 Read [.agents/skills/lidar-wireframe/SKILL.md](.agents/skills/lidar-wireframe/SKILL.md) first for all visual work. It is the primary project design skill and supersedes conflicting historical visual notes below. Use the first-person hands and laptop scene without a table, cyan point clouds, fine white geometry, sparse lime accents, three interactive course cards, an isolated live playground and a contour footer.

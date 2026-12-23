@@ -26,7 +26,7 @@ export default function PasswordLogin({ target }: { target: string }) {
             response.status === 429
               ? "Too many attempts. Try again in 15 minutes."
               : response.status === 401
-                ? "Check your email and password or use Google or GitHub."
+                ? "Wrong email or RienCode password. No password yet? Continue with Google or GitHub, then set one in Settings."
                 : "Sign-in unavailable. Try again later.",
           );
         } catch {
@@ -56,6 +56,10 @@ export default function PasswordLogin({ target }: { target: string }) {
           maxLength={128}
         />
       </label>
+      <small>
+        RienCode password only, set in Settings after Google or GitHub
+        sign-in.
+      </small>
       {message && <p role="alert">{message}</p>}
       <Button type="submit" variant="primary" disabled={busy}>
         {busy ? "Signing in…" : "Sign in"}

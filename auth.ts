@@ -65,11 +65,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               (await verifiedGithubEmail(account.access_token, email).catch(
                 () => false,
               ));
+        // Match by id only: the verified provider email was already
+        // compared lowercased above, and a stored email with different
+        // casing must not block the refresh that lets the learner set a
+        // RienCode password in Settings.
         if (verified)
           await db
             .update(users)
             .set({ emailVerified: new Date() })
-            .where(and(eq(users.id, user.id), eq(users.email, user.email)));
+            .where(eq(users.id, user.id));
       }
       if (
         db &&
