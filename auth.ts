@@ -19,7 +19,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: hasDatabase ? "database" : "jwt" },
   providers: [Google, GitHub],
   pages: { signIn: "/login" },
-  trustHost: process.env.AUTH_TRUST_HOST === "true",
+  // Host is validated by Vercel domain routing (apex 307 to www).
+  // Never gate this on AUTH_TRUST_HOST: that env is not set in Vercel,
+  // and trustHost:false makes every /api/auth/* route return
+  // "There is a problem with the server configuration" (2026-12-23).
+  trustHost: true,
   events: {
     // Auth.js links the account once. Use the current authorization if GitHub
     // issues a fresh token on a later sign-in.

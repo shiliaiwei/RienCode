@@ -5,7 +5,7 @@ Read [.agents/skills/lidar-wireframe/SKILL.md](.agents/skills/lidar-wireframe/SK
 Use [.agents/skills/riencode-learning/SKILL.md](.agents/skills/riencode-learning/SKILL.md) for the learning journey. Keep course outlines and theory public. The homepage example is local and unsaved. Require server authentication for graded practice, keep the selected destination through sign-in and preserve personal progress. Follow [.agents/skills/security-holes/SKILL.md](.agents/skills/security-holes/SKILL.md) for security.
 
 ## 2026-12-23 ICT lexicon labels (user)
-- Labels use ICT computer programming tech stack lexicon terms only, single term per label, no duplicate words across labels on a screen (Score/Rewards/Peak/Streak, XP/Unlocks/Users). Settings guest redirects to sign in. Auth trustHost only via AUTH_TRUST_HOST=true env (local), Vercel host trusted automatically.
+- Labels use ICT computer programming tech stack lexicon terms only, single term per label, no duplicate words across labels on a screen (Score/Rewards/Peak/Streak, XP/Unlocks/Users). Settings guest redirects to sign in. Auth `trustHost: true` in code always (2026-12-23 fix): gating it on AUTH_TRUST_HOST broke production because that env is not set in Vercel, every /api/auth/* route returned server configuration error. Never re-gate trustHost on an env var.
 
 ## 2026-12-23 leaderboard game style (user)
 - Original inspired style only: Top 3 podium, colorful game track cards with icon hover, power radar, unlocked reward vault animation. Real DB/public profiles only, no demo names/numbers, no shadow. Local commit after work, no push unless commanded.
