@@ -1,0 +1,78 @@
+/* Courses + course outline: primary LiDAR survey on Kumo shell/controls. */
+.rc-stage:has(.rc-courses){background:radial-gradient(ellipse at 72% -10%,rgba(0,213,200,.13),transparent 55%),repeating-radial-gradient(circle at 84% 4%,transparent 0 42px,rgba(100,217,221,.055) 43px 44px,transparent 45px 88px),#000}
+.rc-courses{color:#eef6fa}
+.rc-courses-hero{position:relative;overflow:hidden;align-items:flex-end;gap:24px;padding:clamp(26px,4vw,46px);border:1px solid #22343f;outline:1px solid rgba(100,217,221,.28);outline-offset:3px;border-radius:22px;background:linear-gradient(90deg,rgba(0,0,0,.92) 20%,rgba(3,14,20,.55)),url("/lidar-terrain.webp") center 58%/cover no-repeat}
+.rc-courses-hero h1{font-size:clamp(48px,6vw,84px);line-height:.98;color:#f9ffff}
+.rc-courses-hero p{margin-top:14px;color:#adc1c1;font-size:clamp(17px,1.6vw,21px)}
+.rc-courses-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.rc-courses-meta span{border:1px solid #2b4654;border-radius:999px;padding:7px 13px;background:rgba(5,18,24,.78);color:#c9e7e8;font-size:14px;font-weight:650}
+.rc-courses .rc-segment{background:rgba(5,18,24,.88);border-color:#2b4654;outline:1px solid rgba(100,217,221,.22);outline-offset:3px;border-radius:13px;padding:5px}
+.rc-courses .rc-segment button{min-height:40px;padding:8px 16px;border-radius:9px}
+.rc-courses .rc-segment button[aria-pressed="true"]{background:#006fe8;color:#fff;box-shadow:inset 0 0 0 1px #00d5c8}
+.rc-courses .rc-panel,.rc-course-page .rc-panel{border-color:#22343f;outline:1px solid rgba(100,217,221,.18);outline-offset:3px;border-radius:20px;background:linear-gradient(180deg,#07131c,#040b11)}
+.rc-courses .rc-catalog{transition:border-color .2s,transform .2s}
+.rc-courses .rc-catalog:hover,.rc-courses .rc-catalog:focus-visible{border-color:#64d9dd;transform:translateY(-4px);background:linear-gradient(180deg,#081923,#040b11)}
+.rc-courses .rc-catalog h2{font-size:30px}
+.rc-courses .rc-catalog p{color:#9baeba;font-size:15px;line-height:1.5;min-height:45px}
+.rc-courses .rc-catalog>div:last-child{padding:20px 22px 22px}
+.rc-courses .rc-search{background:#07131c;border-color:#2b4654;outline:1px solid rgba(100,217,221,.18);outline-offset:3px;border-radius:12px;height:44px}
+.rc-courses .rc-topic-item{border-radius:16px;background:linear-gradient(180deg,#07131c,#040b11)}
+.rc-courses .rc-topic-item:hover{border-color:#64d9dd;background:#0a1c28}
+.rc-courses .rc-topic-item strong{font-size:16px}
+.rc-courses .rc-path{padding:24px}
+.rc-courses .rc-action{border-radius:11px}
+.rc-courses .rc-action:hover{border-color:#00d5c8}
+.rc-course-page{background:radial-gradient(ellipse at 76% -12%,rgba(0,213,200,.14),transparent 55%),repeating-radial-gradient(circle at 88% 2%,transparent 0 46px,rgba(100,217,221,.05) 47px 48px,transparent 49px 94px),#000}
+.rc-course-page .rc-wrap{width:min(1240px,93%)}
+.rc-course-page .rc-header{height:86px}
+.rc-course-page .rc-switch a{border-radius:999px;padding:9px 15px;background:rgba(7,19,28,.72)}
+.rc-course-page .rc-switch a[aria-current]{border-color:#00d5c8;background:#0b3458;color:#fff;outline:1px solid rgba(0,213,200,.3);outline-offset:3px}
+.rc-course-page .rc-course-hero{min-height:300px;padding:clamp(28px,4vw,52px);border-radius:24px;outline:1px solid rgba(100,217,221,.3);outline-offset:3px;background:linear-gradient(90deg,rgba(0,0,0,.94) 8%,rgba(3,14,20,.42) 62%,rgba(0,0,0,.72)),url("/lidar-terrain.webp") center 56%/cover no-repeat}
+.rc-course-page .rc-course-hero h1{font-size:clamp(58px,7vw,104px);line-height:.96;color:#f9ffff}
+.rc-course-page .rc-course-hero p{font-size:17px;line-height:1.55;color:#c4d8e2}
+.rc-course-page .rc-course-progress{padding:20px;border:1px solid #2b4654;outline:1px solid rgba(100,217,221,.2);outline-offset:3px;border-radius:18px;background:rgba(5,18,24,.86)}
+.rc-course-page .rc-browser{gap:28px;margin-top:38px}
+.rc-course-page .rc-index{position:sticky;top:24px;align-self:start;padding:18px 14px;border:1px solid #22343f;outline:1px solid rgba(100,217,221,.16);outline-offset:3px;border-radius:20px;background:linear-gradient(180deg,#07131c,#040b11)}
+.rc-course-page .rc-index h2{padding-left:10px}
+.rc-course-page .rc-topics button{height:48px;border-radius:12px}
+.rc-course-page .rc-topics button[aria-pressed="true"]{background:#0b3458;border-color:#148bce;box-shadow:inset 3px 0 #00d5c8}
+.rc-course-page .rc-lesson-filter .rc-modes{background:#07131c;border:1px solid #2b4654;outline:1px solid rgba(100,217,221,.18);outline-offset:3px;border-radius:13px;padding:5px}
+.rc-course-page .rc-modes button{min-height:40px;border-radius:9px}
+.rc-course-page .rc-modes button[aria-pressed="true"]{background:#006fe8;color:#fff;box-shadow:inset 0 0 0 1px #00d5c8}
+.rc-course-page .rc-modes button[aria-pressed="true"] svg:first-child,.rc-course-page .rc-modes button[aria-pressed="true"] span{color:#fff}
+.rc-course-page .rc-lesson-filter label{background:#07131c;border-color:#2b4654;outline:1px solid rgba(100,217,221,.18);outline-offset:3px;border-radius:12px;height:50px}
+.rc-course-page .rc-lesson-row{min-height:74px;padding:13px 18px;border-radius:16px;background:linear-gradient(180deg,#07131c,#040b11);outline:1px solid rgba(100,217,221,.12);outline-offset:3px;transition:border-color .2s,background .2s,transform .2s}
+.rc-course-page .rc-lesson-row:hover,.rc-course-page .rc-lesson-row:focus-visible{transform:translateY(-2px);background:#0a1c28}
+.rc-course-page .rc-number{font-family:ui-monospace,monospace;color:#64d9dd}
+.rc-course-page .rc-pager button{border-radius:11px}
+@media(max-width:990px){
+  .rc-course-page .rc-course-hero{min-height:260px}
+  .rc-course-page .rc-browser{grid-template-columns:210px minmax(0,1fr);gap:20px}
+  .rc-course-page .rc-lesson-list{grid-template-columns:1fr}
+}
+@media(max-width:730px){
+  .rc-courses{padding:18px 14px 30px}
+  .rc-courses-hero{align-items:flex-start;padding:26px 22px}
+  .rc-courses .rc-paths{grid-template-columns:1fr}
+  .rc-courses .rc-catalog{display:block}
+  .rc-courses .rc-catalog .crest{width:100%}
+  .rc-courses .rc-topic-grid{grid-template-columns:1fr}
+  .rc-courses .rc-segment{width:100%}
+  .rc-courses .rc-segment button{flex:1;padding-inline:8px}
+  .rc-course-page .rc-header{height:auto;min-height:76px;flex-wrap:wrap;padding-block:14px}
+  .rc-course-page .rc-header nav:first-of-type{padding-left:0;border-left:0}
+  .rc-course-page .rc-header .rc-switch{margin-left:0;order:3;width:100%}
+  .rc-course-page .rc-course-hero{display:grid;gap:24px;min-height:0}
+  .rc-course-page .rc-course-hero>div:first-child,.rc-course-page .rc-course-progress{width:100%}
+  .rc-course-page .rc-course-hero .crest{left:18%;width:82%;opacity:.55}
+  .rc-course-page .rc-browser{grid-template-columns:1fr;margin-top:28px}
+  .rc-course-page .rc-index{position:static}
+  .rc-course-page .rc-topics{display:none}
+  .rc-course-page .rc-index select{display:block;width:100%}
+  .rc-course-page .rc-lesson-filter{height:auto;align-items:stretch;flex-direction:column}
+  .rc-course-page .rc-lesson-filter label{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .rc-courses .rc-catalog,.rc-course-page .rc-lesson-row{transition:none}
+  .rc-courses .rc-catalog:hover,.rc-course-page .rc-lesson-row:hover{transform:none}
+}

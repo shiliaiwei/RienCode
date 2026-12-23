@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { drawContours } from "./lidar/orbits";
-import HomeLab from "./HomeLab";
 import { buildStudio } from "./lidar/studio";
 import { startTerrain } from "./lidar/terrain";
 
@@ -17,7 +16,7 @@ export function Terrain() {
     return stop || undefined;
   }, []);
   return <div className="rc-terrain" ref={host} tabIndex={fallback ? -1 : 0}
-    role="group" aria-label="Interactive LiDAR terrain. Drag to rotate, use arrow keys to look around, or tap to send a scan pulse.">
+    role="group" aria-label="Interactive LiDAR terrain. Use arrow keys to look around, or press Enter to send a scan pulse.">
     <img className="rc-terrain-fallback" src="/lidar-terrain.webp" alt="" draggable={false} />
     {!fallback && <canvas className="rc-terrain-canvas" ref={canvas} aria-hidden="true" />}
   </div>;
@@ -38,11 +37,10 @@ function StudioHero() {
   }, []);
   return <figure className="rc-view">
     <div className="rc-hand-scene" data-ready={ready} ref={host} tabIndex={ready ? 0 : -1} role="group"
-      aria-label="Hands typing on a laptop above a mountain valley. Drag or use arrow keys to rotate. Tap or press Enter to scan.">
+      aria-label="Hands typing on a laptop above a mountain valley. Use arrow keys to rotate. Press Enter to scan.">
       <img src="/lidar-hands.webp" alt="Two wireframe hands on a laptop surrounded by a cyan point cloud of a forest, pipeline and towers." draggable={false} fetchPriority="high"/>
       <canvas ref={canvas} aria-hidden="true"/>
     </div>
-    {ready&&<figcaption>Drag to rotate <span/> Tap to scan</figcaption>}
   </figure>;
 }
 
@@ -58,7 +56,7 @@ export default function ValleyHome({children,signedIn}:{children:ReactNode;signe
   return <div className="rc-home" id="top">
     <header className="rc-width rc-home-head">
       <Brand/>
-      <nav aria-label="Main"><a href="#courses">Courses</a><a href="#playground">Playground</a><a href="/leaderboard">Leaderboard</a></nav>
+      <nav aria-label="Main"><a href="#courses">Courses</a><a href="/leaderboard">Leaderboard</a></nav>
       <a className="rc-account-link" href={signedIn?"/dashboard":"/login"}>{signedIn?"Dashboard":"Sign in"}</a>
     </header>
     <main>
@@ -70,13 +68,12 @@ export default function ValleyHome({children,signedIn}:{children:ReactNode;signe
         <StudioHero/>
       </section>
       {children}
-      <HomeLab/>
     </main>
     <footer className="rc-end">
       <Contours/>
       <div className="rc-width">
         <Brand/>
-        <nav aria-label="Footer"><a href="/courses">All courses</a><a href="#playground">Playground</a><a href="/leaderboard">Leaderboard</a></nav>
+        <nav aria-label="Footer"><a href="/courses">All courses</a><a href="/leaderboard">Leaderboard</a></nav>
         <a className="rc-return" href="#top">Back to top</a>
       </div>
       <p className="rc-width">© {new Date().getFullYear()} RienCode</p>

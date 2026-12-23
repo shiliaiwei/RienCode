@@ -85,9 +85,20 @@ export default function CoursesClient({
   );
   const current = Math.min(page, Math.max(0, Math.ceil(shown.length / 6) - 1));
   return (
-    <div className="rc-account">
-      <div className="rc-titlebar">
-        <h1>Courses</h1>
+    <div className="rc-account rc-courses">
+      <div className="rc-titlebar rc-courses-hero">
+        <div>
+          <h1>Courses</h1>
+          <p>HTML, CSS and JavaScript, step by step.</p>
+          <div className="rc-courses-meta">
+            <span>{tracks.length} courses</span>
+            <span>{topics.length} topics</span>
+            <span>
+              {tracks.reduce((sum, t) => sum + outline(t.key).length, 0)}{" "}
+              lessons
+            </span>
+          </div>
+        </div>
         <div className="rc-segment" role="group" aria-label="Course views">
           {tabs.map((t) => (
             <button
@@ -121,6 +132,7 @@ export default function CoursesClient({
                     <h2>{track.name}</h2>
                     <ArrowRight size={21} />
                   </div>
+                  <p>{track.summary}</p>
                   <ProgressLine
                     label={track.name}
                     value={count}
