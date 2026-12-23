@@ -6,7 +6,6 @@ import { Button, Dialog, Input, Textarea } from "@cloudflare/kumo";
 import {
   ArrowRight,
   BookmarkSimple,
-  Fire,
   Globe,
   LockSimple,
   MapPin,
@@ -14,12 +13,12 @@ import {
   X,
 } from "@phosphor-icons/react";
 import RewardsPanel from "./RewardsPanel";
-import AchievementSystem, { BadgeArt } from "./AchievementSystem";
 import LevelPin from "./LevelPin";
 import TrackProgress from "./TrackProgress";
-import { ProgressLine, TrackLogo } from "./LearningUI";
-import { levelTier, levelTiers } from "@/lib/league";
-import { duration } from "@/lib/activity";
+import { TrackLogo } from "./LearningUI";
+import { levelTier } from "@/lib/league";
+import ProfileUnlocks from "./ProfileUnlocks";
+import AchievementSystem, { BadgeArt } from "./AchievementSystem";
 import { address, lessonIndex, tracks } from "@/lib/path";
 import { lessonName } from "@/lib/course-view";
 export type ProfileData = {
@@ -43,8 +42,7 @@ export type ProfileData = {
   certifications: string;
   isPublic: boolean;
   badges: { name: string; description: string }[];
-  week: { xp: number; lessons: number; missions: number };
-  activity: { day: string; xp: number }[];
+  activity: import("@/lib/profile-activity").ActivitySeries;
   history: {
     seconds: number;
     steps: number;
@@ -68,10 +66,15 @@ const fields = [
   ["socials", "Social links", 500],
   ["certifications", "Certifications", 500],
 ] as const;
-const tabs = ["Overview", "About", "Badges", "Saved courses"] as const;
+const tabs = [
+  "Overview",
+  "About",
+  "Rewards",
+  "Badges",
+  "Saved courses",
+] as const;
 export default function ProfileClient({ data }: { data: ProfileData }) {
   const [tab, pick] = useState<(typeof tabs)[number]>("Overview");
-  const [week, period] = useState(false);
   const [isPublic, publish] = useState(data.isPublic);
   const [editing, edit] = useState(false),
     [msg, notify] = useState(""),
@@ -118,16 +121,9 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
       busy(false);
     }
   }
-  const stats = week
-    ? data.week
-    : {
-        xp: data.xp,
-        lessons: data.lessonsDone,
-        missions: data.history.reduce((n, r) => n + r.steps, 0),
-      };
   const current = levelTier(data.level);
-  const seconds =
-    data.siteSeconds + data.history.reduce((n, h) => n + h.seconds, 0);
+  // Preserve the existing 35-day window for badge metrics.
+  const badgeDays = data.activity.days.slice(-35);
   return (
     <div className="rc-account">
       <header className="rc-profile rc-panel">
@@ -254,80 +250,7 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
       </div>
       {tab === "Overview" && (
         <>
-          <div className="rc-detail-grid">
-            <section className="rc-panel rc-level">
-              <div className="rc-titlebar">
-                <h2>Level {data.level}</h2>
-                <span>{data.xp.toLocaleString()} XP</span>
-              </div>
-              <ProgressLine
-                value={data.xp % 100}
-                total={100}
-                label="Level progress"
-              />
-              <p>
-                {100 - (data.xp % 100)} XP to level {data.level + 1}
-              </p>
-              <div className="rc-tiers">
-                {levelTiers.map((t) => (
-                  <span
-                    key={t.min}
-                    title={"Level " + t.min}
-                    data-current={t.min === current.min}
-                  >
-                    {t.name}
-                  </span>
-                ))}
-              </div>
-              <div className="rc-row">
-                <Fire size={18} />
-                {data.streak} day streak · {duration(seconds)} active
-              </div>
-            </section>
-            <section className="rc-panel rc-stats">
-              <div className="rc-titlebar">
-                <h2>Activity</h2>
-                <div className="rc-segment">
-                  <button aria-pressed={week} onClick={() => period(true)}>
-                    This week
-                  </button>
-                  <button aria-pressed={!week} onClick={() => period(false)}>
-                    Total
-                  </button>
-                </div>
-              </div>
-              <div className="rc-titlebar" aria-live="polite">
-                <span>
-                  <b>{stats.xp}</b> XP
-                </span>
-                <span>
-                  <b>{stats.missions}</b>{" "}
-                  {stats.missions === 1 ? "mission" : "missions"}
-                </span>
-                <span>
-                  <b>{stats.lessons}</b>{" "}
-                  {stats.lessons === 1 ? "lesson" : "lessons"}
-                </span>
-              </div>
-              <div className="rc-heat" aria-label="XP by day">
-                {data.activity.map(({ day, xp }) => (
-                  <i
-                    key={day}
-                    title={day + " · " + xp + " XP"}
-                    style={
-                      xp
-                        ? {
-                            background: "var(--rc-good)",
-                            opacity: Math.min(1, 0.3 + xp / 45),
-                          }
-                        : {}
-                    }
-                  />
-                ))}
-              </div>
-              <small>Daily XP · Last 35 days</small>
-            </section>
-          </div>
+          <ProfileUnlocks data={data} viewAll={() => pick("Rewards")} />
           <h2>Course progress</h2>
           <TrackProgress done={data.courseDone} />
           <RewardsPanel data={data} />
@@ -379,6 +302,7 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
           </button>
         </section>
       )}
+      {tab === "Rewards" && <ProfileUnlocks data={data} collection />}
       {tab === "Badges" && (
         <div className="mt-6 grid gap-8">
           <AchievementSystem
@@ -387,9 +311,9 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
               level: data.level,
               streak: data.streak,
               lessons: data.lessonsDone,
-              daily: data.activity.filter((d) => d.xp > 0).length,
+              daily: badgeDays.filter((d) => d.xp > 0).length,
               badges: data.badges.length,
-              dailyPeak: Math.max(0, ...data.activity.map((d) => d.xp)),
+              dailyPeak: Math.max(0, ...badgeDays.map((d) => d.xp)),
               claims:
                 data.history.filter((h) => h.claimed).length +
                 data.badges.length,

@@ -1,3 +1,5 @@
+import { activitySeries, type Aggregate } from "@/lib/profile-activity";
+import { activityQuery } from "@/lib/profile-activity-query";
 import { lessonIndex } from "@/lib/path";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { auth } from "@/auth";
@@ -39,8 +41,7 @@ export default async function ProfilePage() {
     certifications: "",
     isPublic: false,
     badges: [],
-    week: { xp: 0, lessons: 0, missions: 0 },
-    activity: [],
+    activity: activitySeries(Date.now()),
     history: [],
     courseDone: {},
   };
@@ -146,30 +147,12 @@ export default async function ProfilePage() {
         data.courseDone[k] = done.filter((r) =>
           r.lessonId.startsWith(k),
         ).length;
-      // Use local calendar weeks and actual reward events, including lesson bonuses.
-      const calendar = await db.execute(sql`
-        WITH days AS (
-          SELECT (now() AT TIME ZONE 'Asia/Phnom_Penh')::date - n AS day
-          FROM generate_series(0,34) AS n
-        ), events AS (
-          SELECT ("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Phnom_Penh')::date AS day, action
-          FROM learning_activity WHERE "userId"=${session.user.id}
-          AND "createdAt">= (now() AT TIME ZONE 'UTC') - interval '36 days'
-          AND action IN ('first','finish','claim','daily')
-        )
-        SELECT d.day::text AS day, count(e.action)::int * 5 AS xp,
-         count(*) FILTER (WHERE action='finish')::int AS lessons,
-         count(*) FILTER (WHERE action IN ('first','finish'))::int AS missions,
-         d.day >= date_trunc('week',now() AT TIME ZONE 'Asia/Phnom_Penh') AS current_week
-        FROM days d LEFT JOIN events e ON d.day=e.day GROUP BY d.day ORDER BY d.day`);
-      for (const row of calendar.rows) {
-        data.activity.push({ day: String(row.day), xp: Number(row.xp) });
-        if (row.current_week) {
-          data.week.xp += Number(row.xp);
-          data.week.lessons += Number(row.lessons);
-          data.week.missions += Number(row.missions);
-        }
-      }
+      const asOf = Date.now();
+      const calendar = await db.execute(activityQuery(session.user.id, asOf));
+      data.activity = activitySeries(
+        asOf,
+        calendar.rows as unknown as Aggregate[],
+      );
       const earned = await db
         .select({ name: badges.name, description: badges.description })
         .from(userBadges)
