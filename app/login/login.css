@@ -1,8 +1,9 @@
 .rc-public.rc-sign-in {
   min-height: 100svh;
+  position: relative;
+  isolation: isolate;
   background:
-    linear-gradient(180deg, #000 0%, #0007 55%, #0002 100%),
-    url("/lidar-terrain.webp") center bottom / cover #000;
+    radial-gradient(ellipse at 50% 10%, #06252c, transparent 72%), #010407;
   display: grid;
   place-items: center;
   padding: 32px 18px max(32px, 8vh);
@@ -78,4 +79,13 @@
 .rc-sign-in [role="alert"] {
   font-size: 14px;
   color: var(--rc-ink);
+}
+.rc-sign-in .chip-board {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: min(100%, 540px);
+  mask-image: linear-gradient(#0009, transparent);
 }

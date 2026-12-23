@@ -1,3 +1,4 @@
+import { Circuit } from "@/components/lidar/Circuit";
 import Link from "@/components/LearningLink";
 import { Brand, TrackLogo } from "@/components/LearningUI";
 import { Button } from "@cloudflare/kumo";
@@ -18,6 +19,7 @@ export default async function LoginPage({
   if ((await auth())?.user?.id) redirect(target);
   return (
     <main className="rc-sign-in rc-public">
+      <Circuit />
       <section className="rc-panel" aria-labelledby="sign-in-heading">
         <Brand />
         <h1 id="sign-in-heading">
@@ -62,7 +64,7 @@ export default async function LoginPage({
             Continue with GitHub
           </Button>
         </form>
-        <Link className="rc-read-free" href={lesson?.theory ?? "/#courses"}>
+        <Link className="rc-read-free" href={lesson?.theory ?? "/courses"}>
           <BookOpen size={19} aria-hidden />
           {lesson ? "Read theory for free" : "Browse free lessons"}
           <ArrowRight size={16} aria-hidden />

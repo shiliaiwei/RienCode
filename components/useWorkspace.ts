@@ -56,6 +56,8 @@ export default function useWorkspace(
     }
   }
   function signIn() {
+    if (disposed.current) return;
+    setReady(false);
     location.replace(
       "/login?callbackUrl=" +
         encodeURIComponent(practiceAddress(language, index)),
@@ -171,7 +173,11 @@ export default function useWorkspace(
         }
         const data = await response.json();
         if (!active) return;
-        if (!data.saved || data.owner !== owner) throw Error();
+        if (data.saved && data.owner !== owner) {
+          signIn();
+          return;
+        }
+        if (!data.saved) throw Error();
         const row = data.progress[0];
         if (row) {
           setSteps(row.steps);
@@ -206,12 +212,31 @@ export default function useWorkspace(
       }
     }
     void load();
+    // A different tab may have ended or switched the session. Do not keep
+    // showing the earlier learner's local draft after returning to this tab.
+    async function verifySession() {
+      if (document.hidden || !active) return;
+      try {
+        const response = await fetch("/api/auth/session", {
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const session = await response.json();
+        if (active && session?.user?.id !== owner) signIn();
+      } catch {
+        // Preserve the local draft during an offline interruption.
+      }
+    }
+    window.addEventListener("pageshow", verifySession);
+    document.addEventListener("visibilitychange", verifySession);
     const leave = () => flush();
     window.addEventListener("pagehide", leave);
     window.addEventListener("online", leave);
     return () => {
       active = false;
       disposed.current = true;
+      window.removeEventListener("pageshow", verifySession);
+      document.removeEventListener("visibilitychange", verifySession);
       window.removeEventListener("pagehide", leave);
       window.removeEventListener("online", leave);
       flush();

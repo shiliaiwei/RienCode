@@ -7,23 +7,12 @@ import {
   MagnifyingGlass,
 } from "@phosphor-icons/react";
 import { tracks, catalog, address } from "@/lib/path";
-import { curriculum } from "@/lib/curriculum";
+import { parts as topics, courseParts } from "@/lib/parts";
 import { courseLink, outline, type Summary } from "@/lib/course-view";
-import { CourseArt } from "./Courses";
-import { ProgressLine, TrackLogo } from "./LearningUI";
+import { PathHero, PartCard, pad } from "./PathUI";
+import PartIcon from "./PartIcon";
+import { ProgressLine } from "./LearningUI";
 
-const topics = tracks.flatMap((t, i) => {
-  const lessons = outline(t.key);
-  return [...new Set(lessons.map((r) => r.group))].map((name, j) => {
-    const items = lessons.filter((r) => r.group === name);
-    return {
-      track: t,
-      name,
-      items,
-      id: t.key + "-" + curriculum[i].groups[j].name,
-    };
-  });
-});
 const paths = [
   { name: "Frontend Developer", tracks: tracks.slice() },
   { name: "Web Designer", tracks: tracks.slice(0, 2) },
@@ -39,7 +28,7 @@ export default function CoursesClient({
   marks: Summary[] | null;
 }) {
   const [tab, change] = useState<(typeof tabs)[number]>("Courses");
-  const [page, setPage] = useState(0);
+
   const [q, search] = useState("");
   const [saved, setSaved] = useState<string[]>([]),
     [enrolled, enroll] = useState<string[]>([]);
@@ -75,30 +64,26 @@ export default function CoursesClient({
   const done = new Set(
     marks?.filter((m) => m.completed).map((m) => m.lessonId),
   );
-  const match = (str: string) =>
-    str.toLowerCase().includes(q.trim().toLowerCase().replace(/-/g, " "));
+  const normalize = (s: string) => s.trim().toLowerCase().replace(/[-_]/g, " ");
+  const match = (str: string) => normalize(str).includes(normalize(q));
   const shown = topics.filter(
     (m) =>
       (tab !== "Saved" || saved.includes(m.id)) &&
       (match(m.track.name + " " + m.name) ||
         m.items.some((r) => match(r.name + " " + r.detail))),
   );
-  const current = Math.min(page, Math.max(0, Math.ceil(shown.length / 6) - 1));
+  const current =
+    tracks.find((t) => outline(t.key).some((r) => !done.has(r.id))) ??
+    tracks[0];
   return (
-    <div className="rc-account rc-courses">
-      <div className="rc-titlebar rc-courses-hero">
-        <div>
-          <h1>Courses</h1>
-          <p>HTML, CSS and JavaScript, step by step.</p>
-          <div className="rc-courses-meta">
-            <span>{tracks.length} courses</span>
-            <span>{topics.length} topics</span>
-            <span>
-              {tracks.reduce((sum, t) => sum + outline(t.key).length, 0)}{" "}
-              lessons
-            </span>
-          </div>
-        </div>
+    <>
+      <PathHero
+        href={"/courses/" + current.key}
+        action={done.size ? "Continue path" : "Begin path"}
+      >
+        Build for the web with HTML, CSS and JavaScript.
+      </PathHero>
+      <div className="path-controls">
         <div className="rc-segment" role="group" aria-label="Course views">
           {tabs.map((t) => (
             <button
@@ -107,127 +92,115 @@ export default function CoursesClient({
               onClick={() => {
                 change(t);
                 search("");
-                setPage(0);
               }}
             >
               {t}
             </button>
           ))}
         </div>
+        {(tab === "Courses" || tab === "Saved") && (
+          <label className="path-search">
+            <MagnifyingGlass size={19} />
+            <input
+              type="search"
+              placeholder="Search parts or lessons"
+              aria-label="Search parts or lessons"
+              value={q}
+              onChange={(e) => search(e.target.value)}
+            />
+          </label>
+        )}
       </div>
-      {tab === "Courses" && !q && (
-        <div className="rc-paths">
-          {tracks.map((track) => {
-            const lessons = outline(track.key);
-            const count = lessons.filter((row) => done.has(row.id)).length;
-            return (
-              <Link
-                key={track.key}
-                href={"/courses/" + track.key}
-                className="rc-panel rc-catalog"
-              >
-                <CourseArt track={track} />
-                <div>
-                  <div className="rc-titlebar">
-                    <h2>{track.name}</h2>
-                    <ArrowRight size={21} />
-                  </div>
-                  <p>{track.summary}</p>
-                  <ProgressLine
-                    label={track.name}
-                    value={count}
-                    total={lessons.length}
-                    hue={track.color}
-                  />
-                  <span>
-                    {marks ? count + " / " : ""}
-                    {lessons.length} lessons
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      )}
       {marks === null && <p role="status">Account progress unavailable.</p>}
       {(tab === "Courses" || tab === "Saved") && (
         <>
-          <div className="rc-titlebar">
-            <h2>{tab === "Saved" ? "Saved topics" : "Browse topics"}</h2>
-            <label className="rc-search">
-              <MagnifyingGlass size={18} />
-              <input
-                type="search"
-                aria-label="Search topics"
-                placeholder="Search topics or lessons"
-                value={q}
-                onChange={(e) => {
-                  search(e.target.value);
-                  setPage(0);
-                }}
-              />
-            </label>
-          </div>
-          <div className="rc-topic-grid">
-            {shown
-              .slice(current * 6, current * 6 + 6)
-              .map(({ track, items, name, id }) => {
-                const first =
-                  items.find((r) => q && match(r.name + " " + r.detail)) ??
-                  items.find((r) => !done.has(r.id)) ??
-                  items[0];
-                return (
-                  <div className="rc-panel rc-topic-item" key={id}>
-                    <Link href={courseLink(track, first.index)}>
-                      <TrackLogo track={track} size={24} />
-                      <span>
-                        <strong>{name}</strong>
-                        <small>
-                          {track.name} · {items.length} lessons
-                        </small>
-                      </span>
-                    </Link>
-                    <button
-                      aria-label={"Save " + track.name + " " + name}
-                      aria-pressed={saved.includes(id)}
-                      onClick={() => toggle(id)}
-                    >
-                      <BookmarkSimple
-                        size={20}
-                        weight={saved.includes(id) ? "fill" : "regular"}
-                      />
-                    </button>
+          {tracks.map((track, i) => {
+            const list = shown.filter((p) => p.track === track);
+            if (!list.length) return null;
+            const lessons = outline(track.key);
+            const count = lessons.filter((r) => done.has(r.id)).length;
+            return (
+              <div className="path-stage" key={track.key}>
+                <PartCard
+                  track={track}
+                  title={track.name}
+                  label={"Course " + pad(i + 1)}
+                >
+                  <div className="part-meta">
+                    {courseParts(track.key).length} parts · {lessons.length}{" "}
+                    lessons
                   </div>
-                );
-              })}
-          </div>
-          {shown.length > 6 && (
-            <div className="rc-pager">
-              <span aria-live="polite">
-                {current * 6 + 1}–{Math.min(shown.length, current * 6 + 6)} of{" "}
-                {shown.length} topics
-              </span>
-              <button
-                disabled={!current}
-                className="rc-action"
-                onClick={() => setPage(current - 1)}
-              >
-                Previous
-              </button>
-              <button
-                disabled={(current + 1) * 6 >= shown.length}
-                className="rc-action"
-                onClick={() => setPage(current + 1)}
-              >
-                Next
-              </button>
-            </div>
-          )}
+                  <p>{track.summary}</p>
+                  {owner && marks && (
+                    <>
+                      <ProgressLine
+                        value={count}
+                        total={lessons.length}
+                        label={track.name}
+                        hue={track.color}
+                      />
+                      <small>
+                        {count} of {lessons.length} complete
+                      </small>
+                    </>
+                  )}
+                  <Link href={"/courses/" + track.key}>
+                    View course <ArrowRight size={18} />
+                  </Link>
+                </PartCard>
+                <ol className="path-list">
+                  {list.map(({ items, name, number, id }) => {
+                    const first =
+                      items.find(
+                        (r) => q.trim() && match(r.name + " " + r.detail),
+                      ) ??
+                      items.find((r) => !done.has(r.id)) ??
+                      items[0];
+                    const complete = items.filter((r) => done.has(r.id)).length;
+                    return (
+                      <li key={id} data-done={complete === items.length}>
+                        <Link href={courseLink(track, first.index)}>
+                          <PartIcon track={track} number={number} />
+                          <span>
+                            <strong>{name}</strong>
+                            <small>
+                              Part {pad(number)} ·{" "}
+                              {complete ? complete + "/" : ""}
+                              {items.length} lessons
+                              {q.trim() &&
+                              match(first.name + " " + first.detail)
+                                ? " · " + first.name
+                                : ""}
+                            </small>
+                          </span>
+                        </Link>
+                        <button
+                          aria-label={"Save " + track.name + " " + name}
+                          title={
+                            saved.includes(id)
+                              ? "Remove bookmark"
+                              : "Bookmark part"
+                          }
+                          aria-pressed={saved.includes(id)}
+                          onClick={() => toggle(id)}
+                        >
+                          <BookmarkSimple
+                            size={20}
+                            weight={saved.includes(id) ? "fill" : "regular"}
+                          />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            );
+          })}
           {!shown.length && (
-            <div className="rc-empty">
+            <div className="rc-empty" role="status">
               {q
-                ? "No topics match."
-                : "Use the bookmark next to a topic to save it here."}
+                ? "No parts match your search."
+                : "Bookmark a part to save it here."}
             </div>
           )}
         </>
@@ -305,6 +278,6 @@ export default function CoursesClient({
           })}
         </div>
       )}
-    </div>
+    </>
   );
 }

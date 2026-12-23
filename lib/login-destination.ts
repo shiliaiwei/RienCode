@@ -17,6 +17,15 @@ export function loginDestination(callback: unknown) {
   const fallback = { target: "/dashboard", lesson: null };
   if (typeof callback !== "string") return fallback;
   if (accountPages.has(callback)) return { target: callback, lesson: null };
+  const path = /^\/(courses|learn)\/([a-z]+)(?:\/([1-9]\d{0,2}))?$/.exec(
+    callback,
+  );
+  if (path && trackFor(path[2])) {
+    if (path[1] === "courses" && !path[3])
+      return { target: callback, lesson: null };
+    if (path[1] === "learn" && catalog(path[2])[Number(path[3]) - 1])
+      return { target: callback, lesson: null };
+  }
   const match = /^\/dashboard\/practice\/([a-z]+)\/([1-9]\d{0,2})$/.exec(
     callback,
   );

@@ -269,9 +269,7 @@
 .rc-notes .rc-goals {
   margin-top: 22px;
 }
-.rc-notes .rc-references {
-  padding: 10px 0 0;
-}
+
 .ws-splash {
   position: fixed;
   inset: 0;
@@ -688,4 +686,209 @@
   width: 42px;
   padding: 0;
   justify-content: center;
+}
+
+/* The task stays in view so the learner can check the active file and result together. */
+.workspace {
+  --bg: #020508;
+  --surface: #08131c;
+  --editor: #060d15;
+  --stroke: #203340;
+  --quiet: #a3b7ca;
+  --accent: #64e8d9;
+  min-height: 570px;
+}
+.ws-nav {
+  height: 58px;
+  background: #04090e;
+  font-family: var(--display);
+  font-size: 16px;
+}
+.ws-part {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.ws-nav .ws-course {
+  color: #eafaff;
+}
+.ws-timer {
+  color: #abece7;
+}
+.ws-task {
+  padding: 20px clamp(17px, 2vw, 34px);
+  gap: clamp(15px, 2vw, 32px);
+  margin: 14px;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse 270px 170px at 4% 50%, #072f36, transparent),
+    var(--surface);
+}
+.ws-task:before {
+  display: none;
+}
+.ws-task .processor {
+  color: #60f1e1;
+  width: 104px;
+  flex: none;
+  position: relative;
+}
+.ws-task.ws-complete .processor {
+  color: #69efaa;
+}
+.ws-label {
+  font: 580 14px var(--display);
+  color: #c4d7de;
+  flex-wrap: wrap;
+}
+.ws-label strong {
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-right: 4px;
+}
+.ws-copy h1 {
+  font-weight: 640;
+  letter-spacing: -0.025em;
+}
+.ws-copy p {
+  margin-top: 6px;
+  color: #adbfce;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ws-mission-progress {
+  width: clamp(115px, 14vw, 210px);
+}
+.workspace .ws-actions .ws-notes-button {
+  width: auto;
+  padding: 0 13px;
+}
+.ws-split {
+  margin: 0 14px;
+  gap: 0;
+  min-height: 260px;
+}
+.ws-editor,
+.ws-preview {
+  border-radius: 13px;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+}
+.ws-divider {
+  background: transparent;
+  border: none;
+}
+.ws-status {
+  border: 0;
+  min-height: 40px;
+}
+.ws-tools {
+  background: #0a141e;
+}
+.ws-tabs button {
+  padding-inline: 15px;
+  font-weight: 580;
+}
+.ws-tabs button[aria-pressed="true"] {
+  background: #0d2734;
+  box-shadow: inset 0 -2px var(--accent);
+}
+.ws-tools .ws-run {
+  background: #0c3739;
+  color: #89f9e9;
+}
+.ws-tools .ws-run[aria-pressed="true"] {
+  background: #421f1c;
+}
+.ws-bar {
+  background: #09141e;
+}
+.ws-short {
+  display: none;
+}
+@container (max-width:511px) {
+  .ws-tabs button {
+    padding-inline: 8px;
+    min-width: 0;
+  }
+  .ws-long {
+    display: none;
+  }
+  .ws-short {
+    display: inline;
+  }
+}
+@media (max-width: 1050px) {
+  .ws-part,
+  .ws-actions .ws-notes-button span {
+    display: none;
+  }
+  .ws-task .processor {
+    width: 76px;
+  }
+  .ws-label {
+    gap: 6px;
+  }
+}
+@media (max-width: 780px) {
+  .ws-task .processor {
+    display: none;
+  }
+  .workspace {
+    min-height: 760px;
+  }
+  .ws-nav {
+    height: 46px;
+    font-size: 14px;
+  }
+  .ws-task {
+    margin: 8px;
+    padding: 13px;
+    gap: 12px;
+    background: linear-gradient(115deg, #082631, #08131c 55%);
+  }
+  .ws-copy p {
+    font-size: 13px;
+    line-height: 1.42;
+  }
+  .ws-mission-progress {
+    width: 95%;
+  }
+  .ws-label,
+  .ws-label span,
+  .ws-label strong {
+    font-size: 12px;
+  }
+  .ws-split {
+    grid-template-columns: 100%;
+    margin-inline: 8px;
+    min-height: 390px;
+  }
+  .ws-split.is-expanded {
+    grid-template-rows: 100%;
+  }
+  .ws-status {
+    min-height: 32px;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .workspace .ws-actions .ws-notes-button {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 380px) {
+  .ws-task {
+    padding: 10px;
+  }
+  .ws-mission-progress > div:first-child {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-splash > div {
+    animation: none;
+  }
 }

@@ -48,35 +48,55 @@ export function CourseHeader({
   track,
   profile,
   children,
+  returnTo,
 }: {
-  track: Track;
+  track?: Track;
+  returnTo?: string;
   profile?: { image?: string | null };
   children?: ReactNode;
 }) {
   return (
-    <header className="rc-header">
+    <header className="path-header">
       <Brand />
       <nav aria-label="Breadcrumb">
-        <Link href="/courses">Courses</Link>
-        <CaretRight size={14} />
-        {children ?? <strong>{track.name}</strong>}
+        <Link href="/courses" aria-current={!track ? "page" : undefined}>
+          Courses
+        </Link>
+        {track && (
+          <>
+            <CaretRight size={14} />
+            {children ?? <strong>{track.name}</strong>}
+          </>
+        )}
       </nav>
-      {!children && (
-        <nav className="rc-switch" aria-label="Switch course">
-          {tracks.map((t) => (
-            <Link
-              key={t.key}
-              href={"/courses/" + t.key}
-              aria-current={t.key === track.key ? "page" : undefined}
-              aria-label={t.name}
-            >
-              <TrackLogo track={t} size={18} />
-              <span>{t.name}</span>
-            </Link>
-          ))}
-        </nav>
+      <nav className="path-switch" aria-label="Switch course">
+        {tracks.map((t) => (
+          <Link
+            key={t.key}
+            href={"/courses/" + t.key}
+            aria-current={t.key === track?.key ? "page" : undefined}
+            aria-label={t.name}
+          >
+            <TrackLogo track={t} size={18} />
+            <span>{t.name}</span>
+          </Link>
+        ))}
+      </nav>
+      {profile ? (
+        <Avatar photo={profile.image} />
+      ) : (
+        <Link
+          className="path-login"
+          href={
+            "/login?callbackUrl=" +
+            encodeURIComponent(
+              returnTo ?? (track ? "/courses/" + track.key : "/courses"),
+            )
+          }
+        >
+          Sign in
+        </Link>
       )}
-      {profile && <Avatar photo={profile.image} />}
     </header>
   );
 }

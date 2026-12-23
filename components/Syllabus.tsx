@@ -1,25 +1,23 @@
 "use client";
 import Link from "@/components/LearningLink";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
   Code,
   LockSimple,
-  CaretLeft,
   CaretRight,
   CheckCircle,
   MagnifyingGlass,
   X,
 } from "@phosphor-icons/react";
-import { Button } from "@cloudflare/kumo";
+import { courseParts } from "@/lib/parts";
 import { address, practiceAddress, type Track } from "@/lib/path";
 import { outline, type Summary } from "@/lib/course-view";
-import { CourseArt } from "./Courses";
+import { PathHero, PartCard, pad } from "./PathUI";
 import { ProgressLine } from "./LearningUI";
 
-const pageSize = 10;
 const normalize = (s: string) =>
   s
     .toLowerCase()
@@ -38,7 +36,8 @@ export default function Syllabus({
   focus: number;
 }) {
   // Changing modes never starts sign-in or clears the learner's search.
-  const practice = useSearchParams().get("mode") === "practice";
+  const params = useSearchParams();
+  const practice = params.get("mode") === "practice";
   const destination = practice ? practiceAddress : address;
   function chooseMode(handsOn: boolean) {
     if (handsOn === practice) return;
@@ -48,7 +47,7 @@ export default function Syllabus({
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
   const rows = outline(track.key);
-  const groups = Array.from(new Set(rows.map((r) => r.group)));
+  const parts = courseParts(track.key);
   const byId = new Map(marks?.map((m) => [m.lessonId, m]));
   const progress =
     marks?.filter((m) => rows.some((r) => r.id === m.lessonId)) ?? [];
@@ -61,14 +60,17 @@ export default function Syllabus({
     rows.find((r) => !byId.get(r.id)?.completed) ??
     rows[0];
   const initial = rows[focus] ?? suggested;
-  const [group, pick] = useState(initial.group);
+  useEffect(() => {
+    if (focus >= 0)
+      document
+        .querySelector(".lesson-path [data-current=true]")
+        ?.scrollIntoView({ block: "center" });
+  }, [focus, track.key]);
+  const chosen = Number(params.get("part"));
+  const part =
+    parts[chosen - 1] ?? parts.find((p) => p.name === initial.group)!;
+  const group = part.name;
   const [query, search] = useState("");
-  const [page, setPage] = useState(
-    Math.floor(
-      rows.filter((r) => r.group === initial.group && r.index < initial.index)
-        .length / pageSize,
-    ),
-  );
   const [local, setLocal] = useState<Record<string, string>>({});
   useEffect(() => {
     const refresh = () => {
@@ -90,10 +92,12 @@ export default function Syllabus({
     window.addEventListener("pageshow", refresh);
     return () => window.removeEventListener("pageshow", refresh);
   }, [owner, track.key]);
-  function selectTopic(name: string) {
-    pick(name);
+  function selectPart(number: number) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("part", String(number));
+    url.searchParams.delete("lesson");
+    window.history.pushState(null, "", url.pathname + url.search);
     search("");
-    setPage(0);
   }
   const q = normalize(query);
   const matches = rows.filter((r) =>
@@ -103,12 +107,11 @@ export default function Syllabus({
         )
       : r.group === group,
   );
-  const pages = Math.ceil(matches.length / pageSize);
-  const visible = matches.slice(page * pageSize, (page + 1) * pageSize);
   const target =
-    (!q && visible.find((row) => row.id === initial.id)) ||
-    visible[0] ||
-    initial;
+    matches.find((r) => r.id === initial.id) ??
+    matches.find((r) => !byId.get(r.id)?.completed) ??
+    matches[0] ??
+    part.items[0];
   const selected = byId.get(target.id);
   const canResume = practice
     ? selected?.startedAt
@@ -118,262 +121,159 @@ export default function Syllabus({
     : canResume
       ? "Continue"
       : "Start";
-  const percent = Math.round((completed / rows.length) * 100);
   return (
-    <div
-      className="rc-outline"
-      style={{ "--hue": track.color } as CSSProperties}
-    >
-      <section className="rc-course-hero rc-panel">
-        <div>
-          <div className="rc-row rc-meta">
-            {groups.length} topics <i /> {rows.length} lessons
-          </div>
-          <h1>{track.name}</h1>
-          <p>{track.summary}</p>
-          <Link
-            className="rc-primary"
-            href={destination(track.key, target.index)}
-            prefetch={false}
-            title={track.name + " · " + target.name}
-          >
-            {practice && !owner
-              ? "Sign in to practice"
-              : action + (practice ? " hands-on" : " theory")}
-            <ArrowRight size={18} aria-hidden />
-          </Link>
+    <>
+      <PathHero
+        track={track}
+        href={destination(track.key, target.index)}
+        locked={practice && !owner}
+        action={
+          practice && !owner
+            ? "Sign in to practice"
+            : action + (practice ? " hands-on" : " theory")
+        }
+      >
+        {track.summary}
+      </PathHero>
+      <div className="path-controls">
+        <div className="rc-segment" role="group" aria-label="Learning mode">
+          <button aria-pressed={!practice} onClick={() => chooseMode(false)}>
+            <BookOpen size={18} />
+            Theory
+          </button>
+          <button aria-pressed={practice} onClick={() => chooseMode(true)}>
+            <Code size={18} />
+            Hands-on
+            {!owner && (
+              <LockSimple size={14} aria-label="Sign-in required to code" />
+            )}
+          </button>
         </div>
-        <CourseArt track={track} />
-        <div className="rc-course-progress">
-          <div className="rc-row">
-            <span>Course progress</span>
-            <strong>{marks ? percent + "%" : "—"}</strong>
-          </div>
-          <ProgressLine
-            value={completed}
-            total={rows.length}
-            label="Course progress"
+        <select
+          className="part-select"
+          aria-label="Choose part"
+          value={q ? "" : part.number}
+          onChange={(e) => selectPart(Number(e.target.value))}
+        >
+          {q && (
+            <option disabled value="">
+              All parts
+            </option>
+          )}
+          {parts.map((p) => (
+            <option key={p.name} value={p.number}>
+              Part {pad(p.number)} · {p.name}
+            </option>
+          ))}
+        </select>
+        <label className="path-search">
+          <MagnifyingGlass size={18} />
+          <input
+            type="search"
+            placeholder="Search all lessons"
+            aria-label="Search all lessons"
+            value={query}
+            onChange={(e) => search(e.target.value)}
           />
-          <div className="rc-row">
-            {marks ? (
-              <>
-                <span>
-                  {completed} / {rows.length} complete
-                </span>
-                <span>
-                  {progress.reduce((sum, r) => sum + r.xpEarned, 0)} XP
-                </span>
-              </>
-            ) : (
-              <span>Progress unavailable</span>
-            )}
+          {query && (
+            <button aria-label="Clear search" onClick={() => search("")}>
+              <X size={16} />
+            </button>
+          )}
+        </label>
+      </div>
+      <div className="path-stage">
+        <PartCard
+          compact
+          track={track}
+          label={
+            q
+              ? track.name
+              : "Part " + pad(part.number) + " of " + pad(parts.length)
+          }
+          title={q ? "Search results" : part.name}
+        >
+          <div className="part-meta" aria-live="polite">
+            {matches.length} {matches.length === 1 ? "lesson" : "lessons"}
           </div>
-        </div>
-      </section>
-      <div className="rc-browser">
-        <aside className="rc-index">
-          <h2>Topics</h2>
-          <select
-            aria-label="Choose topic"
-            className="rc-select"
-            value={q ? "" : group}
-            onChange={(e) => selectTopic(e.target.value)}
-          >
-            {q && (
-              <option value="" disabled>
-                All topics
-              </option>
-            )}
-            {groups.map((name, i) => (
-              <option key={name} value={name}>
-                {i + 1}. {name}
-              </option>
-            ))}
-          </select>
-          <div className="rc-topics">
-            {groups.map((name, i) => {
-              const items = rows.filter((r) => r.group === name);
-              const count = items.filter(
-                (r) => byId.get(r.id)?.completed,
-              ).length;
-              return (
-                <button
-                  key={name}
-                  aria-pressed={!q && group === name}
-                  onClick={() => selectTopic(name)}
-                >
-                  <span>{String(i + 1).padStart(2, "0")}</span>
-                  {name}
-                  {count === items.length ? (
-                    <CheckCircle size={18} />
-                  ) : (
-                    <small>
-                      {count ? count + "/" : ""}
-                      {items.length}
-                    </small>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </aside>
-        <section className="rc-lessons">
-          <div className="rc-lesson-filter">
-            <div
-              className="rc-segment rc-modes"
-              role="group"
-              aria-label="Learning mode"
-            >
-              <button
-                type="button"
-                aria-pressed={!practice}
-                onClick={() => chooseMode(false)}
-              >
-                <BookOpen size={19} aria-hidden />
-                Theory
-                {!owner && <span>Free</span>}
-              </button>
-              <button
-                type="button"
-                aria-pressed={practice}
-                onClick={() => chooseMode(true)}
-                title={
-                  owner
-                    ? "Practice in the editor"
-                    : "Sign in when you start coding"
-                }
-              >
-                <Code size={19} aria-hidden />
-                Hands-on
-                {!owner && (
-                  <LockSimple size={14} aria-label="Sign-in required to code" />
-                )}
-              </button>
-            </div>
-            <label>
-              <MagnifyingGlass size={19} />
-              <input
-                type="search"
-                placeholder="Search all lessons"
-                aria-label="Search all lessons"
-                value={query}
-                onChange={(e) => {
-                  search(e.target.value);
-                  setPage(0);
-                }}
+          {!q && <p>{part.summary}</p>}
+          {marks && owner && (
+            <>
+              <ProgressLine
+                value={completed}
+                total={rows.length}
+                label="Course progress"
+                hue={track.color}
               />
-              {query && (
-                <button
-                  aria-label="Clear search"
-                  onClick={() => selectTopic(group)}
-                >
-                  <X size={16} />
-                </button>
-              )}
-            </label>
-          </div>
-          <h2 className="sr-only">{q ? "Search results" : group}</h2>
-          <div className="rc-lesson-list">
-            {visible.map((r) => {
-              const saved = byId.get(r.id);
-              const state = saved?.completed
-                ? "Completed"
-                : saved?.steps
-                  ? "1/2"
-                  : saved?.startedAt
-                    ? "Resume"
-                    : saved
-                      ? "Viewed"
-                      : local[r.id];
-              return (
-                <Link
-                  key={r.id}
-                  href={destination(track.key, r.index)}
-                  prefetch={false}
-                  className="rc-lesson-row"
-                  data-focus={r.index === focus}
-                  aria-label={
-                    (practice ? "Hands-on" : "Theory") +
-                    ", Lesson " +
-                    (r.index + 1) +
-                    ", " +
-                    r.name +
-                    " " +
-                    r.detail +
-                    (state ? ", " + state : "") +
-                    (practice && !owner ? ", sign in to practice" : "")
-                  }
-                >
-                  <span className="rc-number">
+              <small>
+                {completed} / {rows.length} complete ·{" "}
+                {progress.reduce((sum, r) => sum + r.xpEarned, 0)} XP
+              </small>
+            </>
+          )}
+          {!marks && <small>Progress unavailable</small>}
+          {q ? (
+            <button onClick={() => search("")}>
+              Clear search <X size={16} />
+            </button>
+          ) : part.number < parts.length ? (
+            <button onClick={() => selectPart(part.number + 1)}>
+              Next part <ArrowRight size={16} />
+            </button>
+          ) : (
+            <Link href="/courses">
+              All courses <ArrowRight size={16} />
+            </Link>
+          )}
+        </PartCard>
+        <ol className="path-list lesson-path">
+          {matches.map((r) => {
+            const saved = byId.get(r.id);
+            const state = saved?.completed
+              ? "Completed"
+              : saved?.steps
+                ? "1/2"
+                : saved?.startedAt
+                  ? "Resume"
+                  : saved
+                    ? "Viewed"
+                    : local[r.id];
+            return (
+              <li
+                key={r.id}
+                data-done={!!saved?.completed}
+                data-current={target.id === r.id}
+              >
+                <Link prefetch={false} href={destination(track.key, r.index)}>
+                  <span className="step-num">
                     {saved?.completed ? (
-                      <CheckCircle weight="fill" size={21} />
+                      <CheckCircle size={24} />
                     ) : (
-                      String(r.index + 1).padStart(2, "0")
+                      pad(r.index + 1)
                     )}
                   </span>
-                  <span className="rc-lesson-text">
-                    {r.name}
-                    {(r.detail || q) && <small>{r.detail || r.group}</small>}
+                  <span>
+                    <strong>{r.name}</strong>
+                    <small>
+                      {q ? r.group : practice ? "Hands-on" : "Theory"}
+                      {r.detail ? " · " + r.detail : ""}
+                      {state ? " · " + state : ""}
+                    </small>
                   </span>
-                  {state && state !== "Completed" && <small>{state}</small>}
-                  {practice ? (
-                    <Code size={19} aria-hidden />
+                  {practice && !owner ? (
+                    <LockSimple size={18} aria-label="Sign in to practice" />
                   ) : (
-                    <CaretRight size={16} aria-hidden />
+                    <CaretRight size={18} />
                   )}
                 </Link>
-              );
-            })}
-          </div>
+              </li>
+            );
+          })}
           {!matches.length && (
-            <div role="status" className="rc-empty">
-              No lessons match “{query}”.{" "}
-              <button onClick={() => selectTopic(group)}>Clear search</button>
-            </div>
+            <li role="status">No lessons match “{query}”.</li>
           )}
-          <div className="rc-pager">
-            <span aria-live="polite">
-              {matches.length > 0 &&
-                page * pageSize +
-                  1 +
-                  "–" +
-                  (page * pageSize + visible.length) +
-                  " of " +
-                  matches.length +
-                  " lessons"}
-            </span>
-            {pages > 1 ? (
-              <>
-                <Button
-                  variant="secondary"
-                  aria-label="Previous page"
-                  disabled={!page}
-                  onClick={() => setPage(page - 1)}
-                >
-                  <CaretLeft size={17} />
-                </Button>
-                <Button
-                  variant="secondary"
-                  aria-label="Next page"
-                  disabled={page + 1 >= pages}
-                  onClick={() => setPage(page + 1)}
-                >
-                  <CaretRight size={17} />
-                </Button>
-              </>
-            ) : (
-              !q &&
-              groups.indexOf(group) + 1 < groups.length && (
-                <button
-                  onClick={() => selectTopic(groups[groups.indexOf(group) + 1])}
-                >
-                  Next topic <ArrowRight size={16} />
-                </button>
-              )
-            )}
-          </div>
-        </section>
+        </ol>
       </div>
-    </div>
+    </>
   );
 }

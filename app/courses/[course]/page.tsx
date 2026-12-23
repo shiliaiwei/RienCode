@@ -4,7 +4,6 @@ import { auth } from "@/auth";
 import { courseProgress } from "@/lib/course-progress";
 import { CourseHeader } from "@/components/LearningUI";
 import Syllabus from "@/components/Syllabus";
-import "../../valley-home.css";
 import "../../courses.css";
 export default async function Course({
   params,
@@ -19,7 +18,7 @@ export default async function Course({
   const chosen = Number((await searchParams).lesson) - 1;
   const marks = await courseProgress(user?.id);
   return (
-    <main className="rc-public rc-course-page">
+    <main className="rc-public path-page">
       <div className="rc-wrap">
         <CourseHeader track={track} profile={user} />
         <Syllabus

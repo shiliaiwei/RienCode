@@ -1,33 +1,127 @@
-import { ArrowUpRight, Code, Books } from "@phosphor-icons/react/dist/ssr";
+import { Code } from "@phosphor-icons/react/dist/ssr";
 import type { Track, Drill } from "@/lib/path";
+import { walkthrough } from "@/lib/walkthrough";
 import { references } from "@/lib/references";
 import { filenames } from "@/lib/workspace";
 import { mission } from "@/lib/missions";
 
 export type LessonProps = { track: Track; drill: Drill; index: number };
-export function description({ track, drill, index }: LessonProps) {
-  if (track.key === "css" && drill.example.includes("font-family:"))
-    return "The browser tries fonts from left to right. End the list with serif so the text still has a serif typeface when a named font is missing.";
-  return mission(track.key, index, drill).definition;
-}
-export function ReferenceLinks({ track, drill, index }: LessonProps) {
+const phrases = [
+  "A heading",
+  "An editor",
+  "The doctype",
+  "A section",
+  "The title attribute",
+  "A paragraph",
+  "The style attribute",
+  "A blockquote",
+  "Named CSS colors",
+  "A style element",
+  "An anchor",
+  "Alternative text",
+  "An unordered list",
+  "A span",
+  "A div",
+  "A class",
+  "An id",
+  "An iframe",
+  "A script",
+  "A relative URL",
+  "The head",
+  "A header",
+  "Viewport metadata",
+  "The code tag",
+  "The lang attribute",
+  "An entity",
+  "A named reference",
+  "A numeric reference",
+  "A label",
+  "The method attribute",
+  "A textarea",
+  "An input type",
+  "The form attribute",
+  "A canvas",
+  "Lazy loading",
+  "A button",
+  "Local storage",
+  "A worker",
+  "An accessible name",
+  "Percent encoding",
+  "A br",
+  "The document language",
+  "An article",
+  "An asterisk",
+  "A slash",
+  "Two asterisks",
+  "Greater than",
+  "An exclamation mark",
+  "A ternary",
+  "An if statement",
+  "A Boolean",
+  "String length",
+  "An arrow",
+  "Empty parentheses",
+  "Array patterns",
+  "Object patterns",
+  "A callback",
+  "A closure",
+  "An early return",
+  "An object",
+  "A dot",
+  "Optional chaining",
+  "Nullish coalescing",
+  "Array length",
+  "Index zero",
+  "A click listener",
+  "The event target",
+  "The key property",
+  "Removing a listener",
+  "An async function",
+  "A for loop",
+  "for of",
+  "A Set",
+  "A Map",
+  "A regular expression",
+  "A new Date",
+];
+// Link the concept where it is explained. The full guide is part of the
+// example text, so reading never requires a separate list of references.
+export function Theory(props: LessonProps) {
+  const { track, index, drill } = props;
+  const [detail, guide] = references(track, index, drill);
+  const { definition } = mission(track.key, index, drill);
+  const concept =
+    phrases.find((term) => definition.startsWith(term + " ")) ??
+    definition.split(" ")[0];
+  const prefix = definition.startsWith("Use h2")
+    ? "Use "
+    : definition.startsWith("Combine ")
+      ? "Combine "
+      : "";
+  const anchor =
+    prefix === "Use " ? "h2" : prefix ? "structure, text and links" : concept;
   return (
-    <section className="rc-references">
-      <h2>
-        <Books size={21} /> Further reading
-      </h2>
-      {references(track, index, drill).map((ref) => (
-        <a
-          key={ref.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          href={ref.url}
-        >
-          {ref.name}
-          <ArrowUpRight size={17} />
+    <div className="theory-copy">
+      <p>
+        {prefix}
+        <a href={detail.url} target="_blank" rel="noopener noreferrer">
+          {anchor}
         </a>
-      ))}
-    </section>
+        {definition.slice(prefix.length + anchor.length)}
+      </p>
+      <Example {...props} />
+      <h2>How it works</h2>
+      <p>
+        {walkthrough(track, index)}{" "}
+        <span>
+          See{" "}
+          <a href={guide.url} target="_blank" rel="noopener noreferrer">
+            {guide.name}
+          </a>
+          .
+        </span>
+      </p>
+    </div>
   );
 }
 export function Example({ track, drill, index }: LessonProps) {
@@ -45,7 +139,13 @@ export function Example({ track, drill, index }: LessonProps) {
         <span>Example</span>
       </div>
       <pre>
-        <code>{sample}</code>
+        <code>
+          {sample.split("\n").map((line, n) => (
+            <span className="theory-line" key={n}>
+              {line}
+            </span>
+          ))}
+        </code>
       </pre>
       {serif && (
         <div className="rc-specimen">
@@ -63,7 +163,7 @@ export function Example({ track, drill, index }: LessonProps) {
           <pre>
             <code>
               {
-                '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>RienCode</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Trail map</h1>\n  <script src="main.js"></script>\n</body>\n</html>'
+                '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>RienCode</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>My page</h1>\n  <script src="main.js"></script>\n</body>\n</html>'
               }
             </code>
           </pre>

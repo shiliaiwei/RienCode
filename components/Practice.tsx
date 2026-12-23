@@ -4,12 +4,9 @@ import Link from "@/components/LearningLink";
 import { Dialog, Button } from "@cloudflare/kumo";
 import PracticeHint from "./PracticeHint";
 import { Avatar, TrackLogo, ProgressLine } from "./LearningUI";
-import {
-  description,
-  Example,
-  ReferenceLinks,
-  MissionList,
-} from "./LessonGuide";
+import { Theory, MissionList } from "./LessonGuide";
+import { Processor } from "./lidar/Circuit";
+import { partFor } from "@/lib/parts";
 import { courseLink, lessonName } from "@/lib/course-view";
 import {
   BookOpen,
@@ -69,7 +66,8 @@ export default function Practice({
 }) {
   const key = track.key,
     id = lessonId(key, index);
-  const { tasks, starter } = mission(key, index, drill);
+  const part = partFor(key, index);
+  const { tasks, starter, definition } = mission(key, index, drill);
   const initial = useMemo(() => starterFiles(key, starter), [key, starter]);
   const [tab, choose] = useState<Language>(key),
     [muted, mute] = useState(false);
@@ -142,6 +140,10 @@ export default function Practice({
           {track.name}
         </Link>
         <CaretRight size={13} />
+        <span className="ws-part">
+          Part {part.number} · {part.name}
+        </span>
+        <CaretRight size={13} className="ws-part" />
         <span className="ws-title">
           {lessonName(drill)}
           {drill.term ? " · " + drill.term : ""}
@@ -166,8 +168,10 @@ export default function Practice({
         className={"ws-task" + (done ? " ws-complete" : "")}
         aria-label="Current mission"
       >
+        <Processor language={key} />
         <div className="ws-copy" aria-live="polite">
           <div className="ws-label">
+            <strong>Hands-on</strong>
             {done ? (
               <>
                 <CheckCircle size={18} />
@@ -179,6 +183,7 @@ export default function Practice({
             <span>{done ? xpEarned + " XP earned" : "+5 XP"}</span>
           </div>
           <h1>{done ? "Lesson complete" : tasks[steps]}</h1>
+          <p>{done ? tasks.join(" ") : definition}</p>
         </div>
         <div className="ws-mission-progress">
           <div>
@@ -201,10 +206,11 @@ export default function Practice({
                 <button
                   {...p}
                   className="ws-secondary ws-notes-button"
-                  aria-label="Lesson"
+                  aria-label="Lesson theory"
                   title="Lesson notes"
                 >
                   <BookOpen size={20} aria-hidden />
+                  <span>Theory</span>
                 </button>
               )}
             />
@@ -219,10 +225,8 @@ export default function Practice({
                   )}
                 />
               </div>
-              <p>{description(props)}</p>
-              <Example {...props} />
+              <Theory {...props} />
               <MissionList tasks={tasks} steps={steps} />
-              <ReferenceLinks {...props} />
             </Dialog>
           </Dialog.Root>
           {done ? (
@@ -256,9 +260,9 @@ export default function Practice({
         </div>
       )}
       <WorkspacePreview
-        files={files}
+        files={ready ? files : initial}
         language={key}
-        runJS={runJS}
+        runJS={ready && runJS}
         record={record}
       >
         <div className="ws-tools">
@@ -283,7 +287,10 @@ export default function Practice({
                   height={17}
                   src={"/logos/" + t.symbol + ".svg"}
                 />
-                {t.key === "javascript" ? "JS" : t.name}
+                <span className="ws-short">
+                  {t.key === "javascript" ? "JS" : t.name}
+                </span>
+                <span className="ws-long">{filenames[t.key]}</span>
               </button>
             ))}
           </div>

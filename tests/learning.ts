@@ -1,3 +1,5 @@
+import { parts, partFor, courseParts } from "../lib/parts";
+import { walkthrough } from "../lib/walkthrough";
 import assert from "node:assert/strict";
 import { loginDestination } from "../lib/login-destination";
 import {
@@ -91,7 +93,13 @@ console.log(
   "Course navigation, references, hints, reset and plan checks passed.",
 );
 
-for (const path of ["/dashboard", "/profile", "/settings"]) {
+for (const path of [
+  "/dashboard",
+  "/profile",
+  "/settings",
+  "/courses/html",
+  "/learn/css/15",
+]) {
   assert.equal(loginDestination(path).target, path);
 }
 for (const value of [
@@ -100,6 +108,9 @@ for (const value of [
   "https://example.org",
   "//example.org",
   "/login",
+  "/courses/unknown",
+  "/learn/html/61",
+  "/courses/html/1",
   "/dashboard/practice/css/0",
   "/dashboard/practice/html/61",
   "/dashboard/practice/web/1",
@@ -108,4 +119,24 @@ for (const value of [
     target: "/dashboard",
     lesson: null,
   });
+}
+
+assert.equal(parts.length, 24);
+for (const track of tracks) {
+  const groups = courseParts(track.key);
+  const lessons = catalog(track.key);
+  assert.deepEqual(
+    groups.flatMap((p) => p.items),
+    outline(track.key),
+  );
+  assert.equal(walkthrough(track, lessons.length), undefined);
+  for (const [index, drill] of lessons.entries()) {
+    const part = partFor(track.key, index);
+    assert.ok(part.summary && part.answer && part.question);
+    assert.equal(
+      part.items.find((item) => item.index === index)?.group,
+      part.name,
+    );
+    assert.ok(walkthrough(track, index)?.length > 45, drill.title);
+  }
 }
