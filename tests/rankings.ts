@@ -39,6 +39,15 @@ assert.equal(
   rankingLink("region", "Siem Reap", "11-50"),
   "/leaderboard?view=region&city=Siem+Reap&range=11-50",
 );
+assert.deepEqual(rankingFilters({ view: "github", city: "Siem Reap" }), {
+  view: "github",
+  city: "Siem Reap",
+  range: "all",
+});
+assert.equal(
+  rankingLink("github", "Phnom Penh"),
+  "/leaderboard?view=github&city=Phnom+Penh",
+);
 assert.equal(inBand(10, "1-10"), true);
 assert.equal(inBand(11, "1-10"), false);
 assert.equal(inBand(null, "1-10"), false);

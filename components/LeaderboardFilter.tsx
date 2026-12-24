@@ -7,9 +7,11 @@ import { rankingLink } from "@/lib/rankings";
 export default function LeaderboardFilter({
   city,
   counts,
+  view = "region",
 }: {
   city: string;
   counts: Record<string, number>;
+  view?: "region" | "github";
 }) {
   const router = useRouter();
   return (
@@ -19,7 +21,7 @@ export default function LeaderboardFilter({
         aria-label="Province or capital"
         value={city}
         onChange={(event) =>
-          router.push(rankingLink("region", event.target.value), {
+          router.push(rankingLink(view, event.target.value), {
             scroll: false,
           })
         }

@@ -1,14 +1,19 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Crown,
+  GithubLogo,
   MapPin,
   Trophy,
   UsersThree,
 } from "@phosphor-icons/react/dist/ssr";
 import { auth } from "@/auth";
 import LiveRefresh from "@/components/LiveRefresh";
+import LeaderboardBackdrop from "@/components/LeaderboardBackdrop";
 import LeaderboardFilter from "@/components/LeaderboardFilter";
 import MemberIdentity from "@/components/MemberIdentity";
+import { readGithubDevs } from "@/lib/github-rank";
 import { readRankings, type Standing } from "@/lib/ranking-query";
 import {
   bands,
@@ -19,6 +24,11 @@ import {
 } from "@/lib/rankings";
 import "./standings.css";
 
+export const metadata: Metadata = {
+  title: "Leaderboard | RienCode",
+  description:
+    "RienCode learner rankings and Top Dev GitHub developers in Cambodia, ranked by followers.",
+};
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -26,6 +36,7 @@ const views = [
   ["top", "Top", Trophy],
   ["region", "Region", MapPin],
   ["league", "League", UsersThree],
+  ["github", "Top Dev", GithubLogo],
 ] as const;
 const format = (value: number) => value.toLocaleString("en-US");
 const destination = (item: Standing) =>
@@ -101,24 +112,34 @@ export default async function Page({
 }) {
   const filters = rankingFilters(await searchParams);
   const { view, city, range } = filters;
-  const [board, session] = await Promise.all([
-    readRankings(filters).catch(() => null),
+  const [board, github, session] = await Promise.all([
+    view === "github"
+      ? Promise.resolve(null)
+      : readRankings(filters).catch(() => null),
+    view === "github"
+      ? readGithubDevs(city).catch(() => null)
+      : Promise.resolve(null),
     auth().catch(() => null),
   ]);
   const all = board?.rows ?? [];
   const visible = all.filter((row) => inBand(row.rank, range));
+  const devs = (github?.rows ?? []).filter((row) => inBand(row.rank, range));
   const title =
-    view === "top"
-      ? "Top learners"
-      : view === "league"
-        ? "Cambodia league"
-        : city || "Regions";
+    view === "github"
+      ? "Top Dev · " + (city || "Cambodia")
+      : view === "top"
+        ? "Top learners"
+        : view === "league"
+          ? "Cambodia league"
+          : city || "Regions";
   const best = all[0]?.score ?? 0;
+  const bestFollowers = github?.rows[0]?.followers ?? 0;
   return (
     <div className="public-profile standings-page">
+      <LeaderboardBackdrop />
       <header className="public-top">
         <Link href="/" className="public-brand">
-          <img src="/logo-primary.png" alt="" />
+          <Image src="/logo-primary.png" alt="" width={128} height={72} sizes="64px" />
           <strong>RienCode</strong>
         </Link>
         <nav>
@@ -153,24 +174,30 @@ export default async function Page({
             </Link>
           ))}
         </nav>
-        {view === "region" && (
-          <LeaderboardFilter city={city} counts={board?.counts ?? {}} />
+        {(view === "region" || view === "github") && (
+          <LeaderboardFilter
+            city={city}
+            counts={board?.counts ?? {}}
+            view={view}
+          />
         )}
         <dl className="stand-totals">
           <div>
-            <dt>Total users</dt>
-            <dd>{board ? format(board.users) : "—"}</dd>
+            <dt>{view === "github" ? "GitHub users" : "Total users"}</dt>
+            <dd>{view === "github" ? (github ? format(github.total) : "—") : board ? format(board.users) : "—"}</dd>
           </div>
           <div>
-            <dt>Total score</dt>
-            <dd>{board ? format(board.total) : "—"}</dd>
+            <dt>{view === "github" ? "Shown" : "Total score"}</dt>
+            <dd>{view === "github" ? (github ? format(github.rows.length) : "—") : board ? format(board.total) : "—"}</dd>
           </div>
           <div>
-            <dt>Top score</dt>
-            <dd>{board ? format(best) : "—"}</dd>
+            <dt>{view === "github" ? "Top followers" : "Top score"}</dt>
+            <dd>{view === "github" ? (github ? format(bestFollowers) : "—") : board ? format(best) : "—"}</dd>
           </div>
         </dl>
-        {(range === "all" || range === "1-10") && <Podium rows={all} />}
+        {view !== "github" && (range === "all" || range === "1-10") && (
+          <Podium rows={all} />
+        )}
         <section className="stand-table" aria-labelledby="stand-heading">
           <header className="stand-title">
             <h2 id="stand-heading">{title}</h2>
@@ -187,7 +214,67 @@ export default async function Page({
               ))}
             </nav>
           </header>
-          {!board ? (
+          {view === "github" ? (
+            !github ? (
+              <p role="status">GitHub rankings unavailable.</p>
+            ) : !devs.length ? (
+              <p role="status">No GitHub developers in this range.</p>
+            ) : (
+              <>
+                <div className="stand-row stand-columns" aria-hidden="true">
+                  <span>Rank</span>
+                  <span>Developer</span>
+                  <span>Followers</span>
+                </div>
+                <ol>
+                  {devs.map((dev) => (
+                    <li key={dev.login}>
+                      <a
+                        className="stand-row"
+                        href={dev.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <span className="stand-index" data-rank={dev.rank}>
+                          #{dev.rank}
+                        </span>
+                        <span className="stand-avatar" aria-hidden="true">
+                          {dev.avatar ? (
+                            <Image src={dev.avatar} alt="" width={40} height={40} sizes="40px" />
+                          ) : (
+                            Array.from(dev.name)[0]?.toUpperCase()
+                          )}
+                        </span>
+                        <span className="rc-member">
+                          <strong className="rc-member-name">{dev.name}</strong>
+                          <span className="rc-member-handle">
+                            @{dev.login} · {dev.location}
+                            {dev.repos !== null
+                              ? " · " + format(dev.repos) + " repos"
+                              : ""}
+                          </span>
+                        </span>
+                        <span className="stand-points">
+                          {dev.followers === null ? "—" : format(dev.followers)}
+                          <span className="sr-only"> followers</span>
+                          {bestFollowers > 0 && dev.followers !== null && (
+                            <span className="stand-track" aria-hidden="true">
+                              <i
+                                style={{
+                                  width:
+                                    (dev.followers / bestFollowers) * 100 + "%",
+                                }}
+                              />
+                            </span>
+                          )}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )
+          ) : !board ? (
             <p role="status">Rankings unavailable.</p>
           ) : !visible.length ? (
             <p role="status">
@@ -242,6 +329,11 @@ export default async function Page({
             Each graded mission adds 50 points once, up to 100 per lesson. Equal
             scores share a rank. Your first graded mission earns your first
             rank.
+          </p>
+          <p>
+            Top Dev uses the public GitHub API, ranked by followers, filtered
+            by the location developers set on GitHub. Choose All Cambodia or a
+            province or the capital.
           </p>
           <p>
             Top includes public learners who share their scores. League includes

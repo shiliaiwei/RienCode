@@ -1,6 +1,7 @@
 .course-trail {
   padding-top: clamp(40px, 5vw, 85px);
   scroll-margin-top: -18px;
+  background: #000;
 }
 .trail-title,
 .trail-finder,
@@ -174,13 +175,25 @@
   inset: 0;
   overflow: hidden;
   mask-image: linear-gradient(transparent, black 13% 86%, transparent);
-  background: radial-gradient(ellipse at center, #062125, black 80%);
+  /* Strata background style only: black sky, luminous LiDAR valley. */
+  background:
+    linear-gradient(180deg, #000 0%, transparent 34%, transparent 72%, #000 100%),
+    url("/strata-course-valley.webp") center bottom / cover no-repeat,
+    #000;
+}
+@media (max-width: 760px) {
+  .trail-map {
+    background-image:
+      linear-gradient(180deg, #000 0%, transparent 30%, transparent 76%, #000 100%),
+      url("/strata-course-valley-mobile.webp");
+  }
 }
 .trail-map canvas {
   width: 100%;
   height: 100%;
   display: block;
-  opacity: 0.87;
+  opacity: 0.35;
+  mix-blend-mode: screen;
 }
 .trail-waves {
   position: absolute;
@@ -499,4 +512,75 @@
   .course-trail * {
     transition: none !important;
   }
+}
+
+/* Ticket + 3D carousel card style (user references 2026-12-25) */
+.trail-stops{perspective:1400px}
+.trail-stops li:nth-child(3n+1) .trail-step{rotate:-1.4deg}
+.trail-stops li:nth-child(3n) .trail-step{rotate:1.4deg}
+.trail-stops li:nth-child(3n+2) .trail-step{translate:0 14px}
+.trail-step{
+  --pad:clamp(18px,1.9vw,28px);
+  flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;
+  gap:0;padding:calc(var(--pad) + 8px) var(--pad) 0 calc(var(--pad) + 26px);
+  border:none;border-radius:22px;color:#0a0a0a;
+  background:
+    linear-gradient(#00000014 1px,transparent 1px) 0 0/100% 26px,
+    linear-gradient(90deg,#00000014 1px,transparent 1px) 0 0/26px 100%,
+    var(--tone);
+  box-shadow:0 22px 44px #000a;
+  transition:rotate .2s,translate .2s,box-shadow .2s;
+}
+.trail-step::before{display:none}
+.trail-step::after{ /* ticket notches */
+  content:"";position:absolute;left:-13px;right:-13px;bottom:64px;height:26px;pointer-events:none;
+  background:
+    radial-gradient(circle 13px at 13px 50%,#000 12px,transparent 13px),
+    radial-gradient(circle 13px at calc(100% - 13px) 50%,#000 12px,transparent 13px);
+}
+.trail-barcode{
+  position:absolute;left:14px;top:22px;bottom:86px;width:16px;
+  background:repeating-linear-gradient(180deg,#0a0a0a 0 2px,transparent 2px 5px,#0a0a0a 5px 9px,transparent 9px 12px,#0a0a0a 12px 13px,transparent 13px 17px);
+  opacity:.85;
+}
+.trail-tab{
+  position:absolute;top:0;left:50%;translate:-50% -38%;z-index:2;white-space:nowrap;
+  background:#0a0a0a;color:#fff;font:700 13px/1 "DM Sans Variable",sans-serif;
+  padding:8px 16px;border-radius:0 0 14px 14px;letter-spacing:.02em;
+}
+.trail-index{position:static;color:#0a0a0a;font-weight:800;order:-2}
+.trail-index:after{background:#0a0a0a}
+.trail-beacon{height:clamp(150px,14vw,205px);color:#0a0a0a}
+.trail-beacon:before{background:radial-gradient(ellipse closest-side,#ffffff66,transparent)}
+.trail-beacon svg{display:none}
+.trail-beacon img{bottom:8%;height:88%;filter:drop-shadow(0 10px 14px #0005)}
+.trail-copy{gap:2px;order:-1}
+.trail-name{font-weight:800;text-transform:uppercase;letter-spacing:-.02em;color:#0a0a0a}
+.trail-count{color:#0a0a0acc;font-weight:600}
+.trail-count svg{color:#0a0a0a}
+.trail-go{
+  margin:16px calc(var(--pad) * -1) 0 calc((var(--pad) + 26px) * -1);
+  height:52px;aspect-ratio:auto;border:none;border-radius:0 0 22px 22px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad) 0 calc(var(--pad) + 26px);
+  background:#0a0a0a;color:#fff;font:700 16px/1 "DM Sans Variable",sans-serif;
+  border-top:2px dashed #ffffff55;
+}
+.trail-step:is(:hover,:focus-visible){border-color:transparent;box-shadow:0 30px 60px #000c}
+@media (prefers-reduced-motion:no-preference){
+  .trail-step:is(:hover,:focus-visible){rotate:0deg;translate:0 -8px}
+  .trail-step:is(:hover,:focus-visible) .trail-beacon img{transform:translateY(-4%) scale(1.04)}
+  .trail-step:is(:hover,:focus-visible) .trail-go{background:#161616;color:var(--tone)}
+}
+.trail-progress{bottom:58px;left:calc(var(--pad) + 26px);background:#0003}
+.trail-progress span{background:#0a0a0a}
+@media (max-width:760px){
+  .trail-stops li:nth-child(n) .trail-step{rotate:0deg;translate:none}
+  .trail-step{flex-direction:column;padding:calc(var(--pad) + 10px) var(--pad) 0 calc(var(--pad) + 24px)}
+  .trail-beacon{width:100%;height:150px;transform:none}
+  .trail-beacon img{height:88%}
+  .trail-index{position:static;font-size:13px}
+  .trail-copy{padding-top:0}
+  .trail-go{height:48px;margin:14px calc(var(--pad) * -1) 0 calc((var(--pad) + 24px) * -1);padding-left:calc(var(--pad) + 24px)}
+  .trail-step::after{bottom:60px}
+  .trail-barcode{bottom:72px}
 }

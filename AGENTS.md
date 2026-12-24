@@ -1,3 +1,10 @@
+## 2026-12-25 centered menu + GitHub Top Dev (user)
+- Homepage main menu one centered line below headline, above computer hero: Courses, Rank, Profile avatar (Sign in guest). No top menu.
+- Leaderboard Top Dev tab: public GitHub API, ranked by followers, Cambodia region filter (All Cambodia/province/capital from GitHub location), cached server data. Preview black LiDAR horizon background style only, interactive pointer parallax, entire leaderboard. Local screenshot PC + PageSpeed first, push on command.
+
+## 2026-12-25 homepage course Strata background (user)
+- Homepage display-course section background only uses the user Strata style: black sky, luminous teal/lime LiDAR valley (`public/strata-course-valley.webp`, mobile variant). Cards, layout and content unchanged. Local screenshot PC first, no push unless commanded.
+
 ## 2026-12-23 email password login (user)
 - Email login uses a RienCode password set in Settings after a fresh verified Google/GitHub sign-in (15-128 chars), never the provider password. Login page says so and the 401 message sends first-time users to provider sign-in then Settings. Login limits count failures only and clear on success. A stored credential is the proof at login; do not re-require emailVerified there. Provider sign-in refreshes emailVerified by user id (stored email casing must not block it).
 
@@ -292,3 +299,4 @@ Airbnb-inspired layout, RienCode rules. Clean white, premium spacing, rounded pa
 
 - Security holes skill `.agents/skills/security-holes/SKILL.md` (2026-12-22): audit 18 holes before push; CSRF same-origin on mutating APIs, server-fixed XP, lessonId pattern, settings whitelist, preview iframe sandbox allow-scripts only, security headers, no secrets in repo.
 
+- Homepage course cards ticket style (2026-12-25, user references): solid bright course color, grid paper, barcode left, side notches, bold uppercase name top, real logo center, black top tab with real lesson count, black Learn now band bottom, slight alternating tilt, middle column offset, hover straightens 200ms. Strata valley background kept. Local only, screenshot homepage-ticket-course-pc.png, push on command.

@@ -112,7 +112,7 @@ export default function Courses({ completed = [] }: { completed?: number[] }) {
                   href={course.href}
                   prefetch={false}
                 >
-                  <Beacon course={course} />
+                  <span className="trail-barcode" aria-hidden /><span className="trail-tab">{label(course)}</span><Beacon course={course} />
                   <span className="trail-index">
                     {n === course.count ? (
                       <Check size={15} aria-label="Completed" />
@@ -133,7 +133,7 @@ export default function Courses({ completed = [] }: { completed?: number[] }) {
                     </span>
                   )}
                   <span className="trail-go">
-                    <ArrowUpRight aria-hidden weight="bold" />
+                    Learn now <ArrowUpRight aria-hidden weight="bold" size={18} />
                   </span>
                 </Link>
               </li>

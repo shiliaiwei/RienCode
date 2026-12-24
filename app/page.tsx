@@ -16,13 +16,28 @@ export const metadata: Metadata = {
 
 // The shell (headline + hero) must paint without waiting for the database
 // session or progress rows. Only the account link and course counts stream.
-const ownerId = cache(async () => (await auth())?.user?.id);
+const owner = cache(async () => (await auth())?.user);
+const ownerId = cache(async () => (await owner())?.id);
 
 async function AccountLink() {
-  const owner = await ownerId();
+  const user = await owner();
+  if (!user?.id)
+    return (
+      <a className="rc-account-link" href="/login">
+        Sign in
+      </a>
+    );
+  const name = user.name || "Profile";
   return (
-    <a className="rc-account-link" href={owner ? "/dashboard" : "/login"}>
-      {owner ? "Dashboard" : "Sign in"}
+    <a className="rc-account-link rc-profile-link" href="/profile">
+      <span className="rc-profile-avatar" aria-hidden="true">
+        {user.image ? (
+          <img src={user.image} alt="" referrerPolicy="no-referrer" />
+        ) : (
+          Array.from(name)[0]?.toUpperCase()
+        )}
+      </span>
+      Profile
     </a>
   );
 }

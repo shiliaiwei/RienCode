@@ -1,6 +1,6 @@
 import { provinces, provinceOf } from "./league";
 
-export type RankingView = "top" | "region" | "league";
+export type RankingView = "top" | "region" | "league" | "github";
 export const bands = ["all", "1-10", "11-50", "51-100"] as const;
 export type Band = (typeof bands)[number];
 export type RankingFilters = { view: RankingView; city: string; range: Band };
@@ -15,17 +15,19 @@ export function rankingFilters(params: RankingParams): RankingFilters {
   const view =
     params.view === "league"
       ? "league"
-      : params.view === "region" || (!params.view && city)
-        ? "region"
-        : "top";
+      : params.view === "github"
+        ? "github"
+        : params.view === "region" || (!params.view && city)
+          ? "region"
+          : "top";
   const range = bands.find((item) => item === params.range) ?? "all";
-  return { view, city: view === "region" ? city : "", range };
+  return { view, city: view === "region" || view === "github" ? city : "", range };
 }
 
 export function rankingLink(view: RankingView, city = "", range: Band = "all") {
   const params = new URLSearchParams();
   if (view !== "top") params.set("view", view);
-  if (view === "region" && city) params.set("city", city);
+  if ((view === "region" || view === "github") && city) params.set("city", city);
   if (range !== "all") params.set("range", range);
   return params.size ? "/leaderboard?" + params.toString() : "/leaderboard";
 }

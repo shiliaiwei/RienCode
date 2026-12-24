@@ -375,3 +375,22 @@
     padding: 7px 8px;
   }
 }
+
+/* Preview background style across the whole leaderboard: black LiDAR
+   horizon, contour rings, glints, pointer parallax. Transform only. */
+.standings-page{position:relative;isolation:isolate;background:#000!important;overflow-x:clip}
+.standings-page::before{display:none}
+.stand-backdrop{--mx:0;--my:0;position:fixed;inset:0;z-index:-1;overflow:hidden;background:#000;pointer-events:none}
+.stand-backdrop i{position:absolute;inset:-6%;display:block;will-change:transform}
+.stand-backdrop i:first-child{background:url('/strata-course-valley.webp') center 72%/cover no-repeat;opacity:.82;transform:translate3d(calc(var(--mx)*-14px),calc(var(--my)*-10px),0) scale(1.03)}
+.stand-backdrop i:nth-child(2){background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.18) 34%,rgba(0,0,0,.62) 78%,#000),repeating-radial-gradient(circle at 78% 10%,transparent 0 34px,rgba(84,239,223,.09) 35px 36px,transparent 37px 68px);transform:translate3d(calc(var(--mx)*10px),calc(var(--my)*8px),0)}
+.stand-backdrop i:nth-child(3){background-image:radial-gradient(circle,rgba(188,255,86,.75) 1px,transparent 1.6px),radial-gradient(circle,rgba(84,239,223,.8) 1px,transparent 1.5px);background-size:173px 149px,211px 181px;background-position:20px 30px,90px 70px;opacity:.34;transform:translate3d(calc(var(--mx)*22px),calc(var(--my)*16px),0);animation:stand-glints 9s linear infinite alternate}
+@keyframes stand-glints{to{transform:translate3d(calc(var(--mx)*22px + 18px),calc(var(--my)*16px + 12px),0)}}
+.standings-page .public-top,.standings-page .standings{position:relative;z-index:1}
+.stand-views{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stand-views [data-view="github"]{--tab-color:#bcff56}
+@media(max-width:540px){.stand-views{grid-template-columns:repeat(2,minmax(0,1fr))}.stand-backdrop i:first-child{background-image:url('/strata-course-valley-mobile.webp')}}
+@media(prefers-reduced-motion:reduce){.stand-backdrop i{animation:none;transform:none}}
+
+.standings .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.standings-page .public-brand img{width:64px;height:36px;object-fit:contain}

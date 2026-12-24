@@ -11,8 +11,6 @@ export default function ValleyHome({children,account}:{children:ReactNode;accoun
   return <div className="rc-home" id="top">
     <header className="rc-width rc-home-head">
       <Brand/>
-      <nav aria-label="Main"><a href="#courses">Courses</a><a href="/leaderboard">Leaderboard</a></nav>
-      {account ?? <a className="rc-account-link" href="/login">Sign in</a>}
     </header>
     <main>
       <section className="rc-intro" aria-labelledby="rc-title">
@@ -20,6 +18,11 @@ export default function ValleyHome({children,account}:{children:ReactNode;accoun
           <h1 id="rc-title">Learn to <span>code.</span></h1>
           <p>Build for the web with HTML, CSS and JavaScript.</p>
         </div>
+        <nav className="rc-main-menu" aria-label="Main">
+          <a href="#courses">Courses</a>
+          <a href="/leaderboard">Rank</a>
+          {account ?? <a className="rc-account-link" href="/login">Sign in</a>}
+        </nav>
         <StudioHero/>
       </section>
       {children}
