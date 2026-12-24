@@ -107,6 +107,11 @@
   display: block;
   overflow: visible;
 }
+.path-scan {
+  width: clamp(112px, 15vw, 165px);
+  height: auto;
+  filter: drop-shadow(0 0 22px #46ffe438);
+}
 .path-hero:before {
   content: "";
   position: absolute;
@@ -782,3 +787,110 @@
   .path-hero-programming .rc-program-art{grid-column:1;grid-row:2}
 }
 .path-hero:not(.path-hero-programming) .path-hero-copy{display:flex;flex-direction:column;align-items:center}
+
+/* Public introductory courses, separate from graded practice. */
+.intro-index,
+.intro-course footer,
+.intro-course ol a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.intro-index {
+  border-top: 1px solid var(--rc-line);
+  padding: 16px;
+  color: var(--rc-mute);
+}
+.intro-index span {
+  flex: 1;
+}
+.intro-index strong {
+  display: block;
+  color: var(--rc-ink);
+  font: 600 23px var(--display);
+}
+.intro-course {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 2.4fr);
+  gap: clamp(22px, 5vw, 72px);
+  padding: clamp(22px, 6vw, 84px) 0;
+}
+.intro-course h1,
+.intro-course h2 {
+  font: 600 clamp(30px, 3vw, 44px)/1.15 var(--display);
+  letter-spacing: -0.03em;
+  margin: 6px 0 20px;
+}
+.intro-course ol {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+}
+.intro-course ol a {
+  font: 500 16px var(--ui);
+  padding: 13px;
+  border-radius: 10px;
+}
+.intro-course span,
+.intro-course small,
+.intro-course summary,
+.intro-course a:hover,
+.intro-index:hover strong {
+  color: var(--rc-accent);
+}
+.intro-course ol [aria-current],
+.intro-course ol a:hover {
+  background: var(--rc-select);
+}
+.intro-course p {
+  font: 400 17px/1.65 var(--ui);
+  max-width: 62ch;
+}
+.intro-course pre,
+.intro-course details {
+  padding: 20px;
+  border: 1px solid var(--rc-line);
+  border-radius: 14px;
+  margin: 20px 0;
+  background: var(--rc-surface);
+}
+.intro-course pre {
+  overflow: auto;
+  font: 16px/1.65 monospace;
+}
+.intro-course summary {
+  cursor: pointer;
+}
+.intro-course samp {
+  display: block;
+  color: var(--rc-good);
+  margin: 14px 0;
+}
+.intro-course footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+@media (max-width: 720px) {
+  .intro-course {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro-course aside img {
+    width: 48px;
+    float: left;
+    margin-right: 10px;
+  }
+  .intro-course ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .intro-course ol a {
+    gap: 7px;
+    padding: 9px;
+    font-size: 14px;
+    height: 100%;
+  }
+  .intro-course pre {
+    padding: 14px;
+    font-size: 14px;
+  }
+}

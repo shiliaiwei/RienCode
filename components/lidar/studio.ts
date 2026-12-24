@@ -4,7 +4,7 @@ type P=[number,number,number];
 const cyan:P=[.06,.89,.91],mint:P=[.6,1,.95],white:P=[.94,.98,1],lime:P=[.77,1,.25],teal:P=[.01,.46,.49],black:P=[0,0,0];
 const tau=2*Math.PI;
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
-export function buildStudio(){
+export function studioLandscape(){
  let seed=8726;
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const surface:number[]=[],lines:number[]=[],dots:number[]=[],signal:number[]=[];
@@ -64,6 +64,11 @@ export function buildStudio(){
      dot([base[0]+r*Math.cos(a),base[1]+t*h,base[2]+r*Math.sin(a)],highlight?lime:cyan,.21+random()*.65,.69+random()*1.35);
    }
  }
+ return { surface, lines, dots, signal, random, line, chain, dot, quad, grid, ground };
+}
+
+export function buildStudio(){
+ const { surface, lines, dots, signal, random, line, chain, dot, quad, grid } = studioLandscape();
  // Floating programming surfaces flank the laptop, not industrial structures.
  for(const side of [-1,1]){
    const at=(u:number,v:number,d=0):P=>[side*(4.5+u*2.8),-.08+v*2.1,-3.6+side*u*.3+d];

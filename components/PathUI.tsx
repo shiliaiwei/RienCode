@@ -20,16 +20,31 @@ export function PathHero({
   children: ReactNode;
 }) {
   return (
-    <section className={track ? "path-hero" : "path-hero path-hero-programming"}>
-      {track ? <><Circuit /><Processor language={track.key} /></> : <ProgrammingArt mode="courses" />}
+    <section
+      className={track ? "path-hero" : "path-hero path-hero-programming"}
+    >
+      {track ? (
+        <>
+          <Circuit />
+          <img
+            className="path-scan"
+            src={"/course-map/" + track.symbol + ".webp"}
+            width={156}
+            height={156}
+            alt=""
+          />
+        </>
+      ) : (
+        <ProgrammingArt mode="courses" />
+      )}
       <div className="path-hero-copy">
-      <h1>The {track?.name ?? "Frontend"} Path</h1>
-      <p>{children}</p>
-      <Link className="rc-primary" href={href} prefetch={false}>
-        {locked && <LockSimple size={17} />}
-        {action}
-        <ArrowRight size={19} />
-      </Link>
+        <h1>The {track?.name ?? "Frontend"} Path</h1>
+        <p>{children}</p>
+        <Link className="rc-primary" href={href} prefetch={false}>
+          {locked && <LockSimple size={17} />}
+          {action}
+          <ArrowRight size={19} />
+        </Link>
       </div>
     </section>
   );

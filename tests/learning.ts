@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { trail, findCourses } from "../lib/course-trail";
+import { introductions } from "../lib/intro-courses";
 import { parts, partFor, courseParts } from "../lib/parts";
 import { walkthrough } from "../lib/walkthrough";
 import assert from "node:assert/strict";
@@ -18,6 +21,41 @@ import {
   hintStatus,
   hintWindow,
 } from "../lib/hints";
+
+const stops = [...tracks, ...introductions];
+assert.deepEqual(
+  stops.map((course) => course.key),
+  ["html", "css", "javascript", "c", "cpp", "python", "react", "rust", "php"],
+);
+assert.deepEqual(findCourses(""), trail);
+assert.deepEqual(
+  trail.map((c) => c.key),
+  stops.map((c) => c.key),
+);
+assert.ok(existsSync("public/course-map/studio.webp"));
+for (const { name, key, href } of trail) {
+  assert.equal(findCourses(name)[0].key, key);
+  assert.equal(
+    href,
+    "/courses/" + key + (tracks.some((t) => t.key === key) ? "?part=all" : ""),
+  );
+}
+assert.equal(findCourses(" js ")[0].key, "javascript");
+assert.equal(findCourses("c++")[0].key, "cpp");
+assert.equal(findCourses("react.js")[0].key, "react");
+assert.equal(findCourses("borrow a name")[0].key, "rust");
+assert.deepEqual(findCourses("unknown subject"), []);
+for (const course of stops) {
+  assert.ok(existsSync("public/course-map/" + course.symbol + ".webp"));
+}
+for (const course of introductions) {
+  assert.equal(course.lessons.length, 4);
+  for (const lesson of course.lessons) {
+    assert.ok(
+      lesson.title && lesson.text && lesson.code && lesson.output && lesson.why,
+    );
+  }
+}
 
 const midnight = Date.parse("2026-12-22T17:00:00Z");
 assert.deepEqual(hintWindow(midnight - 1), {

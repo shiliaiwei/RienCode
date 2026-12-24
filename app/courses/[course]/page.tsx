@@ -1,3 +1,5 @@
+import IntroCourse from "@/components/IntroCourse";
+import { introductions } from "@/lib/intro-courses";
 import { notFound } from "next/navigation";
 import { trackFor } from "@/lib/path";
 import { auth } from "@/auth";
@@ -12,10 +14,24 @@ export default async function Course({
   params: Promise<{ course: string }>;
   searchParams: Promise<{ lesson?: string }>;
 }) {
-  const track = trackFor((await params).course);
-  if (!track) notFound();
+  const { course } = await params;
+  const track = trackFor(course);
+  const intro = introductions.find((item) => item.key === course);
+  if (!track && !intro) notFound();
   const user = (await auth())?.user;
   const chosen = Number((await searchParams).lesson) - 1;
+  if (intro) {
+    const step = Number.isInteger(chosen) && intro.lessons[chosen] ? chosen : 0;
+    return (
+      <main className="rc-public path-page">
+        <div className="rc-wrap">
+          <CourseHeader profile={user} />
+          <IntroCourse course={intro} step={step} />
+        </div>
+      </main>
+    );
+  }
+  if (!track) notFound();
   const marks = await courseProgress(user?.id);
   return (
     <main className="rc-public path-page">

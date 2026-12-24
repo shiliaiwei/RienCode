@@ -6,6 +6,7 @@ import {
   BookmarkSimple,
   MagnifyingGlass,
 } from "@phosphor-icons/react";
+import { introductions } from "@/lib/intro-courses";
 import { tracks, catalog, address } from "@/lib/path";
 import { parts as topics, courseParts } from "@/lib/parts";
 import { courseLink, outline, type Summary } from "@/lib/course-view";
@@ -72,6 +73,18 @@ export default function CoursesClient({
       (match(m.track.name + " " + m.name) ||
         m.items.some((r) => match(r.name + " " + r.detail))),
   );
+  const intros =
+    tab === "Courses"
+      ? introductions.filter((t) =>
+          match(
+            t.name +
+              " " +
+              t.summary +
+              " " +
+              t.lessons.map((l) => l.title).join(" "),
+          ),
+        )
+      : [];
   const current =
     tracks.find((t) => outline(t.key).some((r) => !done.has(r.id))) ??
     tracks[0];
@@ -196,7 +209,26 @@ export default function CoursesClient({
               </div>
             );
           })}
-          {!shown.length && (
+          {intros.map((t) => (
+            <Link
+              key={t.key}
+              className="intro-index"
+              href={"/courses/" + t.key}
+            >
+              <img
+                width={68}
+                height={68}
+                alt=""
+                src={"/course-map/" + t.symbol + ".webp"}
+              />
+              <span>
+                <strong>{t.name}</strong> {t.lessons.length} introductory
+                lessons
+              </span>
+              <ArrowRight size={20} />
+            </Link>
+          ))}
+          {!shown.length && !intros.length && (
             <div className="rc-empty" role="status">
               {q
                 ? "No parts match your search."

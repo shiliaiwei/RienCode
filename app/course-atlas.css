@@ -1,0 +1,451 @@
+.course-trail {
+  padding-top: clamp(40px, 5vw, 85px);
+  scroll-margin-top: -18px;
+}
+.trail-title,
+.trail-finder,
+.trail-input,
+.trail-all,
+.trail-catalog,
+.trail-options a,
+.trail-step,
+.trail-name,
+.trail-index {
+  display: flex;
+  align-items: center;
+}
+.trail-title {
+  justify-content: space-between;
+  gap: 20px;
+  position: relative;
+  z-index: 4;
+}
+.trail-title h2 span {
+  color: var(--aqua);
+}
+.trail-finder {
+  gap: 10px;
+  position: relative;
+}
+.trail-input,
+.rc-home button.trail-all {
+  min-height: 48px;
+  gap: 10px;
+  border: 1px solid #254243;
+  border-radius: 28px;
+  padding: 0 18px;
+  font-size: 16px;
+  background: #040e10;
+  color: #c3e1df;
+}
+.trail-input {
+  width: clamp(220px, 23vw, 340px);
+}
+.trail-input input {
+  background: transparent;
+  color: #fff;
+  outline: none;
+  border: none;
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.trail-input input::placeholder {
+  color: #a5bcbd;
+}
+.trail-input > svg {
+  flex: none;
+  color: var(--aqua);
+}
+.trail-input button {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 0 3px;
+}
+.rc-home button.trail-all {
+  white-space: nowrap;
+  color: var(--aqua);
+  font-weight: 550;
+  background: #082423;
+}
+.trail-input:focus-within,
+.rc-home button.trail-all:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--aqua);
+}
+.trail-options {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 9px);
+  background: #041010;
+  padding: 6px;
+  border: 1px solid #254243;
+  border-radius: 20px;
+  box-shadow: 0 18px 50px #000b;
+}
+.trail-options[hidden] {
+  display: none;
+}
+.trail-options [role="listbox"] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: min(62dvh, 522px);
+  scrollbar-color: #25524e transparent;
+}
+.trail-options a {
+  gap: 10px;
+  min-height: 54px;
+  padding: 6px 12px;
+  border-radius: 14px;
+}
+.trail-options a[aria-selected="true"] {
+  background: #103030;
+  color: var(--aqua);
+}
+.trail-options small {
+  color: #b6c8c8;
+  margin-left: auto;
+}
+.trail-options p {
+  padding: 14px;
+}
+.trail-options p button {
+  color: var(--aqua);
+}
+.rc-home .trail-catalog {
+  justify-content: center;
+  gap: 12px;
+  margin: 20px auto 0;
+  min-height: 48px;
+  width: fit-content;
+  color: #061a1a;
+  background: var(--aqua);
+  font-size: 17px;
+  font-weight: 600;
+  padding: 0 26px;
+  border-radius: 32px;
+}
+.rc-home .trail-catalog:hover {
+  background: #a2fff6;
+}
+@media (max-width: 760px) {
+  .trail-title {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+  .trail-input {
+    flex: 1;
+    min-width: 0;
+  }
+  .trail-input,
+  .rc-home button.trail-all {
+    padding: 0 12px;
+    gap: 7px;
+  }
+  .rc-home button.trail-all {
+    font-size: 15px;
+  }
+  .trail-options a {
+    font-size: 16px;
+    padding-inline: 6px;
+    gap: 6px;
+  }
+  .trail-options small {
+    font-size: 13px;
+  }
+}
+.trail-landscape {
+  isolation: isolate;
+  position: relative;
+  width: min(100%, 1580px);
+  margin: clamp(30px, 4vw, 60px) auto 0;
+  --stride: clamp(208px, 16.7vw, 258px);
+  --span: clamp(250px, 28vw, 415px);
+  --card: clamp(348px, 29vw, 428px);
+  --mark: clamp(116px, 10.5vw, 158px);
+}
+.trail-cloud,
+.trail-landscape::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -2;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 6% 94%, transparent),
+    linear-gradient(transparent, #000 6% 95%, transparent);
+  mask-composite: intersect;
+}
+.trail-landscape:before {
+  content: "";
+  background: url(/course-map/studio.webp) center/100% 100% no-repeat;
+}
+.trail-cloud:not([data-ready]) {
+  visibility: hidden;
+}
+.trail-landscape:has(.trail-cloud[data-ready])::before {
+  display: none;
+}
+.trail-stops {
+  padding: 0;
+  list-style: none;
+  position: relative;
+  margin: 0;
+}
+.trail-stops::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 270px at var(--light-x, 50%) var(--light-y, 12%),
+    color-mix(in srgb, var(--active, #47ffde) 12%, transparent),
+    transparent
+  );
+}
+.trail-stops li {
+  position: relative;
+  height: var(--stride);
+  --shift: calc(-0.5 * var(--span));
+  --side: 1;
+  --hot: color-mix(in srgb, var(--tone) 54%, #203d42);
+}
+.trail-stops li:nth-child(even) {
+  --shift: calc(0.5 * var(--span));
+  --side: -1;
+}
+.course-river {
+  position: absolute;
+  left: calc(50% - var(--span) / 2);
+  top: 54%;
+  width: var(--span);
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 7px #00f1f380);
+  transform: scaleX(var(--side));
+}
+.course-river path {
+  vector-effect: non-scaling-stroke;
+}
+.river-light {
+  animation: river-current 3s linear infinite;
+}
+@keyframes river-current {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+.trail-step {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% + var(--shift) - var(--card) / 2);
+  top: 54%;
+  transform: translateY(-50%);
+  width: var(--card);
+  height: clamp(118px, 9.6vw, 143px);
+  gap: clamp(12px, 1.4vw, 24px);
+  padding: 0 22px 0 2px;
+  border: 1px solid #315054;
+  border-radius: 24px;
+  background:
+    radial-gradient(
+      ellipse at 12% 120%,
+      color-mix(in srgb, var(--tone) 17%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(118deg, #07161bee, #030b0df7 62%, #081719ed);
+  transition:
+    box-shadow 0.25s,
+    border-color 0.25s,
+    translate 0.25s;
+}
+.trail-step:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #73dbd71c 1px, transparent 1px),
+    linear-gradient(0deg, #73dbd71c 1px, transparent 1px);
+  background-size: 13px 13px;
+  border-radius: inherit;
+  mask-image: linear-gradient(90deg, #000, transparent 53%);
+}
+.trail-step:after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  width: 20%;
+  height: 2px;
+  bottom: -1px;
+  background: var(--tone);
+  box-shadow: 0 0 14px var(--tone);
+  border-radius: 4px;
+}
+.trail-beacon {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--mark);
+  height: 100%;
+  color: var(--tone);
+}
+.trail-beacon svg {
+  width: 90%;
+  position: absolute;
+  bottom: 8%;
+  left: 5%;
+  filter: drop-shadow(0 4px 7px #000) drop-shadow(0 0 9px var(--hot));
+}
+.trail-beacon img {
+  width: 100%;
+  height: auto;
+  position: absolute;
+  bottom: 25%;
+  left: 0;
+  pointer-events: auto;
+  user-select: none;
+  filter: drop-shadow(0 5px 6px #000) drop-shadow(0 0 10px var(--hot));
+  transform-origin: center bottom;
+  transition:
+    transform 0.4s cubic-bezier(0.22, 0.78, 0.21, 1.24),
+    filter 0.3s;
+}
+.trail-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  position: relative;
+}
+.trail-index {
+  font:
+    600 13px/1 ui-monospace,
+    monospace;
+  letter-spacing: 0.1em;
+  gap: 7px;
+  color: var(--tone);
+}
+.trail-index:after {
+  content: "";
+  width: 33px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+}
+.trail-name {
+  font:
+    580 clamp(28px, 2.4vw, 38px)/1.12 "Funnel Display",
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.trail-count {
+  font-size: 16px;
+  color: #b2c9c7;
+  white-space: nowrap;
+}
+.trail-go {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 39px;
+  width: 39px;
+  border-radius: 50%;
+  border: 1px solid #315556;
+  color: var(--aqua);
+  transition:
+    color 0.25s,
+    background 0.25s,
+    transform 0.25s;
+}
+.trail-go svg {
+  height: 19px;
+  width: 19px;
+}
+.trail-step:is(:hover, :focus-visible, :active),
+[data-here] .trail-step {
+  border-color: var(--hot);
+  box-shadow:
+    0 0 30px color-mix(in srgb, var(--tone) 12%, transparent),
+    inset 0 0 26px color-mix(in srgb, var(--tone) 6%, transparent);
+}
+[data-here] .trail-beacon img {
+  transform: translateY(-7%) scale(1.08);
+}
+.trail-step:is(:hover, :focus-visible, :active) {
+  translate: 0 -3px;
+  border-color: var(--tone);
+}
+.trail-step:is(:hover, :focus-visible, :active) .trail-beacon img {
+  transform: perspective(480px) translateY(-10%)
+    rotateY(calc(-13deg * var(--side))) scale(1.17);
+  filter: drop-shadow(0 8px 11px black) drop-shadow(0 0 16px var(--hot));
+}
+.trail-step:is(:hover, :focus-visible, :active) .trail-go,
+[data-here] .trail-go {
+  background: var(--tone);
+  color: #031114;
+  transform: rotate(45deg);
+  border-color: transparent;
+}
+@media (max-width: 760px) {
+  .trail-landscape {
+    --span: min(16vw, 118px);
+    --card: min(76vw, 344px);
+    --mark: clamp(82px, 24vw, 116px);
+    --stride: clamp(164px, 44vw, 192px);
+  }
+  .trail-step {
+    height: clamp(94px, 26vw, 114px);
+    gap: clamp(7px, 2.1vw, 14px);
+    padding-right: 12px;
+    border-radius: 19px;
+  }
+  .trail-name {
+    font-size: clamp(22px, 6vw, 28px);
+  }
+  .trail-count {
+    font-size: clamp(13px, 3.5vw, 15px);
+  }
+  .trail-go {
+    height: 30px;
+    width: 30px;
+  }
+  .trail-go svg {
+    width: 16px;
+    height: 16px;
+  }
+  .trail-index {
+    font-size: 11px;
+  }
+  .trail-landscape:before,
+  .trail-cloud {
+    mask-image: linear-gradient(transparent, black 6% 94%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-trail *,
+  .course-trail *:before,
+  .course-trail *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .trail-step,
+  .trail-beacon img,
+  .trail-go {
+    transform: none !important;
+    translate: none !important;
+  }
+  .trail-step {
+    transform: translateY(-50%) !important;
+  }
+  .trail-stops:before {
+    display: none;
+  }
+}

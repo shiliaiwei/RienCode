@@ -66,6 +66,7 @@ export default function Syllabus({
         .querySelector(".lesson-path [data-current=true]")
         ?.scrollIntoView({ block: "center" });
   }, [focus, track.key]);
+  const all = params.get("part") === "all";
   const chosen = Number(params.get("part"));
   const part =
     parts[chosen - 1] ?? parts.find((p) => p.name === initial.group)!;
@@ -81,7 +82,8 @@ export default function Syllabus({
             values[id] = "Viewed";
           if (
             owner &&
-            (sessionStorage.getItem("riencode:workspace:" + owner + ":" + id) || localStorage.getItem("riencode:workspace:" + owner + ":" + id))
+            (sessionStorage.getItem("riencode:workspace:" + owner + ":" + id) ||
+              localStorage.getItem("riencode:workspace:" + owner + ":" + id))
           )
             values[id] = "Draft";
         }
@@ -92,7 +94,7 @@ export default function Syllabus({
     window.addEventListener("pageshow", refresh);
     return () => window.removeEventListener("pageshow", refresh);
   }, [owner, track.key]);
-  function selectPart(number: number) {
+  function selectPart(number: number | "all") {
     const url = new URL(window.location.href);
     url.searchParams.set("part", String(number));
     url.searchParams.delete("lesson");
@@ -105,7 +107,7 @@ export default function Syllabus({
       ? normalize([r.index + 1, r.name, r.detail, r.group].join(" ")).includes(
           q,
         )
-      : r.group === group,
+      : all || r.group === group,
   );
   const target =
     matches.find((r) => r.id === initial.id) ??
@@ -152,14 +154,14 @@ export default function Syllabus({
         <select
           className="part-select"
           aria-label="Choose part"
-          value={q ? "" : part.number}
-          onChange={(e) => selectPart(Number(e.target.value))}
+          value={q || all ? "all" : part.number}
+          onChange={(e) =>
+            selectPart(
+              e.target.value === "all" ? "all" : Number(e.target.value),
+            )
+          }
         >
-          {q && (
-            <option disabled value="">
-              All parts
-            </option>
-          )}
+          <option value="all">All lessons</option>
           {parts.map((p) => (
             <option key={p.name} value={p.number}>
               Part {pad(p.number)} · {p.name}
@@ -187,16 +189,16 @@ export default function Syllabus({
           compact
           track={track}
           label={
-            q
+            q || all
               ? track.name
               : "Part " + pad(part.number) + " of " + pad(parts.length)
           }
-          title={q ? "Search results" : part.name}
+          title={q ? "Search results" : all ? "All lessons" : part.name}
         >
           <div className="part-meta" aria-live="polite">
             {matches.length} {matches.length === 1 ? "lesson" : "lessons"}
           </div>
-          {!q && <p>{part.summary}</p>}
+          {!q && !all && <p>{part.summary}</p>}
           {marks && owner && (
             <>
               <ProgressLine
@@ -216,7 +218,7 @@ export default function Syllabus({
             <button onClick={() => search("")}>
               Clear search <X size={16} />
             </button>
-          ) : part.number < parts.length ? (
+          ) : !all && part.number < parts.length ? (
             <button onClick={() => selectPart(part.number + 1)}>
               Next part <ArrowRight size={16} />
             </button>
@@ -255,7 +257,7 @@ export default function Syllabus({
                   <span>
                     <strong>{r.name}</strong>
                     <small>
-                      {q ? r.group : practice ? "Hands-on" : "Theory"}
+                      {q || all ? r.group : practice ? "Hands-on" : "Theory"}
                       {r.detail ? " · " + r.detail : ""}
                       {state ? " · " + state : ""}
                     </small>
