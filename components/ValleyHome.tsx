@@ -1,63 +1,18 @@
-"use client";
-import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import type { ReactNode } from "react";
-import { drawContours } from "./lidar/orbits";
-import { buildStudio } from "./lidar/studio";
-import { startTerrain } from "./lidar/terrain";
+import { Contours, StudioHero } from "./HomeScenes";
 
-export function Terrain() {
-  const host = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [fallback, setFallback] = useState(false);
-  useEffect(() => {
-    if (!host.current || !canvas.current) return;
-    const stop = startTerrain(canvas.current, host.current);
-    if (!stop) setFallback(true);
-    return stop || undefined;
-  }, []);
-  return <div className="rc-terrain" ref={host} tabIndex={fallback ? -1 : 0}
-    role="group" aria-label="Interactive LiDAR terrain. Use arrow keys to look around, or press Enter to send a scan pulse.">
-    <img className="rc-terrain-fallback" src="/lidar-terrain.webp" alt="" draggable={false} />
-    {!fallback && <canvas className="rc-terrain-canvas" ref={canvas} aria-hidden="true" />}
-  </div>;
-}
+export { Terrain } from "./HomeScenes";
 
-function StudioHero() {
-  const host = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    if (!canvas.current || !host.current) return;
-    const el=canvas.current;
-    const stop = startTerrain(el,host.current,buildStudio);
-    if (stop) setReady(true);
-    const lost=()=>setReady(false);
-    el.addEventListener("webglcontextlost",lost);
-    return ()=>{el.removeEventListener("webglcontextlost",lost);stop?.();};
-  }, []);
-  return <figure className="rc-view">
-    <div className="rc-hand-scene" data-ready={ready} ref={host} tabIndex={ready ? 0 : -1} role="group"
-      aria-label="Hands typing on a laptop above a mountain valley. Use arrow keys to rotate. Press Enter to scan.">
-      <img src="/lidar-hands.webp" alt="Two wireframe hands on a laptop surrounded by a cyan point cloud forest and holographic programming panels." draggable={false} fetchPriority="high"/>
-      <canvas ref={canvas} aria-hidden="true"/>
-    </div>
-  </figure>;
-}
-
-function Contours(){
-  const ref=useRef<HTMLCanvasElement>(null);
-  useEffect(()=>{if(ref.current)return drawContours(ref.current);},[]);
-  return <canvas aria-hidden="true" ref={ref} className="rc-contours"/>;
-}
 function Brand(){
-  return <a className="rc-brand" href="#top" aria-label="RienCode home"><img src="/logo-primary.png" alt=""/>RienCode</a>;
+  return <a className="rc-brand" href="#top" aria-label="RienCode home"><Image src="/logo-primary.png" alt="" width={1219} height={689} sizes="42px"/>RienCode</a>;
 }
-export default function ValleyHome({children,signedIn}:{children:ReactNode;signedIn:boolean}){
+export default function ValleyHome({children,account}:{children:ReactNode;account?:ReactNode}){
   return <div className="rc-home" id="top">
     <header className="rc-width rc-home-head">
       <Brand/>
       <nav aria-label="Main"><a href="#courses">Courses</a><a href="/leaderboard">Leaderboard</a></nav>
-      <a className="rc-account-link" href={signedIn?"/dashboard":"/login"}>{signedIn?"Dashboard":"Sign in"}</a>
+      {account ?? <a className="rc-account-link" href="/login">Sign in</a>}
     </header>
     <main>
       <section className="rc-intro" aria-labelledby="rc-title">

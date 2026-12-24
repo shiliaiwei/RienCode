@@ -26,8 +26,20 @@ function Visit({ page }: { page: string }) {
       });
       return response.json();
     }
-    if (!session) void open().catch(() => {});
-    return () => { active = false; };
+    // Analytics must never compete with first paint / LCP.
+    let idle = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (!session) {
+      const run = () => void open().catch(() => {});
+      if ("requestIdleCallback" in window)
+        idle = window.requestIdleCallback(run, { timeout: 4000 });
+      else timer = globalThis.setTimeout(run, 2000);
+    }
+    return () => {
+      active = false;
+      if (idle) window.cancelIdleCallback(idle);
+      if (timer) clearTimeout(timer);
+    };
   }, [page, session]);
   return null;
 }

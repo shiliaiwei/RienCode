@@ -7,8 +7,8 @@ export function drawCourseMap(canvas: HTMLCanvasElement) {
   if (!ctx || !width || !height) return;
   const ratio = Math.min(
     window.devicePixelRatio,
-    2,
-    Math.sqrt(3_200_000 / (width * height)),
+    width < 700 ? 1 : 1.5,
+    Math.sqrt(900_000 / (width * height)),
   );
   const w = Math.round(width * ratio),
     h = Math.round(height * ratio);
@@ -47,8 +47,9 @@ export function drawCourseMap(canvas: HTMLCanvasElement) {
 
   // Occlude the far slope with each new row. Higher elevations are denser
   // and brighter, with a few suspended returns above the surface.
-  const dx = 3.5 * unit;
-  const dy = 5.5 * unit;
+  const step = width < 700 ? 1.9 : 1;
+  const dx = 3.5 * unit * step;
+  const dy = 5.5 * unit * step;
   const cols = Math.ceil(width / dx) + 1;
   const row = new Float32Array(cols);
   let i = 0;

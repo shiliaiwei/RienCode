@@ -1,4 +1,5 @@
 "use client";
+import "@/app/kumo.css";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {

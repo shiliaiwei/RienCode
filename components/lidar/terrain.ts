@@ -239,13 +239,15 @@ export function startTerrain(canvas: HTMLCanvasElement, host: HTMLElement, studi
   };
   gl.clearColor(0,0,0,1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  let raf=0, visible=true, lost=false, dpr=1, aspect=1, width=1, yaw=studio?-.08:.52, pitch=studio?.594:.54, targetYaw=yaw,targetPitch=pitch, px=5,py=5,pulse=10;
+  let raf=0, lastDraw=0, visible=true, lost=false, dpr=1, aspect=1, width=1, yaw=studio?-.08:.52, pitch=studio?.594:.54, targetYaw=yaw,targetPitch=pitch, px=5,py=5,pulse=10;
   let pulseStart=-10000;
   let pointerId:number|null=null, downX=0,downY=0,startYaw=yaw,startPitch=pitch;
   const motion=matchMedia("(prefers-reduced-motion: reduce)");let reduced=motion.matches;
-  const resize=()=>{const r=canvas.getBoundingClientRect();dpr=Math.min(Math.max(studio?1.5:1,devicePixelRatio||1),studio?2:1.7,4096/Math.max(1,r.width));canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));aspect=r.width/Math.max(1,r.height);width=r.width;gl.viewport(0,0,canvas.width,canvas.height);};
+  const resize=()=>{const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,r.width<700?1.25:studio?1.75:1.7,4096/Math.max(1,r.width));canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));aspect=r.width/Math.max(1,r.height);width=r.width;gl.viewport(0,0,canvas.width,canvas.height);};
   const draw=(time:number)=>{
-    if(lost||!visible)return;
+    if(lost||!visible||document.hidden)return;
+    if(!reduced&&time-lastDraw<33){raf=requestAnimationFrame(draw);return;}
+    lastDraw=time;
     const idle=reduced?0:Math.sin(time*.00016)*.034;
     yaw+=(targetYaw+idle-yaw)*.12;pitch+=(targetPitch-pitch)*.12;
     const c=Math.cos(yaw),s=Math.sin(yaw),p=Math.sin(pitch),q=Math.cos(pitch);

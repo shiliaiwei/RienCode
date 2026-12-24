@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { displayName } from "@/lib/identity";
 import LevelPin from "./LevelPin";
+import "@/app/account.css";
 
 type Props = {
   name?: string | null;

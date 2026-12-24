@@ -1,9 +1,11 @@
 "use client";
+import "@/app/kumo.css";
 import { useState } from "react";
 import { Button, Dialog } from "@cloudflare/kumo";
 import { Gear, X } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import SettingsForm from "./SettingsForm";
+import "@/app/settings.css";
 
 export default function SettingsDialog({
   direct = false,
