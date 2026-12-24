@@ -4,8 +4,31 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Phnom_Penh
     open-pull-requests-limit: 5
+    groups:
+      next-stack:
+        patterns:
+          - next
+          - "@next/eslint-plugin-next"
+      npm-maintenance:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
+      day: monday
+      time: "06:30"
+      timezone: Asia/Phnom_Penh
+    groups:
+      workflows:
+        patterns: ["*"]
+      workflow-security:
+        applies-to: security-updates
+        patterns: ["*"]
