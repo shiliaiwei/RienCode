@@ -79,25 +79,30 @@ export function CourseHeader({
           )}
         </nav>
       </FloatingHeader>
-      <nav className="path-switch" aria-label="Switch course">
-        {tracks.map((t) => (
-          <Link
-            key={t.key}
-            href={"/courses/" + t.key}
-            aria-current={t.key === track?.key ? "page" : undefined}
-            aria-label={t.name}
-          >
-            <img
-              src={`/logos/${t.symbol}-original.svg`}
-              alt=""
-              width={19}
-              height={19}
-            />
-            <span>{t.name}</span>
-          </Link>
-        ))}
-      </nav>
+      {!track && <LanguageTabs />}
     </>
+  );
+}
+export function LanguageTabs({ track }: { track?: Track }) {
+  return (
+    <nav className="path-switch" aria-label="Switch course">
+      {tracks.map((t) => (
+        <Link
+          key={t.key}
+          href={"/courses/" + t.key}
+          aria-current={t.key === track?.key ? "page" : undefined}
+          aria-label={t.name}
+        >
+          <img
+            src={`/logos/${t.symbol}-original.svg`}
+            alt=""
+            width={19}
+            height={19}
+          />
+          <span>{t.name}</span>
+        </Link>
+      ))}
+    </nav>
   );
 }
 export function ProgressLine({

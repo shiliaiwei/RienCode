@@ -4,7 +4,7 @@ import { courseParts, partFor } from "@/lib/parts";
 import { address, practiceAddress, catalog, type Track } from "@/lib/path";
 import { courseLink, outline } from "@/lib/course-view";
 import { mission } from "@/lib/missions";
-import { CourseHeader } from "./LearningUI";
+import { CourseHeader, LanguageTabs } from "./LearningUI";
 import { Theory, MissionList } from "./LessonGuide";
 import ReadingMark from "./ReadingMark";
 import Link from "./LearningLink";
@@ -54,18 +54,12 @@ export default async function CourseStudy({
         <CourseHeader track={track} profile={user} returnTo={back} />
         {reading && <ReadingMark id={id} owner={user?.id} />}
         <div className="study-bar">
-          <img
-            src={`/logos/${track.symbol}-original.svg`}
-            width={44}
-            height={44}
-            alt=""
-          />
+          <LanguageTabs track={track} />
           <a
             className="study-jump"
             href="#outline"
             aria-label={track.name + " course outline"}
           >
-            <strong>{track.name}</strong>
             <span>
               Lesson {index + 1} of {rows.length}
             </span>
@@ -96,7 +90,7 @@ export default async function CourseStudy({
               {current.name}
               {drill.term && <span> · {drill.term}</span>}
             </h1>
-            <Theory track={track} index={index} drill={drill} />
+            <Theory interactive track={track} index={index} drill={drill} />
             <section className="study-check">
               <h2>Quick check</h2>
               <strong>{part.question}</strong>

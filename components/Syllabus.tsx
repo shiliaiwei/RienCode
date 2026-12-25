@@ -68,15 +68,14 @@ export default function Syllabus({
   const q = normalize(query);
   return (
     <aside id="outline" className="study-outline" aria-label="Course outline">
-      <h2>Course outline</h2>
-      <p>{track.summary}</p>
+      <h2>Lessons</h2>
       {owner && marks && (
         <>
           <ProgressLine
             value={completed}
             total={rows.length}
             label="Course progress"
-            hue={track.color}
+            hue="#00d5c8"
           />
           <small>
             {completed} / {rows.length} complete ·{" "}
@@ -90,7 +89,7 @@ export default function Syllabus({
         <input
           type="search"
           aria-label="Search lessons"
-          placeholder="Search lessons"
+          placeholder="Find a lesson"
           value={query}
           onChange={(e) => search(e.target.value)}
         />
@@ -139,7 +138,7 @@ export default function Syllabus({
                         </span>
                         <div>
                           {r.name}
-                          {r.detail && " · " + r.detail}
+
                           {state && <small>{state}</small>}
                         </div>
                       </Link>
