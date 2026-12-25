@@ -24,14 +24,11 @@
 .rc-home :is(a,button,textarea,.rc-hand-scene):focus-visible{outline:2px solid var(--aqua);outline-offset:4px}
 .rc-home button{font:inherit;color:inherit;cursor:pointer;border:none;background:transparent}
 .rc-home .rc-width{width:min(87%,1240px);margin-inline:auto}
-.rc-home-head,.rc-end>div{display:flex;align-items:center;justify-content:space-between;gap:24px}
-.rc-home-head{height:88px}
+.rc-end>div{display:flex;align-items:center;justify-content:space-between;gap:24px}
 .rc-home .rc-brand{display:inline-flex;align-items:center;gap:10px;color:#fff;font-size:26px;font-weight:650;letter-spacing:-.05em;white-space:nowrap}
 .rc-brand img{width:42px;height:42px;object-fit:contain}
 .rc-home nav{display:flex;align-items:center;gap:clamp(22px,3vw,52px);color:#c3d3d2;font-size:16px}
 .rc-home nav a:hover,.rc-home .rc-return:hover{color:var(--aqua)}
-.rc-home .rc-account-link{font-size:16px;padding:9px 22px;border:1px solid #386060;border-radius:30px;color:#cafffa;transition:background .2s}
-.rc-home .rc-account-link:hover{background:#0d2726}
 .rc-headline{text-align:center;padding:clamp(40px,4.3vw,80px) 20px 18px}
 .rc-headline h1{color:#f9ffff;font-size:clamp(68px,7.9vw,142px);font-weight:600;line-height:1;letter-spacing:-.06em}
 .rc-headline h1 span{color:var(--aqua)}
@@ -51,9 +48,8 @@
 .rc-hand-scene{height:52vw}.rc-home nav{gap:22px}
 }
 @media(max-width:730px){
-.rc-home .rc-width{width:89%}.rc-home-head{height:auto;flex-wrap:wrap;padding-top:17px;gap:20px}
+.rc-home .rc-width{width:89%}
 .rc-home .rc-brand{font-size:23px;gap:8px}.rc-brand img{width:36px;height:36px}
-.rc-home .rc-account-link{font-size:15px;padding:7px 18px}
 .rc-home nav{width:100%;order:3;justify-content:space-between;gap:10px;font-size:15px}
 .rc-headline{padding:56px 12px 12px}.rc-headline h1{font-size:clamp(47px,12vw,76px)}.rc-headline p{max-width:310px;margin-inline:auto;font-size:18px;margin-top:15px}
 .rc-hand-scene{height:78vw}
@@ -64,11 +60,28 @@
 .rc-home .rc-end nav{flex-wrap:wrap;gap:14px clamp(18px,2vw,36px)}
 @media(max-width:730px){.rc-home .rc-end nav{display:grid;grid-template-columns:1fr 1fr}}
 
-/* Main menu centered in one line below the computer hero. */
-.rc-main-menu{display:flex;align-items:center;justify-content:center;gap:clamp(18px,3vw,44px);width:fit-content;max-width:92%;margin:clamp(18px,2.5vw,34px) auto clamp(28px,3.5vw,48px);padding:10px 18px;border:1px solid #24403f;border-radius:999px;background:rgba(3,17,17,.72);backdrop-filter:blur(12px);position:relative;z-index:2}
-.rc-main-menu>a{font-size:17px;font-weight:650;color:#e8f7f4;white-space:nowrap}
-.rc-main-menu>a:hover{color:var(--aqua)}
-.rc-main-menu .rc-account-link{display:inline-flex;align-items:center;gap:9px}
-.rc-profile-avatar{display:grid;place-items:center;width:30px;height:30px;overflow:hidden;border-radius:50%;background:#0d3b3a;color:var(--aqua);font-size:14px;font-weight:750}
-.rc-profile-avatar img{width:100%;height:100%;object-fit:cover}
-@media(max-width:730px){.rc-main-menu{gap:16px;padding:8px 12px}.rc-main-menu>a{font-size:15px}.rc-main-menu .rc-account-link{padding:6px 12px}}
+.rc-home-head {
+  position:sticky; top:12px; z-index:20;
+  margin:12px auto 0; width:min(91%,1240px);
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 14px 10px 22px;
+  border:1px solid transparent; border-radius:50px;
+  transition:width .42s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s,transform .3s;
+}
+.rc-home-head[data-compact=true] {
+  width:min(94%,570px); background:#070e0eea;
+  backdrop-filter:blur(18px); border-color:#304343;
+  transform:translateY(-4px);
+}
+.rc-home nav.rc-main-menu {width:auto;gap:clamp(16px,3vw,36px);font-weight:600;color:#edf7f6}
+.rc-main-menu a {display:grid;place-items:center;min-height:42px}
+.rc-main-menu .rc-account-link {width:42px;border-radius:50%;background:#102222;color:#bdfaf4;border:1px solid #315352}
+.rc-account-link:hover {background:#1a3636}
+.rc-profile-avatar,.rc-profile-avatar img {display:grid;place-items:center;width:40px;height:40px;object-fit:cover;border-radius:50%}
+@media(max-width:600px){
+  .rc-home-head,.rc-home-head[data-compact=true]{width:97%;padding:6px 7px;gap:4px}
+  .rc-home-head .rc-brand{gap:4px;font-size:clamp(15px,4.8vw,21px)}
+  .rc-home-head .rc-brand img{width:7vw;height:auto}
+  .rc-home nav.rc-main-menu{gap:2.7vw;font-size:clamp(12px,3.6vw,16px)}
+}
+@media(prefers-reduced-motion:reduce){.rc-home-head{transition:none}}

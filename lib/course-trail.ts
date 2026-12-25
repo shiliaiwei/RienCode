@@ -3,6 +3,8 @@ import { catalog, tracks } from "./path";
 
 // Keep route destinations independent of search text. Intro courses already
 // show the whole syllabus alongside the current lesson.
+const premiumCourses = new Set<string>();
+
 export const trail = [
   ...tracks.map(({ key, name, color, symbol }) => ({
     key,
@@ -22,7 +24,11 @@ export const trail = [
     topics: lessons.map((lesson) => lesson.title),
     intro: true,
   })),
-].map((course) => ({ ...course, count: course.topics.length }));
+].map((course) => ({
+  ...course,
+  tier: premiumCourses.has(course.key) ? "Premium" : "Free",
+  count: course.topics.length,
+}));
 
 const aliases: Record<string, string[]> = {
   html: ["html5"],

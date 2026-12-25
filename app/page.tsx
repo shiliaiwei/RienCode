@@ -1,3 +1,4 @@
+import { UserCircle } from "@phosphor-icons/react/dist/ssr";
 import { auth } from "@/auth";
 import type { Metadata } from "next";
 import { Suspense, cache } from "react";
@@ -19,17 +20,30 @@ export const metadata: Metadata = {
 const owner = cache(async () => (await auth())?.user);
 const ownerId = cache(async () => (await owner())?.id);
 
+function SignIn() {
+  return (
+    <a
+      className="rc-account-link"
+      href="/login"
+      aria-label="Sign in"
+      title="Sign in"
+    >
+      <UserCircle size={29} aria-hidden />
+    </a>
+  );
+}
+
 async function AccountLink() {
   const user = await owner();
-  if (!user?.id)
-    return (
-      <a className="rc-account-link" href="/login">
-        Sign in
-      </a>
-    );
+  if (!user?.id) return <SignIn />;
   const name = user.name || "Profile";
   return (
-    <a className="rc-account-link rc-profile-link" href="/profile">
+    <a
+      className="rc-account-link rc-profile-link"
+      href="/profile"
+      aria-label={`Profile, ${name}`}
+      title={name}
+    >
       <span className="rc-profile-avatar" aria-hidden="true">
         {user.image ? (
           <img src={user.image} alt="" referrerPolicy="no-referrer" />
@@ -37,7 +51,6 @@ async function AccountLink() {
           Array.from(name)[0]?.toUpperCase()
         )}
       </span>
-      Profile
     </a>
   );
 }
@@ -60,13 +73,7 @@ export default function Page() {
   return (
     <ValleyHome
       account={
-        <Suspense
-          fallback={
-            <a className="rc-account-link" href="/login">
-              Sign in
-            </a>
-          }
-        >
+        <Suspense fallback={<SignIn />}>
           <AccountLink />
         </Suspense>
       }
