@@ -1,4 +1,4 @@
-import { UserCircle } from "@phosphor-icons/react/dist/ssr";
+import { User } from "@phosphor-icons/react/dist/ssr";
 import { auth } from "@/auth";
 import type { Metadata } from "next";
 import { Suspense, cache } from "react";
@@ -28,7 +28,7 @@ function SignIn() {
       aria-label="Sign in"
       title="Sign in"
     >
-      <UserCircle size={29} aria-hidden />
+      <User size={21} aria-hidden />
     </a>
   );
 }
@@ -58,15 +58,23 @@ async function AccountLink() {
 async function HomeCourses() {
   const owner = await ownerId();
   const marks = await courseProgress(owner);
-  const done = new Set(
-    marks?.filter((item) => item.completed).map((item) => item.lessonId),
-  );
-  const completed = tracks.map(
-    (track) =>
-      catalog(track.key).filter((_, i) => done.has(lessonId(track.key, i)))
-        .length,
-  );
-  return <Courses completed={completed} />;
+  const byLesson = new Map(marks?.map((mark) => [mark.lessonId, mark]));
+  const progress = tracks.map(({ key }) => {
+    const lessons = catalog(key);
+    const saved = lessons.map((_, i) => byLesson.get(lessonId(key, i)));
+    if (
+      !saved.some(
+        (mark) =>
+          mark &&
+          (mark.startedAt || mark.completed || mark.steps || mark.attempts),
+      )
+    )
+      return null;
+    return Math.round(
+      (100 * saved.filter((mark) => mark?.completed).length) / lessons.length,
+    );
+  });
+  return <Courses progress={progress} />;
 }
 
 export default function Page() {

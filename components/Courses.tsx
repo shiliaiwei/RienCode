@@ -1,19 +1,10 @@
-import { CourseLink } from "./HomeMotion";
+import { MatrixArt } from "./HomeMotion";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  SealCheck,
-} from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { trail } from "@/lib/course-trail";
 import { LazyCourseFinder, LazyCourseSignal } from "./CoursesLazy";
-
-type Stop = (typeof trail)[number];
-const label = (course: Stop) =>
-  course.count + (course.intro ? " intro lessons" : " lessons");
 
 // Sample layered contour lines on a fixed character grid.
 function AsciiTerrain({ phase }: { phase: number }) {
@@ -46,7 +37,11 @@ function AsciiTerrain({ phase }: { phase: number }) {
   );
 }
 
-export default function Courses({ completed = [] }: { completed?: number[] }) {
+export default function Courses({
+  progress = [],
+}: {
+  progress?: (number | null)[];
+}) {
   return (
     <section
       id="courses"
@@ -63,14 +58,18 @@ export default function Courses({ completed = [] }: { completed?: number[] }) {
         <LazyCourseSignal count={trail.length} />
         <ol className="trail-stops rc-width">
           {trail.map((course, i) => {
-            const n = completed[i] ?? 0;
+            const percent = progress[i];
             return (
               <li
                 key={course.key}
                 style={{ "--tone": course.color } as CSSProperties}
               >
-                <CourseLink href={course.href}>
-                  <span className="trail-art">
+                <Link
+                  className="trail-step"
+                  href={course.href}
+                  prefetch={false}
+                >
+                  <MatrixArt>
                     <AsciiTerrain phase={i * 1.4} />
                     <Image
                       className="trail-logo"
@@ -80,34 +79,28 @@ export default function Courses({ completed = [] }: { completed?: number[] }) {
                       src={`/logos/${course.symbol}-original.svg`}
                       draggable={false}
                     />
-                  </span>
+                  </MatrixArt>
                   <span className="trail-name">{course.name}</span>
                   <span className="trail-summary">{course.summary}</span>
-                  <span className="trail-count">
-                    <BookOpen aria-hidden size={17} />
-                    {n ? n + "/" + course.count + " complete" : label(course)}
-                  </span>
                   <span className="trail-price">
-                    Price
-                    <strong>
-                      <SealCheck weight="fill" size={22} aria-hidden />
-                      {course.tier}
-                    </strong>
+                    Price <strong>{course.tier}</strong>
                   </span>
-                  {n > 0 && (
-                    <span className="trail-progress" aria-hidden>
-                      <span style={{ width: (100 * n) / course.count + "%" }} />
+                  {percent != null && (
+                    <span className="trail-status">
+                      <span className="trail-progress" aria-hidden>
+                        <span style={{ width: percent + "%" }} />
+                      </span>
+                      {percent}% complete
                     </span>
                   )}
                   <span className="trail-go">
-                    {n === course.count
+                    {percent === 100
                       ? "Review course"
-                      : n
+                      : percent != null
                         ? "Continue"
-                        : "Start course"}{" "}
-                    <ArrowUpRight aria-hidden weight="bold" size={18} />
+                        : "Start course"}
                   </span>
-                </CourseLink>
+                </Link>
               </li>
             );
           })}
