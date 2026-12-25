@@ -7,6 +7,7 @@ import {
   charge,
   defaults,
   goals,
+  isTheoryTheme,
   profileFields,
   type Group,
 } from "./settings";
@@ -69,9 +70,10 @@ export function planUpdate(
   if (Object.hasOwn(body, "preferences")) {
     const p = body.preferences;
     if (!p || typeof p !== "object" || Array.isArray(p)) return null;
-    if (Object.keys(p).some(key => !["mode","goal","sound","notify","lang"].includes(key))) return null;
-    const { mode, goal, sound, notify, lang } = p as Record<string, unknown>;
+    if (Object.keys(p).some(key => !["mode","goal","sound","notify","lang","theoryTheme"].includes(key))) return null;
+    const { mode, goal, sound, notify, lang, theoryTheme = me.preferences?.theoryTheme ?? "Brand" } = p as Record<string, unknown>;
     if (
+      !isTheoryTheme(theoryTheme) ||
       (mode !== "light" && mode !== "dark") ||
       (lang !== "en" && lang !== "kh") ||
       typeof goal !== "number" ||
@@ -80,7 +82,7 @@ export function planUpdate(
       typeof notify !== "boolean"
     )
       return null;
-    const prefs = { mode, goal, sound, notify, lang } as const;
+    const prefs = { theoryTheme, mode, goal, sound, notify, lang } as const;
     if (
       !me.preferences ||
       Object.keys(defaults).some(

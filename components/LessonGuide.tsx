@@ -5,12 +5,7 @@ import { references } from "@/lib/references";
 
 import { mission } from "@/lib/missions";
 
-export type LessonProps = {
-  track: Track;
-  drill: Drill;
-  index: number;
-  interactive?: boolean;
-};
+export type LessonProps = { track: Track; drill: Drill; index: number };
 const phrases = [
   "A heading",
   "An editor",
@@ -129,7 +124,7 @@ export function Theory(props: LessonProps) {
     </div>
   );
 }
-export function Example({ track, drill, index, interactive }: LessonProps) {
+export function Example({ track, drill, index }: LessonProps) {
   const { example } = mission(track.key, index, drill);
   const css = track.key === "css";
   const sample = css
@@ -139,7 +134,6 @@ export function Example({ track, drill, index, interactive }: LessonProps) {
   return (
     <section className="rc-example">
       <LiveExample
-        interactive={interactive}
         key={track.key + index}
         language={track.key}
         sample={sample}

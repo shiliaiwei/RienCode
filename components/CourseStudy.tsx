@@ -1,15 +1,20 @@
 import { auth } from "@/auth";
-import { courseProgress } from "@/lib/course-progress";
+import { theoryHistory } from "@/lib/theory-history";
+import { cookies } from "next/headers";
+import { walkthrough } from "@/lib/walkthrough";
+import { references } from "@/lib/references";
+import { tokenize } from "@/lib/example-tokens";
+import { filenames } from "@/lib/workspace";
 import { courseParts, partFor } from "@/lib/parts";
 import { address, practiceAddress, catalog, type Track } from "@/lib/path";
 import { courseLink, outline } from "@/lib/course-view";
 import { mission } from "@/lib/missions";
 import { CourseHeader, LanguageTabs } from "./LearningUI";
-import { Theory, MissionList } from "./LessonGuide";
+
 import ReadingMark from "./ReadingMark";
 import Link from "./LearningLink";
 import Syllabus from "./Syllabus";
-import { Code, ArrowRight, ArrowLeft } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 
 export default async function CourseStudy({
   track,
@@ -25,34 +30,43 @@ export default async function CourseStudy({
   practice?: boolean;
 }) {
   const user = (await auth())?.user;
-  const marks = await courseProgress(user?.id);
   const rows = outline(track.key);
+  const history = user?.id
+    ? await theoryHistory(
+        user.id,
+        rows.map((r) => r.id),
+      )
+    : null;
+  const last = user?.id
+    ? history?.last
+    : (await cookies()).get("rc-reading-" + track.key)?.value;
   const candidates =
     courseParts(track.key)[(partNumber ?? 0) - 1]?.items ?? rows;
-  const progress =
-    marks?.filter((m) => candidates.some((r) => r.id === m.lessonId)) ?? [];
-  const resume =
-    progress.find((m) => !m.completed && m.startedAt) ??
-    progress.find((m) => !m.completed);
   const current =
     candidates.find((r) => r.index === focus) ??
-    candidates.find((r) => r.id === resume?.lessonId) ??
-    candidates.find(
-      (r) => !progress.some((m) => m.lessonId === r.id && m.completed),
-    ) ??
+    candidates.find((r) => r.id === last) ??
     candidates[0];
   const { index, id } = current;
   const part = partFor(track.key, index);
-  const saved = progress.find((m) => m.lessonId === id);
+
   const drill = catalog(track.key)[index];
+  const { definition, example } = mission(track.key, index, drill);
+  const sample =
+    track.key === "css"
+      ? example.replace("{ ", "{\n  ").replace("; }", ";\n}")
+      : example;
+  const [source] = references(track, index, drill);
   const back = reading
     ? address(track.key, index)
     : courseLink(track, index, practice ? "practice" : "theory");
   return (
-    <main className="rc-public path-page study">
+    <main
+      className="rc-public path-page study"
+      data-theory={history?.theme ?? "Brand"}
+    >
       <div className="rc-wrap">
         <CourseHeader track={track} profile={user} returnTo={back} />
-        {reading && <ReadingMark id={id} owner={user?.id} />}
+        <ReadingMark key={id} track={track.key} id={id} owner={user?.id} />
         <div className="study-bar">
           <LanguageTabs track={track} />
           <a
@@ -64,23 +78,15 @@ export default async function CourseStudy({
               Lesson {index + 1} of {rows.length}
             </span>
           </a>
-          <Link
-            href={practiceAddress(track.key, index)}
-            prefetch={false}
-            className="study-action"
-          >
-            <Code size={20} />
-            Hands-on
-          </Link>
         </div>
         <div className="study-layout">
           <Syllabus
             key={track.key}
             track={track}
-            marks={marks}
+            viewed={history?.viewed ?? []}
+            unavailable={!!user?.id && !history}
             owner={user?.id}
             focus={index}
-            practice={practice}
           />
           <article className="study-content">
             <div className="study-label">
@@ -90,31 +96,46 @@ export default async function CourseStudy({
               {current.name}
               {drill.term && <span> · {drill.term}</span>}
             </h1>
-            <Theory interactive track={track} index={index} drill={drill} />
-            <section className="study-check">
-              <h2>Quick check</h2>
-              <strong>{part.question}</strong>
-              <p>{part.answer}</p>
-            </section>
-            <MissionList
-              tasks={mission(track.key, index, drill).tasks}
-              steps={saved?.steps ?? 0}
-            />
-            {user?.id ? (
-              <p>
-                {marks
-                  ? `${saved?.steps ?? 0} of 2 complete · ${saved?.xpEarned ?? 0} XP earned`
-                  : "Progress unavailable"}
-              </p>
-            ) : (
-              <p>Sign in when you’re ready to practice and earn XP.</p>
-            )}
+            <div className="theory-copy">
+              <p>{definition}</p>
+              <h2>How to write it</h2>
+              <pre className="live-code" aria-label={filenames[track.key]}>
+                <code>
+                  {tokenize(track.key, sample).map((line, i) => (
+                    <span key={i} className="theory-line">
+                      {line.map(({ value, classes, start }) => (
+                        <span className={classes} key={start}>
+                          {value}
+                        </span>
+                      ))}
+                    </span>
+                  ))}
+                </code>
+              </pre>
+              <h2>How it works</h2>
+              <p>{walkthrough(track, index)}</p>
+              <a
+                className="reader-source"
+                target="_blank"
+                rel="noopener noreferrer"
+                href={source.url}
+              >
+                {source.name}
+              </a>
+            </div>
             <nav aria-label="Lessons">
               {index > 0 && (
                 <Link href={address(track.key, index - 1)}>
                   <ArrowLeft size={17} /> Previous
                 </Link>
               )}
+              <Link
+                href={practiceAddress(track.key, index)}
+                prefetch={false}
+                className="reader-practice"
+              >
+                Hands-on
+              </Link>
               <Link
                 href={
                   index + 1 < rows.length

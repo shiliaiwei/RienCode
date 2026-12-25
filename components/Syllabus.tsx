@@ -1,12 +1,11 @@
 "use client";
 import Link from "@/components/LearningLink";
 import { useEffect, useState, useRef } from "react";
-import { CheckCircle, MagnifyingGlass } from "@phosphor-icons/react";
+import { Check, MagnifyingGlass } from "@phosphor-icons/react";
 import { courseParts } from "@/lib/parts";
-import { address, practiceAddress, type Track } from "@/lib/path";
-import { outline, type Summary } from "@/lib/course-view";
+import { address, type Track } from "@/lib/path";
+import { outline } from "@/lib/course-view";
 import { pad } from "./PathUI";
-import { ProgressLine } from "./LearningUI";
 
 const normalize = (s: string) =>
   s
@@ -17,15 +16,15 @@ const normalize = (s: string) =>
 export default function Syllabus({
   track,
   owner,
-  marks,
+  viewed,
+  unavailable,
   focus,
-  practice,
 }: {
   track: Track;
   owner?: string;
-  marks: Summary[] | null;
+  viewed: string[];
+  unavailable: boolean;
   focus: number;
-  practice: boolean;
 }) {
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -38,52 +37,28 @@ export default function Syllabus({
   }, [focus, track.key]);
   const rows = outline(track.key);
   const parts = courseParts(track.key);
-  const byId = new Map(marks?.map((m) => [m.lessonId, m]));
-  const progress =
-    marks?.filter((m) => rows.some((r) => r.id === m.lessonId)) ?? [];
-  const completed = progress.filter((m) => m.completed).length;
   const [query, search] = useState("");
-  const [local, setLocal] = useState<Record<string, string>>({});
+  const [local, setLocal] = useState<string[]>([]);
   useEffect(() => {
-    const refresh = () => {
-      const values: Record<string, string> = {};
-      try {
-        for (const { id } of outline(track.key)) {
-          if (!owner && localStorage.getItem("riencode:read:" + id))
-            values[id] = "Viewed";
-          if (
-            owner &&
-            (sessionStorage.getItem("riencode:workspace:" + owner + ":" + id) ||
-              localStorage.getItem("riencode:workspace:" + owner + ":" + id))
-          )
-            values[id] = "Draft";
-        }
-      } catch {}
-      setLocal(values);
-    };
-    refresh();
-    window.addEventListener("pageshow", refresh);
-    return () => window.removeEventListener("pageshow", refresh);
-  }, [owner, track.key]);
+    if (owner) return;
+    try {
+      setLocal(
+        outline(track.key)
+          .filter((r) => localStorage.getItem("riencode:read:" + r.id))
+          .map((r) => r.id),
+      );
+    } catch {}
+  }, [track.key, owner, focus]);
+  const seen = new Set([...(owner ? viewed : local), rows[focus].id]);
   const q = normalize(query);
   return (
     <aside id="outline" className="study-outline" aria-label="Course outline">
       <h2>Lessons</h2>
-      {owner && marks && (
-        <>
-          <ProgressLine
-            value={completed}
-            total={rows.length}
-            label="Course progress"
-            hue="#00d5c8"
-          />
-          <small>
-            {completed} / {rows.length} complete ·{" "}
-            {progress.reduce((sum, r) => sum + r.xpEarned, 0)} XP
-          </small>
-        </>
-      )}
-      {!marks && <small>Progress unavailable</small>}
+      <small>
+        {unavailable
+          ? "History unavailable"
+          : seen.size + " of " + rows.length + " viewed"}
+      </small>
       <label>
         <MagnifyingGlass size={18} />
         <input
@@ -109,38 +84,21 @@ export default function Syllabus({
               </h3>
               <ol>
                 {matches.map((r) => {
-                  const saved = byId.get(r.id);
-                  const state = saved?.completed
-                    ? "Completed"
-                    : saved?.steps
-                      ? "1/2"
-                      : saved?.startedAt
-                        ? "Resume"
-                        : saved
-                          ? "Viewed"
-                          : local[r.id];
                   return (
                     <li key={r.id}>
                       <Link
                         prefetch={false}
                         aria-current={r.index === focus ? "step" : undefined}
-                        href={(practice ? practiceAddress : address)(
-                          track.key,
-                          r.index,
-                        )}
+                        href={address(track.key, r.index)}
                       >
                         <span>
-                          {saved?.completed ? (
-                            <CheckCircle size={18} />
+                          {seen.has(r.id) ? (
+                            <Check size={14} aria-label="Viewed" />
                           ) : (
                             pad(r.index + 1)
                           )}
                         </span>
-                        <div>
-                          {r.name}
-
-                          {state && <small>{state}</small>}
-                        </div>
+                        <div>{r.name}</div>
                       </Link>
                     </li>
                   );

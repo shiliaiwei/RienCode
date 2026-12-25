@@ -51,7 +51,14 @@ export const profileFields = [
   ["certifications", "Certifications", 500],
 ] as const;
 
+export const theoryThemes = ["Brand", "Slate", "Paper"] as const;
+export type TheoryTheme = (typeof theoryThemes)[number];
+export function isTheoryTheme(value: unknown): value is TheoryTheme {
+  return theoryThemes.some(theme => theme === value);
+}
+
 export type Preferences = {
+  theoryTheme?: TheoryTheme;
   mode: "dark" | "light";
   lang: "en" | "kh";
   goal: number;
@@ -59,6 +66,7 @@ export type Preferences = {
   notify: boolean;
 };
 export const defaults: Preferences = {
+  theoryTheme: "Brand",
   mode: "dark",
   lang: "en",
   goal: 10,

@@ -10,6 +10,8 @@ import { provinces } from "../lib/league";
 import { planUpdate } from "../lib/settings-update";
 import {
   avatars,
+  defaults,
+  theoryThemes,
   budget,
   charge,
   policies,
@@ -65,7 +67,16 @@ async function test() {
         username: "dev",
       })
       .returning();
+    for (const theoryTheme of theoryThemes) {
+      const result = planUpdate(
+        me,
+        { preferences: { ...defaults, theoryTheme } },
+        now,
+      );
+      assert.equal(result?.patch?.preferences?.theoryTheme, theoryTheme);
+    }
     for (const invalid of [
+      { preferences: { ...defaults, theoryTheme: "unknown" } },
       { username: "login" },
       { email: "new@example.org" },
       { xp: 1 },

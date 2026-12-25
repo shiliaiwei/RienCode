@@ -22,6 +22,7 @@ import {
   avatars,
   budget,
   goals,
+  theoryThemes,
   profileFields,
   type Settings,
   type Group,
@@ -686,6 +687,27 @@ function Editor({
                           onClick={() => pref({ mode })}
                         >
                           {mode === "dark" ? "Dark" : "Light"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    Theory theme
+                    <div
+                      className="rc-segment"
+                      role="group"
+                      aria-label="Theory theme"
+                    >
+                      {theoryThemes.map((theoryTheme) => (
+                        <button
+                          key={theoryTheme}
+                          type="button"
+                          aria-pressed={
+                            (prefs.theoryTheme ?? "Brand") === theoryTheme
+                          }
+                          onClick={() => pref({ theoryTheme })}
+                        >
+                          {theoryTheme}
                         </button>
                       ))}
                     </div>
