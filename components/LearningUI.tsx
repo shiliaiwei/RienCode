@@ -2,7 +2,7 @@ import { FloatingHeader } from "./HomeMotion";
 import Link from "@/components/LearningLink";
 import { User, UserCircle } from "@phosphor-icons/react/dist/ssr";
 import type { CSSProperties } from "react";
-import { tracks, type Track } from "@/lib/path";
+import { type Track } from "@/lib/path";
 export function Brand() {
   return (
     <Link href="/" className="rc-brand">
@@ -79,30 +79,7 @@ export function CourseHeader({
           )}
         </nav>
       </FloatingHeader>
-      {!track && <LanguageTabs />}
     </>
-  );
-}
-export function LanguageTabs({ track }: { track?: Track }) {
-  return (
-    <nav className="path-switch" aria-label="Switch course">
-      {tracks.map((t) => (
-        <Link
-          key={t.key}
-          href={"/courses/" + t.key}
-          aria-current={t.key === track?.key ? "page" : undefined}
-          aria-label={t.name}
-        >
-          <img
-            src={`/logos/${t.symbol}-original.svg`}
-            alt=""
-            width={19}
-            height={19}
-          />
-          <span>{t.name}</span>
-        </Link>
-      ))}
-    </nav>
   );
 }
 export function ProgressLine({

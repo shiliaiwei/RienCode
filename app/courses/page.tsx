@@ -7,7 +7,7 @@ import "../courses.css";
 export default async function Page() {
   const user = (await auth())?.user;
   return (
-    <main className="rc-public path-page">
+    <main className="rc-public path-page library">
       <div className="rc-wrap">
         <CourseHeader profile={user} />
         <CoursesClient

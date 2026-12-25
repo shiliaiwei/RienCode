@@ -9,12 +9,12 @@ import { courseParts, partFor } from "@/lib/parts";
 import { address, practiceAddress, catalog, type Track } from "@/lib/path";
 import { courseLink, outline } from "@/lib/course-view";
 import { mission } from "@/lib/missions";
-import { CourseHeader, LanguageTabs } from "./LearningUI";
+import { CourseHeader } from "./LearningUI";
 
 import ReadingMark from "./ReadingMark";
 import Link from "./LearningLink";
 import Syllabus from "./Syllabus";
-import { ArrowRight, ArrowLeft } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, ArrowLeft, Code } from "@phosphor-icons/react/dist/ssr";
 
 export default async function CourseStudy({
   track,
@@ -68,7 +68,15 @@ export default async function CourseStudy({
         <CourseHeader track={track} profile={user} returnTo={back} />
         <ReadingMark key={id} track={track.key} id={id} owner={user?.id} />
         <div className="study-bar">
-          <LanguageTabs track={track} />
+          <Link className="study-language" href={"/courses/" + track.key}>
+            <img
+              src={`/logos/${track.symbol}-original.svg`}
+              alt=""
+              width={30}
+              height={30}
+            />
+            {track.name}
+          </Link>
           <a
             className="study-jump"
             href="#outline"
@@ -78,6 +86,14 @@ export default async function CourseStudy({
               Lesson {index + 1} of {rows.length}
             </span>
           </a>
+          <Link
+            href={practiceAddress(track.key, index)}
+            prefetch={false}
+            className="study-action"
+          >
+            <Code size={19} />
+            Hands-on
+          </Link>
         </div>
         <div className="study-layout">
           <Syllabus
@@ -129,13 +145,6 @@ export default async function CourseStudy({
                   <ArrowLeft size={17} /> Previous
                 </Link>
               )}
-              <Link
-                href={practiceAddress(track.key, index)}
-                prefetch={false}
-                className="reader-practice"
-              >
-                Hands-on
-              </Link>
               <Link
                 href={
                   index + 1 < rows.length

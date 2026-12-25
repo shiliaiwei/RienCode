@@ -1,17 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "@/components/LearningLink";
-import {
-  ArrowRight,
-  BookmarkSimple,
-  MagnifyingGlass,
-} from "@phosphor-icons/react";
+import { ArrowRight, BookmarkSimple } from "@phosphor-icons/react";
 
 import { tracks, catalog, address } from "@/lib/path";
 import { parts as topics, courseParts } from "@/lib/parts";
 import { courseLink, outline, type Summary } from "@/lib/course-view";
-import { PathHero, PartCard, pad } from "./PathUI";
-import PartIcon from "./PartIcon";
+import { pad } from "./PathUI";
+
 import { ProgressLine } from "./LearningUI";
 
 const paths = [
@@ -30,7 +26,6 @@ export default function CoursesClient({
 }) {
   const [tab, change] = useState<(typeof tabs)[number]>("Courses");
 
-  const [q, search] = useState("");
   const [saved, setSaved] = useState<string[]>([]),
     [enrolled, enroll] = useState<string[]>([]);
   const key = "riencode:fav-module-cards" + (owner ? ":" + owner : "");
@@ -65,118 +60,86 @@ export default function CoursesClient({
   const done = new Set(
     marks?.filter((m) => m.completed).map((m) => m.lessonId),
   );
-  const normalize = (s: string) => s.trim().toLowerCase().replace(/[-_]/g, " ");
-  const match = (str: string) => normalize(str).includes(normalize(q));
-  const shown = topics.filter(
-    (m) =>
-      (tab !== "Saved" || saved.includes(m.id)) &&
-      (match(m.track.name + " " + m.name) ||
-        m.items.some((r) => match(r.name + " " + r.detail))),
-  );
-  const current =
-    tracks.find((t) => outline(t.key).some((r) => !done.has(r.id))) ??
-    tracks[0];
+  const shown = topics.filter((m) => tab !== "Saved" || saved.includes(m.id));
   return (
     <>
-      <PathHero
-        title="Courses"
-        href={"/courses/" + current.key}
-        action={done.size ? "Continue path" : "Begin path"}
-      >
-        Choose a language. Read each example, then put it to work in two
-        hands-on missions.
-      </PathHero>
-      <div className="path-controls">
-        <div className="rc-segment" role="group" aria-label="Course views">
-          {tabs.map((t) => (
-            <button
-              key={t}
-              aria-pressed={tab === t}
-              onClick={() => {
-                change(t);
-                search("");
-              }}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-        {(tab === "Courses" || tab === "Saved") && (
-          <label className="path-search">
-            <MagnifyingGlass size={19} />
-            <input
-              type="search"
-              placeholder="Search parts or lessons"
-              aria-label="Search parts or lessons"
-              value={q}
-              onChange={(e) => search(e.target.value)}
-            />
-          </label>
-        )}
+      <header className="library-title">
+        <h1>
+          Courses<span>.</span>
+        </h1>
+        <p>Choose a language. Read a lesson, then try its hands-on missions.</p>
+      </header>
+      <div className="library-tabs" role="group" aria-label="Course views">
+        {tabs.map((t) => (
+          <button key={t} aria-pressed={tab === t} onClick={() => change(t)}>
+            {t}
+          </button>
+        ))}
       </div>
       {marks === null && <p role="status">Account progress unavailable.</p>}
       {(tab === "Courses" || tab === "Saved") && (
-        <>
-          {tracks.map((track, i) => {
+        <div className="library-grid">
+          {tracks.map((track) => {
             const list = shown.filter((p) => p.track === track);
             if (!list.length) return null;
             const lessons = outline(track.key);
             const count = lessons.filter((r) => done.has(r.id)).length;
             return (
-              <div className="path-stage" key={track.key}>
-                <PartCard
-                  track={track}
-                  title={track.name}
-                  label={"Course " + pad(i + 1)}
+              <section className="library-course" key={track.key}>
+                <Link
+                  className="library-cover"
+                  href={"/courses/" + track.key}
+                  prefetch={false}
                 >
-                  <div className="part-meta">
-                    {courseParts(track.key).length} parts · {lessons.length}{" "}
-                    lessons
+                  <img
+                    src={`/logos/${track.symbol}-original.svg`}
+                    alt=""
+                    width={54}
+                    height={54}
+                  />
+                  <div>
+                    <h2>{track.name}</h2>
+                    <small>
+                      {courseParts(track.key).length} parts · {lessons.length}{" "}
+                      lessons
+                    </small>
                   </div>
+                  <ArrowRight size={20} />
                   <p>{track.summary}</p>
                   {owner && marks && (
-                    <>
+                    <div className="library-progress">
                       <ProgressLine
                         value={count}
                         total={lessons.length}
                         label={track.name}
-                        hue={track.color}
+                        hue="#00d5c8"
                       />
                       <small>
                         {count} of {lessons.length} complete
                       </small>
-                    </>
+                    </div>
                   )}
-                  <Link href={"/courses/" + track.key}>
-                    View course <ArrowRight size={18} />
-                  </Link>
-                </PartCard>
-                <ol className="path-list">
+                </Link>
+                <ol>
                   {list.map(({ items, name, number, id, summary }) => {
                     const first =
-                      items.find(
-                        (r) => q.trim() && match(r.name + " " + r.detail),
-                      ) ??
-                      items.find((r) => !done.has(r.id)) ??
-                      items[0];
+                      items.find((r) => !done.has(r.id)) ?? items[0];
                     const complete = items.filter((r) => done.has(r.id)).length;
                     return (
-                      <li key={id} data-done={complete === items.length}>
-                        <Link href={courseLink(track, first.index)}>
-                          <PartIcon track={track} number={number} />
-                          <span>
+                      <li key={id}>
+                        <Link
+                          href={courseLink(track, first.index)}
+                          prefetch={false}
+                          title={summary}
+                        >
+                          <span>{pad(number)}</span>
+                          <div>
                             <strong>{name}</strong>
-                            <small>{summary}</small>
                             <small>
-                              Part {pad(number)} ·{" "}
                               {complete ? complete + "/" : ""}
                               {items.length} lessons
-                              {q.trim() &&
-                              match(first.name + " " + first.detail)
-                                ? " · " + first.name
-                                : ""}
                             </small>
-                          </span>
+                          </div>
                         </Link>
                         <button
                           aria-label={"Save " + track.name + " " + name}
@@ -197,17 +160,13 @@ export default function CoursesClient({
                     );
                   })}
                 </ol>
-              </div>
+              </section>
             );
           })}
           {!shown.length && (
-            <div className="rc-empty" role="status">
-              {q
-                ? "No parts match your search."
-                : "Bookmark a part to save it here."}
-            </div>
+            <p role="status">Bookmark a part to save it here.</p>
           )}
-        </>
+        </div>
       )}
       {tab === "Paths" && (
         <div className="rc-topic-grid">
