@@ -30,17 +30,18 @@ assert.deepEqual(rankingFilters({}), {
 });
 assert.equal(rankingLink("top"), "/leaderboard");
 assert.deepEqual(rankingFilters({ city: "Kep" }), {
-  view: "region",
+  view: "league",
   city: "Kep",
   page: 1,
   sort: "followers",
 });
-// League tab removed: old league links land on RienCode rank.
-assert.equal(rankingFilters({ view: "league" }).view, "top");
-assert.equal(rankingFilters({ view: "region", city: "unknown" }).city, "");
+// League city replaces Top city: old region links land on League city.
+assert.equal(rankingFilters({ view: "league" }).view, "league");
+assert.equal(rankingFilters({ view: "region" }).view, "league");
+assert.equal(rankingFilters({ view: "league", city: "unknown" }).city, "");
 assert.equal(
-  rankingLink("region", "Siem Reap", 2),
-  "/leaderboard?view=region&city=Siem+Reap&page=2",
+  rankingLink("league", "Siem Reap", 2),
+  "/leaderboard?view=league&city=Siem+Reap&page=2",
 );
 assert.deepEqual(rankingFilters({ view: "github" }), {
   view: "github",
@@ -66,15 +67,15 @@ assert.equal(
   "/leaderboard?view=global&sort=repos",
 );
 assert.equal(rankingLink("global"), "/leaderboard?view=global");
-// Every rank paginates 15 at a time, no page cap.
+// Every rank paginates 10 at a time, no page cap.
 assert.equal(rankingFilters({ view: "github", page: "2" }).page, 2);
 assert.equal(rankingFilters({ view: "global", page: "99" }).page, 99);
 assert.equal(rankingFilters({ view: "global", page: "0" }).page, 1);
 assert.equal(rankingFilters({ view: "global", page: "-3" }).page, 1);
 assert.equal(rankingFilters({ view: "global", page: "next" }).page, 1);
 assert.equal(rankingFilters({ view: "top", page: "2" }).page, 2);
-assert.equal(rankingFilters({ view: "region", page: "3" }).page, 3);
-assert.equal(rankingPerPage, 15);
+assert.equal(rankingFilters({ view: "league", page: "3" }).page, 3);
+assert.equal(rankingPerPage, 10);
 assert.equal(
   rankingLink("github", "", 2),
   "/leaderboard?view=github&page=2",
@@ -109,7 +110,7 @@ async function rankings() {
       initial.map((r) => r.username),
       ["alpha", "bravo"],
     );
-    assert.deepEqual(await query({ view: "region" }), []);
+    assert.deepEqual(await query({ view: "league" }), []);
     await client.exec(`
       INSERT INTO "user" (id, username, "isPublic", "showInRankings", xp) VALUES
       ('d','delta',true,true,10000), ('e','echo',true,true,20000);
@@ -133,12 +134,16 @@ async function rankings() {
     );
     assert.equal(Number(top[0].total), 250);
     assert.equal(top[0].users, 4);
+    // League city province list: enrolled league members by alias.
     assert.deepEqual(
-      (await query({ city: "Kep" })).map((r) => r.username),
-      ["alpha"],
+      (await query({ city: "Kep" })).map((r) => [r.username, r.name]),
+      [
+        ["alpha", "A Team"],
+        ["bravo", "B Team"],
+      ],
     );
     await client.exec(`UPDATE "user" SET "showRegion"=true WHERE id='b';`);
-    const regions = await query({ view: "region" });
+    const regions = await query({ view: "league" });
     assert.deepEqual(
       regions.map((r) => [r.name, r.username, r.members, Number(r.score)]),
       [["Kep", null, 2, 200]],
@@ -146,7 +151,7 @@ async function rankings() {
     await client.exec(`UPDATE "user" SET "leagueCity"='Poipet' WHERE id='a';
       UPDATE "user" SET "leagueCity"='Banteay Meanchey' WHERE id='b';`);
     assert.deepEqual(
-      (await query({ view: "region" })).map((r) => [r.name, r.members]),
+      (await query({ view: "league" })).map((r) => [r.name, r.members]),
       [["Banteay Meanchey", 2]],
     );
     assert.equal((await query({ city: "Poipet" })).length, 2);
@@ -165,12 +170,12 @@ async function rankings() {
       INSERT INTO progress(id,"userId","lessonId",score,steps,completed)
         SELECT 'p'||n,'u'||n,'html-valley-page',50,1,false FROM generate_series(1,101) n;`);
     const large = await query();
-    assert.equal(large.length, 15);
+    assert.equal(large.length, 10);
     assert.equal(large[0].users, 104);
     assert.equal(Number(large[0].total), 5200);
     assert.equal(large[0].entries, 104);
     const largePage2 = await query({ page: "2" });
-    assert.equal(largePage2.length, 15);
+    assert.equal(largePage2.length, 10);
     assert.notEqual(largePage2[0].username, large[0].username);
   } finally {
     await client.close();
@@ -193,7 +198,7 @@ async function githubPages() {
     const body = url.includes("/search/users")
       ? {
           total_count: 4848,
-          items: Array.from({ length: 15 }, (_, i) => ({
+          items: Array.from({ length: 10 }, (_, i) => ({
             login: "dev" + i,
             avatar_url: "https://avatars.githubusercontent.com/u/" + i + "?v=4",
           })),
@@ -203,6 +208,7 @@ async function githubPages() {
             {
               stargazers_count:
                 Number(url.split("dev")[1].split("/")[0]) * 5,
+              forks_count: Number(url.split("dev")[1].split("/")[0]) * 2,
             },
           ]
         : {
@@ -211,38 +217,50 @@ async function githubPages() {
             location: "Cambodia",
             followers: 100 - Number(url.split("dev")[1]),
             public_repos: Number(url.split("dev")[1]),
+            following: Number(url.split("dev")[1]) * 3,
+            public_gists: Number(url.split("dev")[1]) * 4,
           };
     return new Response(JSON.stringify(body), { status: 200 });
   }) as typeof fetch;
   try {
     const page2 = await readGithubDevs("", false, 2);
-    assert.equal(page2.perPage, 15);
-    assert.equal(page2.rows.length, 15);
-    assert.equal(page2.rows[0].rank, 16);
-    assert.equal(page2.rows[14].rank, 30);
+    assert.equal(page2.perPage, 10);
+    assert.equal(page2.rows.length, 10);
+    assert.equal(page2.rows[0].rank, 11);
+    assert.equal(page2.rows[9].rank, 20);
     assert.equal(page2.hasNext, true);
-    assert.ok(urls[0].includes("per_page=15"));
+    assert.ok(urls[0].includes("per_page=10"));
     assert.ok(urls[0].includes("page=2"));
     const globalPage3 = await readGithubDevs("", true, 3);
-    assert.equal(globalPage3.rows[0].rank, 31);
+    assert.equal(globalPage3.rows[0].rank, 21);
     assert.equal(globalPage3.hasNext, true);
-    // GitHub Search serves only its first 1000 matches: page 67 is last.
-    const last = await readGithubDevs("", false, 67);
+    // GitHub Search serves only its first 1000 matches: page 100 is last.
+    const last = await readGithubDevs("", false, 100);
     assert.equal(last.hasNext, false);
     // Repos sort uses GitHub search sort; stars/contributions sort the page.
     urls.length = 0;
     const byRepos = await readGithubDevs("", true, 1, "repos");
     assert.ok(urls[0].includes("sort=repositories"));
-    assert.equal(byRepos.rows[0].login, "dev14");
-    assert.equal(byRepos.rows[0].repos, 14);
+    assert.equal(byRepos.rows[0].login, "dev9");
+    assert.equal(byRepos.rows[0].repos, 9);
     const byStars = await readGithubDevs("", false, 1, "stars");
-    assert.equal(byStars.rows[0].login, "dev14");
-    assert.equal(byStars.rows[0].stars, 70);
+    assert.equal(byStars.rows[0].login, "dev9");
+    assert.equal(byStars.rows[0].stars, 45);
     assert.equal(byStars.rows[0].rank, 1);
     const byContrib = await readGithubDevs("", true, 1, "contributions");
-    assert.equal(byContrib.rows[0].login, "dev14");
-    assert.equal(byContrib.rows[0].contributions, 140);
+    assert.equal(byContrib.rows[0].login, "dev9");
+    assert.equal(byContrib.rows[0].contributions, 90);
     assert.ok(byContrib.rows[0].avatar.endsWith("&s=80"));
+    // More filters: following, forks and gists sort the page too.
+    const byFollowing = await readGithubDevs("", false, 1, "following");
+    assert.equal(byFollowing.rows[0].login, "dev9");
+    assert.equal(byFollowing.rows[0].following, 27);
+    const byForks = await readGithubDevs("", true, 1, "forks");
+    assert.equal(byForks.rows[0].login, "dev9");
+    assert.equal(byForks.rows[0].forks, 18);
+    const byGists = await readGithubDevs("", false, 1, "gists");
+    assert.equal(byGists.rows[0].login, "dev9");
+    assert.equal(byGists.rows[0].gists, 36);
   } finally {
     globalThis.fetch = realFetch;
   }

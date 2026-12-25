@@ -7,11 +7,11 @@ import { rankingLink } from "@/lib/rankings";
 export default function LeaderboardFilter({
   city,
   counts,
-  view = "region",
+  view = "league",
 }: {
   city: string;
   counts: Record<string, number>;
-  view?: "region" | "github";
+  view?: "league" | "github";
 }) {
   const router = useRouter();
   return (

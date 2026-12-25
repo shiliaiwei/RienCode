@@ -11,15 +11,12 @@ export type GithubDev = {
   repos: number | null;
   stars: number | null;
   contributions: number | null;
+  following: number | null;
+  forks: number | null;
+  gists: number | null;
 };
 export function githubMetric(dev: GithubDev, sort: GithubSort) {
-  return sort === "repos"
-    ? dev.repos
-    : sort === "stars"
-      ? dev.stars
-      : sort === "contributions"
-        ? dev.contributions
-        : dev.followers;
+  return dev[sort];
 }
 export type GithubBoard = {
   total: number;
@@ -28,7 +25,7 @@ export type GithubBoard = {
   perPage: number;
   hasNext: boolean;
 };
-// One page of 15 GitHub users at a time, no app page cap.
+// One page of 10 GitHub users at a time, no app page cap.
 export const githubPerPage = rankingPerPage;
 // GitHub Search only serves its first 1000 matches, so Next stops at the
 // last page GitHub can return instead of linking to a page that errors.
@@ -40,13 +37,17 @@ const headers = {
   "X-GitHub-Api-Version": "2022-11-28",
 };
 // Public GitHub data only. Search is already sorted by followers; detail
-// calls add the follower count GitHub search omits. Six-hour cache keeps
-// the leaderboard fast and inside the unauthenticated API rate limit.
-const cached = { next: { revalidate: 21600 } } as const;
+// calls add the follower count GitHub search omits. Five-minute server
+// cache: the browser shows its local copy instantly, then revalidates
+// every visit, and GitHub data refreshes within five minutes.
+const cached = { next: { revalidate: 300 } } as const;
 
-async function githubStars(login: string): Promise<number | null> {
-  // Sum stars on owned public repos, up to 300 repos. Cached six hours.
+async function githubRepoTotals(
+  login: string,
+): Promise<{ stars: number; forks: number } | null> {
+  // Sum stars and forks on owned public repos, up to 300 repos.
   let stars = 0;
+  let forks = 0;
   for (let page = 1; page <= 3; page++) {
     const repos = await githubJson(
       "https://api.github.com/users/" +
@@ -54,19 +55,24 @@ async function githubStars(login: string): Promise<number | null> {
         "/repos?per_page=100&type=owner&page=" +
         page,
     ).catch(() => null);
-    if (!Array.isArray(repos)) return page === 1 ? null : stars;
+    if (!Array.isArray(repos))
+      return page === 1 ? null : { stars, forks };
     for (const repo of repos) {
-      const value = (repo as { stargazers_count?: unknown })
-        .stargazers_count;
-      if (typeof value === "number") stars += value;
+      const item = repo as {
+        stargazers_count?: unknown;
+        forks_count?: unknown;
+      };
+      if (typeof item.stargazers_count === "number")
+        stars += item.stargazers_count;
+      if (typeof item.forks_count === "number") forks += item.forks_count;
     }
     if (repos.length < 100) break;
   }
-  return stars;
+  return { stars, forks };
 }
 
 async function githubContributions(login: string): Promise<number | null> {
-  // Public contribution calendar total for the last year. Cached six hours.
+  // Public contribution calendar total for the last year.
   try {
     const response = await fetch(
       "https://github.com/users/" + encodeURIComponent(login) + "/contributions",
@@ -144,8 +150,10 @@ export async function readGithubDevs(
         detail && typeof detail[key] === "string" ? detail[key] : "";
       const number = (key: string) =>
         detail && typeof detail[key] === "number" ? detail[key] : null;
-      const [stars, contributions] = await Promise.all([
-        sort === "stars" ? githubStars(login) : null,
+      const [totals, contributions] = await Promise.all([
+        sort === "stars" || sort === "forks"
+          ? githubRepoTotals(login)
+          : null,
         sort === "contributions" ? githubContributions(login) : null,
       ]);
       return {
@@ -159,8 +167,11 @@ export async function readGithubDevs(
         location: text("location") || place,
         followers: number("followers"),
         repos: number("public_repos"),
-        stars,
+        stars: totals?.stars ?? null,
         contributions,
+        following: number("following"),
+        forks: totals?.forks ?? null,
+        gists: number("public_gists"),
       } satisfies GithubDev;
     }),
   );
@@ -168,7 +179,7 @@ export async function readGithubDevs(
     (a, b) =>
       (githubMetric(b, sort) ?? -1) - (githubMetric(a, sort) ?? -1),
   );
-  // Ranks continue across pages: page 2 starts at 16, page 3 at 31, and so
+  // Ranks continue across pages: page 2 starts at 11, page 3 at 21, and so
   // on for as many pages as GitHub returns users for.
   const offset = (page - 1) * githubPerPage;
   rows.forEach((row, index) => {

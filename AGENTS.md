@@ -1,3 +1,11 @@
+## 2026-12-25 League city replaces Top city (user, supersedes Top city tab / no League)
+- Leaderboard only four tabs: RienCode, **League city**, Top KH, Top global. Top city removed, moved into League city. Join league by province (Settings league alias + province); League city All Cambodia shows province totals, choosing a province shows that province league members by alias. Old `?view=region` links land on League city. Tab icons bigger **36px**, tab title **20px**, board title **30px**. Push, then Google PageSpeed check.
+
+## 2026-12-25 leaderboard color buttons + cache skeleton 10/page (user, supersedes black buttons / small icon / 15 per page / 4 filters)
+- Leaderboard top tabs (RienCode, Top city, Top KH, Top global) and sort filter buttons: dark-color background `#111a26` with `#26344a` ring, clearly different from the black page; active stays white background black text Kumo double ring. Icons bigger **28px** on every tab; Top KH and Top global carry the GitHub logo icon.
+- GitHub sort filters, one row: Followers, Contributions, Stars, Repos, Following, Forks, Gists. Followers/repos rank full GitHub search; the rest sort each page, disclosed in How rankings work.
+- Every rank view shows **10 users per page**. GitHub board: last board saved in localStorage per view/sort/page and shown instantly on return, then revalidated fresh on every visit (`/api/leaderboard`, no-store; GitHub server cache 5 minutes). No saved copy: 10 skeleton rows with rank numbers shown at once, same stable row height as data, no layout jump. `app/leaderboard/loading.tsx` same skeleton for page loads.
+
 ## 2026-12-25 leaderboard active white (user, supersedes black active tab)
 - Leaderboard active top tab (and active sort/page): white background, black text/icon, Kumo double ring (logo-blue inner, cyan outer, 3px gap). Inactive top tabs: small clear 16px muted icon, quieter text, full white on hover.
 

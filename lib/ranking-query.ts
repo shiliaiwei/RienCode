@@ -28,11 +28,15 @@ const enrolled = sql`nullif(trim(u."leagueAlias"), '') IS NOT NULL
 const regional = sql`${enrolled} AND u."showRegion"`;
 
 // The same scope governs ranks and aggregates. Neither the
-// display order for ties nor the 15-row page changes anyone's rank.
+// display order for ties nor the 10-row page changes anyone's rank.
 export function standingsQuery({ view, city, page }: RankingFilters) {
-  const byRegion = view === "region" && !city;
-  const scope = view === "region" ? regional : sql`true`;
-  const display = sql`u.name`;
+  // League city: All Cambodia shows province totals (region sharing);
+  // a chosen province shows its league members by alias (join by province).
+  const byRegion = view === "league" && !city;
+  const scope =
+    view === "league" ? (byRegion ? regional : enrolled) : sql`true`;
+  const display =
+    view === "league" && city ? sql`u."leagueAlias"` : sql`u.name`;
   const group = byRegion
     ? sql`SELECT region AS name, NULL::text AS username, NULL::text AS image,
         NULL::int AS level, count(*)::int AS members, sum(score)::bigint AS score
@@ -62,7 +66,7 @@ export async function readRankings(filters: RankingFilters) {
   const scores = db.execute(standingsQuery(filters));
   const counts: Record<string, number> = {};
   const [table, regions] =
-    filters.view === "region"
+    filters.view === "league"
       ? await db.batch([
           scores,
           db.execute(sql`

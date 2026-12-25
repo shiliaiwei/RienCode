@@ -1,14 +1,26 @@
 import { provinces, provinceOf } from "./league";
 
-export type RankingView = "top" | "region" | "github" | "global";
+export type RankingView = "top" | "league" | "github" | "global";
 export const githubSorts = [
   "followers",
   "contributions",
   "stars",
   "repos",
+  "following",
+  "forks",
+  "gists",
 ] as const;
 export type GithubSort = (typeof githubSorts)[number];
-export const rankingPerPage = 15;
+export const githubSortLabels: Record<GithubSort, string> = {
+  followers: "Followers",
+  contributions: "Contributions",
+  stars: "Stars",
+  repos: "Repos",
+  following: "Following",
+  forks: "Forks",
+  gists: "Gists",
+};
+export const rankingPerPage = 10;
 export type RankingFilters = {
   view: RankingView;
   city: string;
@@ -22,17 +34,19 @@ export type RankingParams = Partial<
 export function rankingFilters(params: RankingParams): RankingFilters {
   const region = typeof params.city === "string" ? provinceOf(params.city) : "";
   const city = provinces.includes(region) ? region : "";
-  // Keep old links such as /leaderboard?city=Kep working.
-  // League tab removed 2026-12-25: old league links land on RienCode rank.
+  // League city replaces Top city: old region links and
+  // /leaderboard?city=Kep land on League city.
   const view =
     params.view === "github"
         ? "github"
         : params.view === "global"
           ? "global"
-          : params.view === "region" || (!params.view && city)
-            ? "region"
+          : params.view === "league" ||
+              params.view === "region" ||
+              (!params.view && city)
+            ? "league"
             : "top";
-  // Every rank view shows 15 users per page: Previous and Next keep
+  // Every rank view shows 10 users per page: Previous and Next keep
   // going while another page of users exists.
   const rawPage = typeof params.page === "string" ? params.page : "";
   const parsed = /^[1-9]\d*$/.test(rawPage) ? Number(rawPage) : 1;
@@ -41,7 +55,7 @@ export function rankingFilters(params: RankingParams): RankingFilters {
     githubSorts.find((item) => item === params.sort) ?? "followers";
   return {
     view,
-    city: view === "region" ? city : "",
+    city: view === "league" ? city : "",
     page,
     sort: view === "github" || view === "global" ? sort : "followers",
   };
@@ -55,7 +69,7 @@ export function rankingLink(
 ) {
   const params = new URLSearchParams();
   if (view !== "top") params.set("view", view);
-  if (view === "region" && city) params.set("city", city);
+  if (view === "league" && city) params.set("city", city);
   if ((view === "github" || view === "global") && sort !== "followers")
     params.set("sort", sort);
   if (page > 1) params.set("page", String(page));

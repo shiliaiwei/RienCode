@@ -4,16 +4,19 @@ import Link from "next/link";
 import {
   CaretLeft,
   CaretRight,
+  GithubLogo,
   MapPin,
   Trophy,
+  UsersThree,
 } from "@phosphor-icons/react/dist/ssr";
 import { auth } from "@/auth";
 import LiveRefresh from "@/components/LiveRefresh";
 import LeaderboardFilter from "@/components/LeaderboardFilter";
 import MemberIdentity from "@/components/MemberIdentity";
-import { githubMetric, readGithubDevs } from "@/lib/github-rank";
+import GithubBoard from "@/components/GithubBoard";
 import { readRankings, type Standing } from "@/lib/ranking-query";
 import {
+  githubSortLabels as sortLabels,
   githubSorts,
   rankingFilters,
   rankingLink,
@@ -25,28 +28,22 @@ import "./standings.css";
 export const metadata: Metadata = {
   title: "Leaderboard | RienCode",
   description:
-    "RienCode learner rankings, Top city, Top KH GitHub developers in Cambodia, and Top global GitHub developers.",
+    "RienCode learner rankings, League city by province in Cambodia, Top KH GitHub developers, and Top global GitHub developers.",
 };
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const views = [
   ["top", "RienCode", Trophy],
-  ["region", "Top city", MapPin],
-  ["github", "Top KH", null],
-  ["global", "Top global", null],
+  ["league", "League city", UsersThree],
+  ["github", "Top KH", GithubLogo],
+  ["global", "Top global", GithubLogo],
 ] as const;
-const sortLabels = {
-  followers: "Followers",
-  contributions: "Contributions",
-  stars: "Stars",
-  repos: "Repos",
-} as const;
 const format = (value: number) => value.toLocaleString("en-US");
 const destination = (item: Standing) =>
   item.username
     ? "/" + encodeURIComponent(item.username)
-    : rankingLink("region", item.name);
+    : rankingLink("league", item.name);
 
 function Identity({ item }: { item: Standing }) {
   return (
@@ -87,18 +84,14 @@ export default async function Page({
   const filters = rankingFilters(await searchParams);
   const { view, city, page, sort } = filters;
   const isGithub = view === "github" || view === "global";
-  const [board, github, session] = await Promise.all([
+  const [board, session] = await Promise.all([
     isGithub
       ? Promise.resolve(null)
       : readRankings(filters).catch(() => null),
-    isGithub
-      ? readGithubDevs("", view === "global", page, sort).catch(() => null)
-      : Promise.resolve(null),
     auth().catch(() => null),
   ]);
   const all = board?.rows ?? [];
   const visible = all;
-  const devs = github?.rows ?? [];
   const title =
     view === "global"
       ? "Top global"
@@ -106,14 +99,15 @@ export default async function Page({
         ? "Top KH"
         : view === "top"
           ? "RienCode rank"
-          : city || "Top city";
+          : city
+            ? city + " league"
+            : "League city";
   const best = all[0]?.score ?? 0;
-  const bestMetric = devs.length ? (githubMetric(devs[0], sort) ?? 0) : 0;
-  const shownCount = isGithub ? devs.length : visible.length;
+  const shownCount = visible.length;
   const shownFrom = shownCount ? (page - 1) * rankingPerPage + 1 : 0;
   const shownTo = shownFrom ? shownFrom + shownCount - 1 : 0;
-  const hasNext = isGithub ? github?.hasNext : board?.hasNext;
-  // Every rank view paginates 15 users at a time.
+  const hasNext = board?.hasNext;
+  // Every rank view paginates 10 users at a time.
   const pagination = (hasNext || page > 1) && (
     <nav className="stand-pagination" aria-label="Rank pages">
       {page > 1 ? (
@@ -187,14 +181,27 @@ export default async function Page({
               scroll={false}
             >
               {Icon && (
-                <Icon size={22} weight={view === key ? "fill" : "regular"} />
+                <Icon size={36} weight={view === key ? "fill" : "regular"} />
               )}
               {label}
             </Link>
           ))}
         </nav>
-        {view === "region" && (
-          <LeaderboardFilter city={city} counts={board?.counts ?? {}} />
+        {view === "league" && (
+          <div className="stand-league-tools">
+            <LeaderboardFilter city={city} counts={board?.counts ?? {}} />
+            <Link
+              className="stand-join-league"
+              href={
+                session?.user?.id
+                  ? "/settings"
+                  : "/login?callbackUrl=%2Fsettings"
+              }
+            >
+              <UsersThree size={24} weight="fill" aria-hidden="true" />
+              Join league by province
+            </Link>
+          </div>
         )}
         {isGithub && (
           <nav className="stand-sort" aria-label="GitHub rank filter">
@@ -210,10 +217,14 @@ export default async function Page({
             ))}
           </nav>
         )}
+        {isGithub ? (
+          <GithubBoard view={view} page={page} sort={sort} title={title} />
+        ) : (
+          <>
         <dl className="stand-totals">
           <div>
-            <dt>{isGithub ? "GitHub users" : "Total users"}</dt>
-            <dd>{isGithub ? (github ? format(github.total) : "—") : board ? format(board.users) : "—"}</dd>
+            <dt>Total users</dt>
+            <dd>{board ? format(board.users) : "—"}</dd>
           </div>
           <div>
             <dt>Shown</dt>
@@ -232,107 +243,21 @@ export default async function Page({
               {title}
             </h2>
           </header>
-          {isGithub ? (
-            !github ? (
-              <p role="status">GitHub rankings unavailable.</p>
-            ) : !devs.length ? (
-              <p role="status">No GitHub developers in this range.</p>
-            ) : (
-              <>
-                <div className="stand-row stand-columns" aria-hidden="true">
-                  <span>Rank</span>
-                  <span>Developer</span>
-                  <span>{sortLabels[sort]}</span>
-                </div>
-                <ol>
-                  {devs.map((dev, index) => (
-                    <li key={dev.login}>
-                      <a
-                        className="stand-row"
-                        href={dev.url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <span className="stand-index" data-rank={dev.rank}>
-                          #{dev.rank}
-                        </span>
-                        <span className="stand-avatar" aria-hidden="true">
-                          {dev.avatar ? (
-                            // Direct GitHub CDN avatar: no image optimizer
-                            // queue, exact 80px source for the 40px slot.
-                            <img
-                              src={dev.avatar}
-                              alt=""
-                              width={40}
-                              height={40}
-                              loading={index < 10 ? "eager" : "lazy"}
-                              decoding="async"
-                              fetchPriority={index < 10 ? "high" : "low"}
-                              referrerPolicy="no-referrer"
-                            />
-                          ) : (
-                            Array.from(dev.name)[0]?.toUpperCase()
-                          )}
-                        </span>
-                        <span className="rc-member">
-                          <strong className="rc-member-name">{dev.name}</strong>
-                          <span className="rc-member-handle">
-                            @{dev.login} · {dev.location}
-                            {dev.followers !== null
-                              ? " · " + format(dev.followers) + " followers"
-                              : ""}
-                            {dev.repos !== null
-                              ? " · " + format(dev.repos) + " repos"
-                              : ""}
-                            {dev.stars !== null
-                              ? " · " + format(dev.stars) + " stars"
-                              : ""}
-                            {dev.contributions !== null
-                              ? " · " +
-                                format(dev.contributions) +
-                                " contributions"
-                              : ""}
-                          </span>
-                        </span>
-                        <span className="stand-points">
-                          {githubMetric(dev, sort) === null
-                            ? "—"
-                            : format(githubMetric(dev, sort) as number)}
-                          <span className="sr-only">
-                            {" " + sortLabels[sort].toLowerCase()}
-                          </span>
-                          {bestMetric > 0 &&
-                            githubMetric(dev, sort) !== null && (
-                              <span className="stand-track" aria-hidden="true">
-                                <i
-                                  style={{
-                                    width:
-                                      ((githubMetric(dev, sort) as number) /
-                                        bestMetric) *
-                                        100 +
-                                      "%",
-                                  }}
-                                />
-                              </span>
-                            )}
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </>
-            )
-          ) : !board ? (
+          {!board ? (
             <p role="status">Rankings unavailable.</p>
           ) : !visible.length ? (
             <p role="status">
-              {page > 1 ? "No entries on this page." : "No ranked scores yet."}
+              {page > 1
+                ? "No entries on this page."
+                : view === "league"
+                  ? "No league members yet. Join league by province in Settings."
+                  : "No ranked scores yet."}
             </p>
           ) : (
             <>
               <div className="stand-row stand-columns" aria-hidden="true">
                 <span>Rank</span>
-                <span>{view === "region" && !city ? "City" : "Learner"}</span>
+                <span>{view === "league" && !city ? "City" : "Learner"}</span>
                 <span>Score</span>
               </div>
               <ol>
@@ -370,6 +295,8 @@ export default async function Page({
           )}
           {pagination}
         </section>
+          </>
+        )}
         <details className="stand-rules">
           <summary>How rankings work</summary>
           <p>
@@ -379,16 +306,20 @@ export default async function Page({
           </p>
           <p>
             Top KH uses the public GitHub API for Cambodia developers. Top
-            global is worldwide. Filter by followers, contributions, stars
-            or repos. Followers and repos rank the full GitHub search.
-            Stars count owned public repos and contributions count the last
-            year; both sort each page of 15. Every rank shows 15 users per
-            page. Use Previous and Next for more users.
+            global is worldwide. Filter by followers, contributions, stars,
+            repos, following, forks or gists. Followers and repos rank the
+            full GitHub search. Stars and forks count owned public repos
+            and contributions count the last year; those and following and
+            gists sort each page of 10. Every rank shows 10 users per
+            page. Your last GitHub board is saved on this device and shown
+            instantly, then updated on every visit.
           </p>
           <p>
-            RienCode includes public learners who share their scores. Top
-            city adds up the scores of members who share their city. Choose
-            a province or the capital to see local ranks.
+            RienCode includes public learners who share their scores.
+            League city: join league by province in Settings. All
+            Cambodia adds up province scores of members who share their
+            city; choose a province or the capital to see its league
+            members by alias.
           </p>
         </details>
       </main>

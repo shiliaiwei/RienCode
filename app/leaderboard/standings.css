@@ -1,4 +1,4 @@
-/* Leaderboard: black Kumo cards, double ring, no gradient/multicolor. */
+/* Leaderboard: black page, dark-color buttons, Kumo double ring. */
 .standings-page {
   position: relative;
   background: #000 !important;
@@ -19,6 +19,7 @@
   --line: #2a2a2a;
   --aqua: #00d5c8;
   --card: #050505;
+  --button: #111a26;
 }
 .standings a { color: inherit; text-decoration: none; }
 .standings :is(a, button, summary):focus-visible {
@@ -33,13 +34,19 @@
   font: 650 clamp(34px, 5vw, 48px)/1.1 var(--display);
   letter-spacing: -0.035em;
 }
-.stand-title h2 { font-size: 24px; }
+.stand-title h2 { font-size: 30px; }
 .stand-title img { border-radius: 3px; }
 .stand-heading { display: flex; align-items: center; gap: 10px; }
 
 /* Kumo double ring: glass outer line, 3px gap, solid inner line. */
-.stand-views a, .stand-sort a, .stand-pagination a,
-.stand-pagination span, .stand-pagination strong,
+.stand-views a, .stand-sort a, .stand-pagination a, .stand-join-league,
+.stand-pagination span, .stand-pagination strong {
+  background: var(--button);
+  border: 1px solid #26344a;
+  outline: 1px solid color-mix(in oklch, #26344a 55%, transparent);
+  outline-offset: 3px;
+  box-shadow: inset 0 0 0 1px #000, 0 1px 2px 0 rgb(0 0 0 / .5);
+}
 .stand-totals, .stand-table {
   background: var(--card);
   border: 1px solid var(--line);
@@ -55,16 +62,15 @@
 .stand-views a {
   border-radius: 8px;
   color: #fff;
-  font: 650 18px var(--display);
-  min-height: 64px;
+  font: 650 20px var(--display);
+  min-height: 76px;
   justify-content: center;
   transition: border-color 200ms, outline-color 200ms;
 }
-/* Inactive top tabs: small, clear icon, quieter than the active tab. */
+/* Inactive top tabs: quieter text, bigger clear 36px icon. */
 .stand-views a:not([aria-current="page"]) { color: #d4d4d4; }
-.stand-views a:not([aria-current="page"]) svg {
-  width: 16px; height: 16px; color: #a3a3a3; opacity: .75;
-}
+.stand-views a svg { width: 36px; height: 36px; flex: none; }
+.stand-views a:not([aria-current="page"]) svg { color: #9db8d8; }
 .stand-views a:hover, .stand-sort a:hover, .stand-pagination a:hover {
   border-color: #4a4a4a;
 }
@@ -116,6 +122,8 @@
 .stand-table .stand-title { margin-bottom: 16px; }
 .stand-table p { padding: 16px 0 24px; }
 .stand-row {
+  min-height: 71px;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: 52px 40px minmax(0, 1fr) minmax(86px, 16%);
   align-items: center;
@@ -155,7 +163,7 @@
   transition: border-color 200ms, outline-color 200ms;
 }
 
-/* Pagination: 15 users per page, Previous and Next. */
+/* Pagination: 10 users per page, Previous and Next. */
 .stand-pagination {
   display: flex; align-items: center; justify-content: center;
   gap: 12px; flex-wrap: wrap; padding: 18px 0 20px;
@@ -178,8 +186,8 @@
   .standings .stand-title h1 { font-size: 31px; }
   .stand-title > span { font-size: 12px; gap: 6px; }
   .stand-views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .stand-views a { font-size: 15px; gap: 5px; min-height: 48px; }
-  .stand-views svg { width: 18px; }
+  .stand-views a { font-size: 16px; gap: 6px; min-height: 60px; }
+  .standings .stand-views svg { width: 30px; height: 30px; }
   .stand-totals { padding-block: 13px; }
   .stand-totals dt { font-size: 12px; }
   .stand-totals dd { font-size: clamp(16px, 4.8vw, 23px); }
@@ -195,3 +203,27 @@
   .standings .rc-member-handle, .stand-index { font-size: 12px; }
 }
 .standings-page .stand-table { background: #050505 !important; border-color: var(--line) !important; backdrop-filter: none; }
+
+/* Skeleton loading: rank number shows at once, bars hold row height. */
+.stand-bar { display: block; border-radius: 6px; background: #1b2635; }
+.stand-bar-name { width: 150px; max-width: 55%; height: 17px; }
+.stand-bar-handle { width: 230px; max-width: 80%; height: 13px; margin-top: 7px; }
+.stand-bar-points { width: 56px; height: 21px; margin-left: auto; }
+.stand-skeleton .stand-avatar { background: #1b2635; border-color: #26344a; }
+.stand-shimmer { animation: stand-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes stand-pulse { from { opacity: .45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .stand-shimmer { animation: none; }
+}
+
+/* League city tools: province dropdown + join by province. */
+.stand-league-tools {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+}
+.stand-join-league {
+  display: inline-flex; align-items: center; gap: 9px;
+  border-radius: 8px; padding: 11px 18px;
+  font: 650 16px var(--display); color: #fff;
+  transition: border-color 200ms, outline-color 200ms;
+}
+.stand-join-league:hover { border-color: #4a4a4a; color: var(--aqua); }
