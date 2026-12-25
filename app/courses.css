@@ -894,3 +894,123 @@
     font-size: 14px;
   }
 }
+
+/* /courses only (homepage untouched): Cloudflare Kumo style.
+   Black cards, Kumo double ring, solid colors, no LiDAR art. */
+.path-page {
+  --rc-page: #000;
+  --rc-ink: #f1f1f1;
+  --rc-mute: #a8a8a8;
+  --rc-surface: #050505;
+  --rc-sub: #0a0a0a;
+  --rc-line: #2a2a2a;
+  --rc-accent: #00d5c8;
+  --rc-track: #222;
+  --rc-select: #000;
+  background: #000;
+}
+.path-page .chip-board,
+.path-page .rc-program-art,
+.path-page .part-art,
+.path-page .path-hero:before { display: none; }
+.path-page .path-hero {
+  align-items: flex-start;
+  text-align: left;
+  padding: 28px;
+  margin-top: 24px;
+  background: #050505;
+  border: 1px solid var(--rc-line);
+  border-radius: 8px;
+  outline: 1px solid color-mix(in oklch, var(--rc-line) 55%, transparent);
+  outline-offset: 3px;
+  box-shadow: inset 0 0 0 1px #000, 0 1px 2px 0 rgb(0 0 0 / .5);
+}
+.path-page .path-hero-programming { display: block; min-height: 0; }
+.path-page .path-hero-copy { display: block; }
+.path-page .path-hero h1 { font-size: clamp(36px, 5vw, 56px); margin: 0 0 10px; }
+.path-page .path-hero p { color: var(--rc-mute); }
+.path-page .path-hero .rc-primary {
+  background: #006fe8;
+  border: 1px solid #00d5c8;
+  border-radius: 8px;
+  outline: 1px solid color-mix(in oklch, #00d5c8 45%, transparent);
+  outline-offset: 3px;
+  color: #fff;
+}
+.path-page .path-controls { border-block: 0; }
+.path-page .path-controls .rc-segment {
+  background: #050505;
+  border: 1px solid var(--rc-line);
+  border-radius: 8px;
+  outline: 1px solid color-mix(in oklch, var(--rc-line) 55%, transparent);
+  outline-offset: 3px;
+  padding: 4px;
+}
+.path-page .path-controls .rc-segment button {
+  border-radius: 6px;
+  color: var(--rc-mute);
+  transition: color 200ms, border-color 200ms, outline-color 200ms;
+}
+.path-page .path-controls .rc-segment button[aria-pressed="true"] {
+  background: #000;
+  color: #fff;
+  border: 1px solid #006fe8;
+  outline: 1px solid #00d5c8;
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 1px #006fe8;
+}
+.path-page .path-search {
+  background: #050505;
+  border: 1px solid var(--rc-line);
+  border-radius: 8px;
+  outline: 1px solid color-mix(in oklch, var(--rc-line) 55%, transparent);
+  outline-offset: 3px;
+}
+.path-page .path-search:focus-within { border-color: #006fe8; }
+.path-page .path-stage { gap: 8%; }
+.path-page .path-stage + .path-stage { border-top: 1px solid #1c1c1c; }
+.path-page .part-card,
+.path-page .rc-panel,
+.path-page .intro-index {
+  background: #050505;
+  border: 1px solid var(--rc-line);
+  border-radius: 8px;
+  outline: 1px solid color-mix(in oklch, var(--rc-line) 55%, transparent);
+  outline-offset: 3px;
+  box-shadow: inset 0 0 0 1px #000, 0 1px 2px 0 rgb(0 0 0 / .5);
+}
+.path-page .part-body p { border-top-color: #1c1c1c; color: #d6d6d6; }
+.path-page .path-label { color: var(--rc-accent); }
+.path-page .path-list { padding-left: 0; display: grid; gap: 12px; }
+.path-page .path-list:before,
+.path-page .path-list li:before,
+.path-page .path-list li:after { display: none; }
+.path-page .path-list li {
+  min-height: 0;
+  background: #050505;
+  border: 1px solid var(--rc-line);
+  border-radius: 8px;
+  outline: 1px solid color-mix(in oklch, var(--rc-line) 55%, transparent);
+  outline-offset: 3px;
+  box-shadow: inset 0 0 0 1px #000;
+  padding: 6px 10px 6px 16px;
+  transition: border-color 200ms, outline-color 200ms;
+}
+.path-page .path-list li:is(:hover, :focus-within) { border-color: #4a4a4a; }
+.path-page .part-icon {
+  background: #000;
+  border: 1px solid var(--rc-line);
+  outline: 1px solid color-mix(in oklch, var(--rc-line) 55%, transparent);
+  outline-offset: 2px;
+}
+.path-page .part-icon:after { display: none; }
+.path-page .intro-index { margin-top: 12px; }
+.path-page a { text-decoration: none; }
+@media (max-width: 740px) {
+  .path-page .path-hero { padding: 22px; }
+  .path-page .path-list { margin-left: 0; padding-left: 0; }
+}
+.path-page .path-controls .rc-segment button { background: transparent; border: 1px solid transparent; }
+.path-page .path-search input { background: transparent; border: 0; }
+.path-page .path-list li > button { background: transparent; border: 0; color: var(--rc-mute); }
+.path-page .path-list li > button:is(:hover, [aria-pressed="true"]) { color: var(--rc-accent); }

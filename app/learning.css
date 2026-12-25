@@ -499,12 +499,9 @@ button:disabled {
 }
 .theory-copy a {
   color: var(--rc-accent);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
+  text-decoration: none;
 }
 .theory-copy a:hover {
-  text-decoration-thickness: 2px;
 }
 .theory-copy h2 {
   margin: 28px 0 9px;

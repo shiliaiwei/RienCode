@@ -1,3 +1,17 @@
+## 2026-12-25 leaderboard active white (user, supersedes black active tab)
+- Leaderboard active top tab (and active sort/page): white background, black text/icon, Kumo double ring (logo-blue inner, cyan outer, 3px gap). Inactive top tabs: small clear 16px muted icon, quieter text, full white on hover.
+
+## 2026-12-25 leaderboard Kumo black + 15/page, courses Kumo, no underline (user, supersedes gradient cards / 30 pagination / LiDAR courses page)
+- Leaderboard cards black only, no gradient, no multicolor background, no LiDAR backdrop. Active tab/filter/page black with Kumo double ring (logo-blue inner, cyan glass outer, 3px gap). Every rank view (RienCode, Top city, Top KH, Top global) shows **15 users per page**, Previous/Page/Next, no rank-range bands.
+- `/courses` page only: Cloudflare Kumo style, black double-ring cards/controls, hero title **Courses** (never "The Frontend Path"), no LiDAR art. Homepage course section unchanged, never change it for this.
+- No underline on any link/URL anywhere, hover included.
+- Settings Profile + Photo: **Use default Google/GitHub photo** button restores the sign-in provider photo (server resolves `image:"provider"`), disabled as Default when already current. Local screenshot PC first, push on command.
+
+## 2026-12-25 leaderboard tabs + GitHub filters (user, supersedes Top Dev simple / Top rank / podium / league)
+- Leaderboard tabs only: RienCode, Top city (city/province dropdown kept), Top KH (text only, no icon), Top global (text only, renamed from Top rank). No League tab, no Top 3 podium: RienCode rank list starts at #1 like GitHub.
+- Top KH and Top global: one-row small sort filter buttons Followers / Contributions / Stars / Repos (`?view=github&sort=stars`, `?view=global&sort=repos`), pagination 30 keeps sort. Followers/repos rank full GitHub search; stars (owned public repos) and contributions (last year) sort each page of 30, disclosed in How rankings work.
+- GitHub avatars fast: direct avatars.githubusercontent.com CDN img at s=80, preconnect, eager first 10, lazy rest, no Next image optimizer queue. Local screenshot PC first, push on command.
+
 ## 2026-12-25 GitHub rank pagination (user)
 - Both GitHub ranks paginate: Top Dev Cambodia and Top rank global, **30 users per page**, Previous / Page / Next, more users with no app page cap (`?view=github&page=2`, `?view=global&page=2`). Ranks continue across pages (31, 61, ...). App rank stays default. GitHub Search API itself only serves its first 1000 matches, so Next stops at the last page GitHub can return. Local screenshot PC first, push on command.
 

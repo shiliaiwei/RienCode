@@ -91,10 +91,11 @@ export default function CoursesClient({
   return (
     <>
       <PathHero
+        title="Courses"
         href={"/courses/" + current.key}
         action={done.size ? "Continue path" : "Begin path"}
       >
-        Build for the web with HTML, CSS and JavaScript.
+        HTML, CSS and JavaScript, step by step.
       </PathHero>
       <div className="path-controls">
         <div className="rc-segment" role="group" aria-label="Course views">

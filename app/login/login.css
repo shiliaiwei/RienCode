@@ -159,9 +159,7 @@
   font: inherit;
   color: var(--rc-accent);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: color-mix(in srgb, var(--rc-accent) 42%, transparent);
+  text-decoration: none;
 }
 .policy-link:hover,
 .login-policy a:hover {
@@ -289,8 +287,7 @@
   font-weight: 600;
 }
 .rc-read-free:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration: none;
 }
 .rc-sign-in [role="alert"] {
   font-size: 14px;

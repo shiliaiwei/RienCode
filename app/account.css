@@ -194,7 +194,7 @@
 }
 .rc-account > .rc-titlebar > a:hover,
 .rc-settings a:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 .rc-banner {
   position: relative;
@@ -939,7 +939,7 @@
 }
 .rc-handle-link:hover .rc-member-handle {
   color: var(--rc-accent);
-  text-decoration: underline;
+  text-decoration: none;
 }
 .rc-member-profile .rc-member-line { gap: 12px; }
 .rc-member-profile .rc-member-handle { font-size: 16px; }

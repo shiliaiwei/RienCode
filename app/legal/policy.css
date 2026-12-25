@@ -56,8 +56,7 @@
 .legal article a,
 .legal [aria-current] {
   color: var(--rc-accent);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration: none;
 }
 .legal section {
   scroll-margin-top: 24px;

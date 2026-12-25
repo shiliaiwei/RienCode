@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { db } from "./db";
 import { displayName, reservedUsernames, usernamePattern } from "./identity";
 import { provinces, cityAliases } from "./league";
-import type { RankingFilters } from "./rankings";
+import { rankingPerPage, type RankingFilters } from "./rankings";
 import { currentLesson, lessonScore } from "./score";
 
 export type Standing = {
@@ -27,13 +27,12 @@ const enrolled = sql`nullif(trim(u."leagueAlias"), '') IS NOT NULL
   AND u."leagueCity" IN ${[...provinces, ...Object.keys(cityAliases)]}`;
 const regional = sql`${enrolled} AND u."showRegion"`;
 
-// The same scope governs ranks, aggregates and the podium. Neither the
-// display order for ties nor the 100-row display limit changes anyone's rank.
-export function standingsQuery({ view, city }: RankingFilters) {
+// The same scope governs ranks and aggregates. Neither the
+// display order for ties nor the 15-row page changes anyone's rank.
+export function standingsQuery({ view, city, page }: RankingFilters) {
   const byRegion = view === "region" && !city;
-  const scope =
-    view === "region" ? regional : view === "league" ? enrolled : sql`true`;
-  const display = view === "top" ? sql`u.name` : sql`u."leagueAlias"`;
+  const scope = view === "region" ? regional : sql`true`;
+  const display = sql`u.name`;
   const group = byRegion
     ? sql`SELECT region AS name, NULL::text AS username, NULL::text AS image,
         NULL::int AS level, count(*)::int AS members, sum(score)::bigint AS score
@@ -51,10 +50,11 @@ export function standingsQuery({ view, city }: RankingFilters) {
     ), entries AS (${group})
     SELECT name, username, image, level, members, score,
       CASE WHEN score > 0 THEN rank() OVER (ORDER BY score DESC)::int END AS rank,
-      sum(members) OVER ()::int AS users, sum(score) OVER ()::bigint AS total
+      sum(members) OVER ()::int AS users, sum(score) OVER ()::bigint AS total,
+      count(*) OVER ()::int AS entries
     FROM entries
     ORDER BY score DESC, lower(coalesce(username, name)), coalesce(username, name)
-    LIMIT 100`;
+    LIMIT ${rankingPerPage} OFFSET ${(page - 1) * rankingPerPage}`;
 }
 
 export async function readRankings(filters: RankingFilters) {
@@ -88,10 +88,14 @@ export async function readRankings(filters: RankingFilters) {
       rank: rank === null ? null : Number(rank),
     }),
   );
+  const entries = Number(table.rows[0]?.entries ?? 0);
   return {
     rows,
     counts,
     users: Number(table.rows[0]?.users ?? 0),
     total: Number(table.rows[0]?.total ?? 0),
+    entries,
+    perPage: rankingPerPage,
+    hasNext: filters.page * rankingPerPage < entries,
   };
 }

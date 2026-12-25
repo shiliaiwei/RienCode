@@ -451,6 +451,21 @@ function Editor({
                     <Camera size={16} />
                     Change photo
                   </Button>
+                  {saved.providerImage && (
+                    <Button
+                      variant="secondary"
+                      type="button"
+                      disabled={saved.image === saved.providerImage}
+                      onClick={() => {
+                        change({ image: saved.providerImage! });
+                        choose("photo");
+                      }}
+                    >
+                      {saved.image === saved.providerImage
+                        ? "Default " + providerLabel + " photo"
+                        : "Use default " + providerLabel + " photo"}
+                    </Button>
+                  )}
                 </div>
                 <div className="pref-quotas">
                   {limit("profile")}
@@ -559,14 +574,16 @@ function Editor({
                       {picture === saved.image ? "Current photo" : "Preview"}
                     </span>
                   </div>
-                  {saved.providerImage && picture !== saved.providerImage && (
+                  {saved.providerImage && (
                     <Button
                       type="button"
                       variant="secondary"
-                      disabled={!left}
+                      disabled={!left || picture === saved.providerImage}
                       onClick={() => change({ image: saved.providerImage! })}
                     >
-                      Use {providerLabel} photo
+                      {picture === saved.providerImage
+                        ? "Default " + providerLabel + " photo"
+                        : "Use default " + providerLabel + " photo"}
                     </Button>
                   )}
                 </div>

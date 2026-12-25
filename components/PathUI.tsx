@@ -8,12 +8,14 @@ import type { ReactNode, CSSProperties } from "react";
 export const pad = (n: number) => String(n).padStart(2, "0");
 export function PathHero({
   track,
+  title,
   href,
   action,
   locked,
   children,
 }: {
   track?: Track;
+  title?: string;
   href: string;
   action: string;
   locked?: boolean;
@@ -38,7 +40,7 @@ export function PathHero({
         <ProgrammingArt mode="courses" />
       )}
       <div className="path-hero-copy">
-        <h1>The {track?.name ?? "Frontend"} Path</h1>
+        <h1>{title ?? "The " + (track?.name ?? "Frontend") + " Path"}</h1>
         <p>{children}</p>
         <Link className="rc-primary" href={href} prefetch={false}>
           {locked && <LockSimple size={17} />}

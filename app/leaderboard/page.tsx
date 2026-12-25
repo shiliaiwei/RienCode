@@ -4,24 +4,20 @@ import Link from "next/link";
 import {
   CaretLeft,
   CaretRight,
-  Crown,
   MapPin,
   Trophy,
-  UsersThree,
 } from "@phosphor-icons/react/dist/ssr";
-import { MarkGithubIcon } from "@primer/octicons-react";
 import { auth } from "@/auth";
 import LiveRefresh from "@/components/LiveRefresh";
-import LeaderboardBackdrop from "@/components/LeaderboardBackdrop";
 import LeaderboardFilter from "@/components/LeaderboardFilter";
 import MemberIdentity from "@/components/MemberIdentity";
-import { readGithubDevs } from "@/lib/github-rank";
+import { githubMetric, readGithubDevs } from "@/lib/github-rank";
 import { readRankings, type Standing } from "@/lib/ranking-query";
 import {
-  bands,
-  inBand,
+  githubSorts,
   rankingFilters,
   rankingLink,
+  rankingPerPage,
   type RankingParams,
 } from "@/lib/rankings";
 import "./standings.css";
@@ -29,18 +25,23 @@ import "./standings.css";
 export const metadata: Metadata = {
   title: "Leaderboard | RienCode",
   description:
-    "RienCode learner rankings, Top Dev GitHub developers in Cambodia, and global Top rank GitHub developers, ranked by followers.",
+    "RienCode learner rankings, Top city, Top KH GitHub developers in Cambodia, and Top global GitHub developers.",
 };
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const views = [
   ["top", "RienCode", Trophy],
-  ["region", "Region", MapPin],
-  ["league", "League", UsersThree],
-  ["github", "Top Dev", null],
-  ["global", "Top rank", null],
+  ["region", "Top city", MapPin],
+  ["github", "Top KH", null],
+  ["global", "Top global", null],
 ] as const;
+const sortLabels = {
+  followers: "Followers",
+  contributions: "Contributions",
+  stars: "Stars",
+  repos: "Repos",
+} as const;
 const format = (value: number) => value.toLocaleString("en-US");
 const destination = (item: Standing) =>
   item.username
@@ -77,36 +78,6 @@ function Identity({ item }: { item: Standing }) {
   );
 }
 
-function Podium({ rows }: { rows: Standing[] }) {
-  const leaders = rows.filter((r) => r.rank !== null && r.rank <= 3);
-  // A tie can spill beyond three places. Don't feature only some tied users.
-  if (!leaders.length || leaders.length > 3) return null;
-  const separate =
-    leaders.length === 3 && leaders.every((r, i) => r.rank === i + 1);
-  return (
-    <section
-      className="stand-podium"
-      aria-label="Podium"
-      data-stepped={separate}
-    >
-      {leaders.map((item) => (
-        <Link
-          key={item.username || item.name}
-          className="stand-place"
-          href={destination(item)}
-          prefetch={false}
-          data-rank={item.rank}
-        >
-          <span className="stand-place-rank">
-            {item.rank === 1 && <Crown size={19} weight="fill" />}#{item.rank}
-          </span>
-          <Identity item={item} />
-          <strong className="stand-points">{format(item.score)}</strong>
-        </Link>
-      ))}
-    </section>
-  );
-}
 
 export default async function Page({
   searchParams,
@@ -114,41 +85,40 @@ export default async function Page({
   searchParams: Promise<RankingParams>;
 }) {
   const filters = rankingFilters(await searchParams);
-  const { view, city, range, page } = filters;
+  const { view, city, page, sort } = filters;
   const isGithub = view === "github" || view === "global";
   const [board, github, session] = await Promise.all([
     isGithub
       ? Promise.resolve(null)
       : readRankings(filters).catch(() => null),
     isGithub
-      ? readGithubDevs("", view === "global", page).catch(() => null)
+      ? readGithubDevs("", view === "global", page, sort).catch(() => null)
       : Promise.resolve(null),
     auth().catch(() => null),
   ]);
   const all = board?.rows ?? [];
-  const visible = all.filter((row) => inBand(row.rank, range));
+  const visible = all;
   const devs = github?.rows ?? [];
   const title =
     view === "global"
-      ? "Top rank · Global"
+      ? "Top global"
       : view === "github"
-        ? "Top Dev · Cambodia"
-      : view === "top"
-        ? "RienCode rank"
-        : view === "league"
-          ? "Cambodia league"
-          : city || "Regions";
+        ? "Top KH"
+        : view === "top"
+          ? "RienCode rank"
+          : city || "Top city";
   const best = all[0]?.score ?? 0;
-  const bestFollowers = github?.rows[0]?.followers ?? 0;
-  const shownFrom = devs.length ? (page - 1) * (github?.perPage ?? 30) + 1 : 0;
-  const shownTo = shownFrom ? shownFrom + devs.length - 1 : 0;
-  // Both GitHub ranks paginate 30 users at a time with no app page cap:
-  // Next keeps loading more users while GitHub returns another page.
-  const pagination = isGithub && (github || page > 1) && (
-    <nav className="stand-pagination" aria-label="GitHub pages">
+  const bestMetric = devs.length ? (githubMetric(devs[0], sort) ?? 0) : 0;
+  const shownCount = isGithub ? devs.length : visible.length;
+  const shownFrom = shownCount ? (page - 1) * rankingPerPage + 1 : 0;
+  const shownTo = shownFrom ? shownFrom + shownCount - 1 : 0;
+  const hasNext = isGithub ? github?.hasNext : board?.hasNext;
+  // Every rank view paginates 15 users at a time.
+  const pagination = (hasNext || page > 1) && (
+    <nav className="stand-pagination" aria-label="Rank pages">
       {page > 1 ? (
         <Link
-          href={rankingLink(view, "", "all", page - 1)}
+          href={rankingLink(view, city, page - 1, sort)}
           prefetch={false}
           rel="prev"
         >
@@ -162,9 +132,9 @@ export default async function Page({
         </span>
       )}
       <strong aria-current="page">Page {format(page)}</strong>
-      {github?.hasNext ? (
+      {hasNext ? (
         <Link
-          href={rankingLink(view, "", "all", page + 1)}
+          href={rankingLink(view, city, page + 1, sort)}
           prefetch={false}
           rel="next"
         >
@@ -181,7 +151,9 @@ export default async function Page({
   );
   return (
     <div className="public-profile standings-page">
-      <LeaderboardBackdrop />
+      {isGithub && (
+        <link rel="preconnect" href="https://avatars.githubusercontent.com" />
+      )}
       <header className="public-top">
         <Link href="/" className="public-brand">
           <Image src="/logo-primary.png" alt="" width={128} height={72} sizes="64px" />
@@ -214,10 +186,8 @@ export default async function Page({
               aria-current={view === key ? "page" : undefined}
               scroll={false}
             >
-              {Icon ? (
+              {Icon && (
                 <Icon size={22} weight={view === key ? "fill" : "regular"} />
-              ) : (
-                <MarkGithubIcon size={30} aria-hidden="true" />
               )}
               {label}
             </Link>
@@ -226,53 +196,41 @@ export default async function Page({
         {view === "region" && (
           <LeaderboardFilter city={city} counts={board?.counts ?? {}} />
         )}
+        {isGithub && (
+          <nav className="stand-sort" aria-label="GitHub rank filter">
+            {githubSorts.map((key) => (
+              <Link
+                key={key}
+                href={rankingLink(view, "", 1, key)}
+                scroll={false}
+                aria-current={sort === key ? "page" : undefined}
+              >
+                {sortLabels[key]}
+              </Link>
+            ))}
+          </nav>
+        )}
         <dl className="stand-totals">
           <div>
             <dt>{isGithub ? "GitHub users" : "Total users"}</dt>
             <dd>{isGithub ? (github ? format(github.total) : "—") : board ? format(board.users) : "—"}</dd>
           </div>
           <div>
-            <dt>{isGithub ? "Shown" : "Total score"}</dt>
+            <dt>Shown</dt>
             <dd>
-              {isGithub
-                ? shownFrom
-                  ? format(shownFrom) + "–" + format(shownTo)
-                  : "—"
-                : board
-                  ? format(board.total)
-                  : "—"}
+              {shownFrom ? format(shownFrom) + "–" + format(shownTo) : "—"}
             </dd>
           </div>
           <div>
-            <dt>{isGithub ? "Page" : "Top score"}</dt>
-            <dd>{isGithub ? format(page) : board ? format(best) : "—"}</dd>
+            <dt>Page</dt>
+            <dd>{format(page)}</dd>
           </div>
         </dl>
-        {!isGithub && (range === "all" || range === "1-10") && (
-          <Podium rows={all} />
-        )}
         <section className="stand-table" aria-labelledby="stand-heading">
           <header className="stand-title">
             <h2 id="stand-heading" className="stand-heading">
-              {isGithub && (
-                <MarkGithubIcon size={30} aria-label="GitHub" />
-              )}
               {title}
             </h2>
-            {!isGithub && (
-            <nav className="rank-range" aria-label="Rank range">
-              {bands.map((band) => (
-                <Link
-                  key={band}
-                  href={rankingLink(view, city, band)}
-                  scroll={false}
-                  aria-current={range === band ? "page" : undefined}
-                >
-                  {band === "all" ? "Top 100" : band.replace("-", "–")}
-                </Link>
-              ))}
-            </nav>
-            )}
           </header>
           {isGithub ? (
             !github ? (
@@ -284,10 +242,10 @@ export default async function Page({
                 <div className="stand-row stand-columns" aria-hidden="true">
                   <span>Rank</span>
                   <span>Developer</span>
-                  <span>Followers</span>
+                  <span>{sortLabels[sort]}</span>
                 </div>
                 <ol>
-                  {devs.map((dev) => (
+                  {devs.map((dev, index) => (
                     <li key={dev.login}>
                       <a
                         className="stand-row"
@@ -300,7 +258,18 @@ export default async function Page({
                         </span>
                         <span className="stand-avatar" aria-hidden="true">
                           {dev.avatar ? (
-                            <Image src={dev.avatar} alt="" width={40} height={40} sizes="40px" />
+                            // Direct GitHub CDN avatar: no image optimizer
+                            // queue, exact 80px source for the 40px slot.
+                            <img
+                              src={dev.avatar}
+                              alt=""
+                              width={40}
+                              height={40}
+                              loading={index < 10 ? "eager" : "lazy"}
+                              decoding="async"
+                              fetchPriority={index < 10 ? "high" : "low"}
+                              referrerPolicy="no-referrer"
+                            />
                           ) : (
                             Array.from(dev.name)[0]?.toUpperCase()
                           )}
@@ -309,24 +278,43 @@ export default async function Page({
                           <strong className="rc-member-name">{dev.name}</strong>
                           <span className="rc-member-handle">
                             @{dev.login} · {dev.location}
+                            {dev.followers !== null
+                              ? " · " + format(dev.followers) + " followers"
+                              : ""}
                             {dev.repos !== null
                               ? " · " + format(dev.repos) + " repos"
+                              : ""}
+                            {dev.stars !== null
+                              ? " · " + format(dev.stars) + " stars"
+                              : ""}
+                            {dev.contributions !== null
+                              ? " · " +
+                                format(dev.contributions) +
+                                " contributions"
                               : ""}
                           </span>
                         </span>
                         <span className="stand-points">
-                          {dev.followers === null ? "—" : format(dev.followers)}
-                          <span className="sr-only"> followers</span>
-                          {bestFollowers > 0 && dev.followers !== null && (
-                            <span className="stand-track" aria-hidden="true">
-                              <i
-                                style={{
-                                  width:
-                                    (dev.followers / bestFollowers) * 100 + "%",
-                                }}
-                              />
-                            </span>
-                          )}
+                          {githubMetric(dev, sort) === null
+                            ? "—"
+                            : format(githubMetric(dev, sort) as number)}
+                          <span className="sr-only">
+                            {" " + sortLabels[sort].toLowerCase()}
+                          </span>
+                          {bestMetric > 0 &&
+                            githubMetric(dev, sort) !== null && (
+                              <span className="stand-track" aria-hidden="true">
+                                <i
+                                  style={{
+                                    width:
+                                      ((githubMetric(dev, sort) as number) /
+                                        bestMetric) *
+                                        100 +
+                                      "%",
+                                  }}
+                                />
+                              </span>
+                            )}
                         </span>
                       </a>
                     </li>
@@ -338,15 +326,13 @@ export default async function Page({
             <p role="status">Rankings unavailable.</p>
           ) : !visible.length ? (
             <p role="status">
-              {all.length
-                ? "No entries in this range."
-                : "No ranked scores yet."}
+              {page > 1 ? "No entries on this page." : "No ranked scores yet."}
             </p>
           ) : (
             <>
               <div className="stand-row stand-columns" aria-hidden="true">
                 <span>Rank</span>
-                <span>{view === "region" && !city ? "Region" : "Learner"}</span>
+                <span>{view === "region" && !city ? "City" : "Learner"}</span>
                 <span>Score</span>
               </div>
               <ol>
@@ -392,15 +378,17 @@ export default async function Page({
             rank.
           </p>
           <p>
-            Top Dev uses the public GitHub API. Cambodia developers, ranked
-            by followers. Top rank is global GitHub developers, ranked by
-            followers. Both show 30 users per page. Use Previous and Next
-            for more users.
+            Top KH uses the public GitHub API for Cambodia developers. Top
+            global is worldwide. Filter by followers, contributions, stars
+            or repos. Followers and repos rank the full GitHub search.
+            Stars count owned public repos and contributions count the last
+            year; both sort each page of 15. Every rank shows 15 users per
+            page. Use Previous and Next for more users.
           </p>
           <p>
-            RienCode includes public learners who share their scores. League includes
-            Cambodia league members. Region adds up the scores of members who
-            share their region. Choose a province or the capital to see local ranks.
+            RienCode includes public learners who share their scores. Top
+            city adds up the scores of members who share their city. Choose
+            a province or the capital to see local ranks.
           </p>
         </details>
       </main>
