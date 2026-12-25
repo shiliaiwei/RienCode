@@ -6,19 +6,21 @@ import { catalog, tracks } from "./path";
 const premiumCourses = new Set<string>();
 
 export const trail = [
-  ...tracks.map(({ key, name, color, symbol }) => ({
+  ...tracks.map(({ key, name, color, summary, symbol }) => ({
     key,
     name,
     color,
+    summary,
     symbol,
     href: "/courses/" + key + "?part=all",
     topics: catalog(key).map((lesson) => lesson.title + " " + lesson.group),
     intro: false,
   })),
-  ...introductions.map(({ key, name, color, symbol, lessons }) => ({
+  ...introductions.map(({ key, name, color, summary, symbol, lessons }) => ({
     key,
     name,
     color,
+    summary,
     symbol,
     href: "/courses/" + key,
     topics: lessons.map((lesson) => lesson.title),

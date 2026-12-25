@@ -258,155 +258,6 @@
   margin-block: 0;
   padding: 0;
 }
-.trail-step {
-  --line: #ffffff1c;
-  --rail: 9%;
-  --light: radial-gradient(
-    ellipse 63% 85% at var(--x, 12%) var(--y, 0%),
-    #ffffff40,
-    transparent 78%
-  );
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 60px 12px 67px;
-  border-radius: 15px;
-  border: 1px solid transparent;
-  background:
-    linear-gradient(145deg, #191b1bf7, #080a0afb 67%) padding-box,
-    var(--light) border-box,
-    #292c2d border-box;
-  transition: transform 0.25s;
-}
-.trail-step::before,
-.trail-grid {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.trail-step::before {
-  background: var(--light);
-  opacity: 0.45;
-  transition: opacity 0.24s;
-}
-.trail-grid {
-  background:
-    linear-gradient(
-        90deg,
-        transparent var(--rail),
-        var(--line) var(--rail) calc(var(--rail) + 1px),
-        transparent 0
-      )
-      left / 100% 100%,
-    linear-gradient(
-      -90deg,
-      transparent var(--rail),
-      var(--line) var(--rail) calc(var(--rail) + 1px),
-      transparent 0
-    ),
-    linear-gradient(
-      transparent 31px,
-      var(--line) 31px 32px,
-      transparent 32px calc(100% - 45px),
-      var(--line) 0 calc(100% - 44px),
-      transparent 0
-    );
-}
-.trail-grid::after {
-  content: "";
-  position: absolute;
-  right: calc(var(--rail) - 2px);
-  top: 29px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 0 9px #fff;
-}
-.trail-tier {
-  position: absolute;
-  top: 18px;
-  left: calc(var(--rail) + 14px);
-  background: #102423;
-  border: 1px solid #35625c;
-  color: #a2f3e3;
-  padding: 2px 12px;
-  border-radius: 20px;
-  font-weight: 600;
-  font-size: 14px;
-}
-.trail-tier[data-tier="Premium"] {
-  background: #302619;
-  border-color: #805e31;
-  color: #ffda93;
-}
-.trail-logo {
-  width: clamp(66px, 6vw, 90px);
-  height: auto;
-  position: relative;
-  transition: transform 0.25s;
-}
-.trail-logo[src*="rust-"] {
-  filter: invert(1);
-}
-.trail-copy {
-  text-align: center;
-  position: relative;
-  margin-top: 14px;
-}
-.trail-name {
-  display: block;
-  font-size: clamp(25px, 2.2vw, 36px);
-  font-weight: 650;
-  letter-spacing: -0.04em;
-}
-.trail-count,
-.trail-go {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  font-size: 15px;
-}
-.trail-count {
-  color: #bac3c4;
-}
-.trail-go {
-  position: absolute;
-  bottom: 0;
-  height: 44px;
-  font-weight: 600;
-}
-.trail-progress {
-  position: absolute;
-  bottom: 44px;
-  left: 9%;
-  width: 82%;
-  height: 2px;
-}
-.trail-progress span {
-  display: block;
-  height: 100%;
-  background: var(--tone);
-}
-.trail-step:is(:hover, :focus-visible)::before {
-  opacity: 1;
-}
-.trail-step:is(:hover, :focus-visible) .trail-go {
-  color: var(--aqua);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .trail-step:is(:hover, :focus-visible) {
-    transform: translateY(-4px);
-  }
-  .trail-step:is(:hover, :focus-visible) .trail-logo {
-    transform: scale(1.09);
-  }
-}
 @media (max-width: 760px) {
   .trail-stops {
     grid-template-columns: 1fr;
@@ -414,5 +265,138 @@
   }
   .trail-waves {
     display: none;
+  }
+}
+.trail-step {
+  --pad: clamp(18px, 2vw, 30px);
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 var(--pad) var(--pad);
+  border: 1px solid #263a41;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #0c1c25, #080e15 55%);
+  overflow: hidden;
+}
+.trail-step::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    240px at var(--x, 20%) var(--y, 10%),
+    #00d5c81a,
+    transparent
+  );
+}
+.trail-art {
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin-inline: calc(-1 * var(--pad));
+  aspect-ratio: 2.05;
+  min-height: 140px;
+  background: radial-gradient(ellipse, #006fe825, transparent 70%);
+}
+.trail-ascii {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: #52e6e0;
+  font: 8px monospace;
+  white-space: pre;
+  opacity: 0.82;
+  mask-image: linear-gradient(transparent, #000 22% 76%, transparent);
+}
+.trail-logo {
+  position: relative;
+  width: clamp(65px, 6vw, 90px);
+  height: auto;
+  filter: drop-shadow(0 6px 12px #000b);
+}
+.trail-logo[src*="rust-"] {
+  filter: invert(1);
+}
+.trail-name {
+  font-size: clamp(26px, 2.1vw, 34px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.trail-summary {
+  margin: 10px 0 22px;
+  color: #b5c6cd;
+  font-size: 17px;
+  line-height: 1.45;
+  flex: 1;
+}
+.trail-count,
+.trail-go,
+.trail-price,
+.trail-price strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.trail-count {
+  font-size: 15px;
+  color: #afc0cb;
+}
+.trail-price {
+  margin: 12px 0 18px;
+  font-weight: 600;
+  justify-content: space-between;
+  border-top: 1px solid #23333d;
+  padding-top: 13px;
+}
+.trail-price strong {
+  font-size: 19px;
+  color: var(--aqua);
+  gap: 6px;
+}
+.trail-progress {
+  height: 3px;
+  background: #253742;
+  margin-bottom: 12px;
+}
+.trail-progress span {
+  display: block;
+  background: var(--tone);
+  height: 100%;
+}
+.trail-go {
+  background: #0065d4;
+  color: white;
+  justify-content: center;
+  font-weight: 650;
+  border-radius: 12px;
+  min-height: 46px;
+  border: 1px solid #2487ed;
+}
+.trail-step:is(:hover, :focus-visible) {
+  border-color: #00d5c8;
+}
+.trail-step:is(:hover, :focus-visible) .trail-go {
+  background: #006fe8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trail-step,
+  .trail-logo,
+  .trail-ascii,
+  .trail-go {
+    transition:
+      transform 0.25s,
+      border-color 0.25s,
+      background-color 0.25s;
+  }
+  .trail-step:is(:hover, :focus-visible) {
+    transform: translateY(-4px);
+  }
+  .trail-step:is(:hover, :focus-visible) .trail-logo {
+    transform: scale(1.08);
+  }
+  .trail-step:is(:hover, :focus-visible) .trail-ascii {
+    transform: scale(1.12) translateY(4px);
   }
 }
