@@ -6,7 +6,7 @@ import {
   BookmarkSimple,
   MagnifyingGlass,
 } from "@phosphor-icons/react";
-import { introductions } from "@/lib/intro-courses";
+
 import { tracks, catalog, address } from "@/lib/path";
 import { parts as topics, courseParts } from "@/lib/parts";
 import { courseLink, outline, type Summary } from "@/lib/course-view";
@@ -73,18 +73,6 @@ export default function CoursesClient({
       (match(m.track.name + " " + m.name) ||
         m.items.some((r) => match(r.name + " " + r.detail))),
   );
-  const intros =
-    tab === "Courses"
-      ? introductions.filter((t) =>
-          match(
-            t.name +
-              " " +
-              t.summary +
-              " " +
-              t.lessons.map((l) => l.title).join(" "),
-          ),
-        )
-      : [];
   const current =
     tracks.find((t) => outline(t.key).some((r) => !done.has(r.id))) ??
     tracks[0];
@@ -95,7 +83,8 @@ export default function CoursesClient({
         href={"/courses/" + current.key}
         action={done.size ? "Continue path" : "Begin path"}
       >
-        HTML, CSS and JavaScript, step by step.
+        Choose a language. Read each example, then put it to work in two
+        hands-on missions.
       </PathHero>
       <div className="path-controls">
         <div className="rc-segment" role="group" aria-label="Course views">
@@ -163,7 +152,7 @@ export default function CoursesClient({
                   </Link>
                 </PartCard>
                 <ol className="path-list">
-                  {list.map(({ items, name, number, id }) => {
+                  {list.map(({ items, name, number, id, summary }) => {
                     const first =
                       items.find(
                         (r) => q.trim() && match(r.name + " " + r.detail),
@@ -177,6 +166,7 @@ export default function CoursesClient({
                           <PartIcon track={track} number={number} />
                           <span>
                             <strong>{name}</strong>
+                            <small>{summary}</small>
                             <small>
                               Part {pad(number)} ·{" "}
                               {complete ? complete + "/" : ""}
@@ -210,26 +200,7 @@ export default function CoursesClient({
               </div>
             );
           })}
-          {intros.map((t) => (
-            <Link
-              key={t.key}
-              className="intro-index"
-              href={"/courses/" + t.key}
-            >
-              <img
-                width={68}
-                height={68}
-                alt=""
-                src={"/course-map/" + t.symbol + ".webp"}
-              />
-              <span>
-                <strong>{t.name}</strong> {t.lessons.length} introductory
-                lessons
-              </span>
-              <ArrowRight size={20} />
-            </Link>
-          ))}
-          {!shown.length && !intros.length && (
+          {!shown.length && (
             <div className="rc-empty" role="status">
               {q
                 ? "No parts match your search."

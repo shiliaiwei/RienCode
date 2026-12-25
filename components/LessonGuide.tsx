@@ -1,8 +1,8 @@
-import { Code } from "@phosphor-icons/react/dist/ssr";
+import LiveExample from "./LiveExample";
 import type { Track, Drill } from "@/lib/path";
 import { walkthrough } from "@/lib/walkthrough";
 import { references } from "@/lib/references";
-import { filenames } from "@/lib/workspace";
+
 import { mission } from "@/lib/missions";
 
 export type LessonProps = { track: Track; drill: Drill; index: number };
@@ -133,20 +133,11 @@ export function Example({ track, drill, index }: LessonProps) {
   const serif = css && example.includes("font-family:");
   return (
     <section className="rc-example">
-      <div className="rc-file">
-        <Code size={19} />
-        {filenames[track.key]}
-        <span>Example</span>
-      </div>
-      <pre>
-        <code>
-          {sample.split("\n").map((line, n) => (
-            <span className="theory-line" key={n}>
-              {line}
-            </span>
-          ))}
-        </code>
-      </pre>
+      <LiveExample
+        key={track.key + index}
+        language={track.key}
+        sample={sample}
+      />
       {serif && (
         <div className="rc-specimen">
           <div>
@@ -156,18 +147,6 @@ export function Example({ track, drill, index }: LessonProps) {
             Serif<span>Along the river</span>
           </div>
         </div>
-      )}
-      {track.key === "html" && (
-        <details>
-          <summary>HTML document structure</summary>
-          <pre>
-            <code>
-              {
-                '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>RienCode</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>My page</h1>\n  <script src="main.js"></script>\n</body>\n</html>'
-              }
-            </code>
-          </pre>
-        </details>
       )}
     </section>
   );

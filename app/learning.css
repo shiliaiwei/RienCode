@@ -534,3 +534,14 @@ button:disabled {
     font-size: 23px;
   }
 }
+
+.rc-file button{margin-left:auto;color:#9bdcff;font-weight:600;cursor:pointer;border:0;background:transparent;padding:4px;display:flex;align-items:center;gap:7px}
+.rc-example .live-code{font:700 16px/1.85 "JetBrains Mono",ui-monospace,monospace;counter-reset:line;padding:24px 20px}
+.live-code .theory-line{color:#dce6f4;min-height:1.85em;padding-left:2.3em}
+.live-code :is(.tok-tagName,.tok-keyword,.tok-operator){color:#ff94aa}
+.live-code :is(.tok-attributeName,.tok-propertyName,.tok-variableName){color:#85ccff}
+.live-code :is(.tok-string,.tok-attributeValue,.tok-literal){color:#a5edb6}
+.live-code :is(.tok-number,.tok-unit,.tok-bool,.tok-atom){color:#ffc783}
+.live-code :is(.tok-className,.tok-typeName,.tok-labelName,.tok-definition){color:#d6aeff}
+
+@media(max-width:800px){.rc-example .live-code{font-size:14px;padding:18px 12px}}

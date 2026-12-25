@@ -1,6 +1,7 @@
+import { FloatingHeader } from "./HomeMotion";
 import Link from "@/components/LearningLink";
-import { CaretRight, UserCircle } from "@phosphor-icons/react/dist/ssr";
-import type { CSSProperties, ReactNode } from "react";
+import { User, UserCircle } from "@phosphor-icons/react/dist/ssr";
+import type { CSSProperties } from "react";
 import { tracks, type Track } from "@/lib/path";
 export function Brand() {
   return (
@@ -47,28 +48,37 @@ export function TrackLogo({
 export function CourseHeader({
   track,
   profile,
-  children,
   returnTo,
 }: {
   track?: Track;
   returnTo?: string;
   profile?: { image?: string | null };
-  children?: ReactNode;
 }) {
   return (
-    <header className="path-header">
-      <Brand />
-      <nav aria-label="Breadcrumb">
-        <Link href="/courses" aria-current={!track ? "page" : undefined}>
-          Courses
-        </Link>
-        {track && (
-          <>
-            <CaretRight size={14} />
-            {children ?? <strong>{track.name}</strong>}
-          </>
-        )}
-      </nav>
+    <>
+      <FloatingHeader>
+        <Brand />
+        <nav aria-label="Main">
+          <Link href="/courses">Courses</Link>
+          <Link href="/leaderboard">Leaderboard</Link>
+          {profile ? (
+            <Avatar photo={profile.image} />
+          ) : (
+            <Link
+              aria-label="Sign in"
+              className="path-login"
+              href={
+                "/login?callbackUrl=" +
+                encodeURIComponent(
+                  returnTo ?? (track ? "/courses/" + track.key : "/courses"),
+                )
+              }
+            >
+              <User size={21} />
+            </Link>
+          )}
+        </nav>
+      </FloatingHeader>
       <nav className="path-switch" aria-label="Switch course">
         {tracks.map((t) => (
           <Link
@@ -77,27 +87,17 @@ export function CourseHeader({
             aria-current={t.key === track?.key ? "page" : undefined}
             aria-label={t.name}
           >
-            <TrackLogo track={t} size={18} />
+            <img
+              src={`/logos/${t.symbol}-original.svg`}
+              alt=""
+              width={19}
+              height={19}
+            />
             <span>{t.name}</span>
           </Link>
         ))}
       </nav>
-      {profile ? (
-        <Avatar photo={profile.image} />
-      ) : (
-        <Link
-          className="path-login"
-          href={
-            "/login?callbackUrl=" +
-            encodeURIComponent(
-              returnTo ?? (track ? "/courses/" + track.key : "/courses"),
-            )
-          }
-        >
-          Sign in
-        </Link>
-      )}
-    </header>
+    </>
   );
 }
 export function ProgressLine({
