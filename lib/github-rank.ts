@@ -30,9 +30,12 @@ async function githubJson(url: string) {
   return response.json() as Promise<Record<string, unknown>>;
 }
 
-export async function readGithubDevs(region: string): Promise<GithubBoard> {
-  const place = region || "Cambodia";
-  const query = `location:"${place}" type:user`;
+export async function readGithubDevs(
+  region: string,
+  global = false,
+): Promise<GithubBoard> {
+  const place = global ? "Global" : region || "Cambodia";
+  const query = global ? "type:user followers:>0" : `location:"${place}" type:user`;
   const search = await githubJson(
     "https://api.github.com/search/users?" +
       new URLSearchParams({

@@ -3,11 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Crown,
-  GithubLogo,
   MapPin,
   Trophy,
   UsersThree,
 } from "@phosphor-icons/react/dist/ssr";
+import { MarkGithubIcon } from "@primer/octicons-react";
 import { auth } from "@/auth";
 import LiveRefresh from "@/components/LiveRefresh";
 import LeaderboardBackdrop from "@/components/LeaderboardBackdrop";
@@ -27,16 +27,17 @@ import "./standings.css";
 export const metadata: Metadata = {
   title: "Leaderboard | RienCode",
   description:
-    "RienCode learner rankings and Top Dev GitHub developers in Cambodia, ranked by followers.",
+    "RienCode learner rankings, Top Dev GitHub developers in Cambodia, and global Top rank GitHub developers, ranked by followers.",
 };
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const views = [
-  ["top", "Top", Trophy],
+  ["top", "RienCode", Trophy],
   ["region", "Region", MapPin],
   ["league", "League", UsersThree],
-  ["github", "Top Dev", GithubLogo],
+  ["github", "Top Dev", null],
+  ["global", "Top rank", null],
 ] as const;
 const format = (value: number) => value.toLocaleString("en-US");
 const destination = (item: Standing) =>
@@ -112,23 +113,26 @@ export default async function Page({
 }) {
   const filters = rankingFilters(await searchParams);
   const { view, city, range } = filters;
+  const isGithub = view === "github" || view === "global";
   const [board, github, session] = await Promise.all([
-    view === "github"
+    isGithub
       ? Promise.resolve(null)
       : readRankings(filters).catch(() => null),
-    view === "github"
-      ? readGithubDevs(city).catch(() => null)
+    isGithub
+      ? readGithubDevs("", view === "global").catch(() => null)
       : Promise.resolve(null),
     auth().catch(() => null),
   ]);
   const all = board?.rows ?? [];
   const visible = all.filter((row) => inBand(row.rank, range));
-  const devs = (github?.rows ?? []).filter((row) => inBand(row.rank, range));
+  const devs = github?.rows ?? [];
   const title =
-    view === "github"
-      ? "Top Dev · " + (city || "Cambodia")
+    view === "global"
+      ? "Top rank · Global"
+      : view === "github"
+        ? "Top Dev · Cambodia"
       : view === "top"
-        ? "Top learners"
+        ? "RienCode rank"
         : view === "league"
           ? "Cambodia league"
           : city || "Regions";
@@ -169,38 +173,44 @@ export default async function Page({
               aria-current={view === key ? "page" : undefined}
               scroll={false}
             >
-              <Icon size={22} weight={view === key ? "fill" : "regular"} />
+              {Icon ? (
+                <Icon size={22} weight={view === key ? "fill" : "regular"} />
+              ) : (
+                <MarkGithubIcon size={30} aria-hidden="true" />
+              )}
               {label}
             </Link>
           ))}
         </nav>
-        {(view === "region" || view === "github") && (
-          <LeaderboardFilter
-            city={city}
-            counts={board?.counts ?? {}}
-            view={view}
-          />
+        {view === "region" && (
+          <LeaderboardFilter city={city} counts={board?.counts ?? {}} />
         )}
         <dl className="stand-totals">
           <div>
-            <dt>{view === "github" ? "GitHub users" : "Total users"}</dt>
-            <dd>{view === "github" ? (github ? format(github.total) : "—") : board ? format(board.users) : "—"}</dd>
+            <dt>{isGithub ? "GitHub users" : "Total users"}</dt>
+            <dd>{isGithub ? (github ? format(github.total) : "—") : board ? format(board.users) : "—"}</dd>
           </div>
           <div>
-            <dt>{view === "github" ? "Shown" : "Total score"}</dt>
-            <dd>{view === "github" ? (github ? format(github.rows.length) : "—") : board ? format(board.total) : "—"}</dd>
+            <dt>{isGithub ? "Shown" : "Total score"}</dt>
+            <dd>{isGithub ? (github ? format(github.rows.length) : "—") : board ? format(board.total) : "—"}</dd>
           </div>
           <div>
-            <dt>{view === "github" ? "Top followers" : "Top score"}</dt>
-            <dd>{view === "github" ? (github ? format(bestFollowers) : "—") : board ? format(best) : "—"}</dd>
+            <dt>{isGithub ? "Top followers" : "Top score"}</dt>
+            <dd>{isGithub ? (github ? format(bestFollowers) : "—") : board ? format(best) : "—"}</dd>
           </div>
         </dl>
-        {view !== "github" && (range === "all" || range === "1-10") && (
+        {!isGithub && (range === "all" || range === "1-10") && (
           <Podium rows={all} />
         )}
         <section className="stand-table" aria-labelledby="stand-heading">
           <header className="stand-title">
-            <h2 id="stand-heading">{title}</h2>
+            <h2 id="stand-heading" className="stand-heading">
+              {isGithub && (
+                <MarkGithubIcon size={30} aria-label="GitHub" />
+              )}
+              {title}
+            </h2>
+            {!isGithub && (
             <nav className="rank-range" aria-label="Rank range">
               {bands.map((band) => (
                 <Link
@@ -213,8 +223,9 @@ export default async function Page({
                 </Link>
               ))}
             </nav>
+            )}
           </header>
-          {view === "github" ? (
+          {isGithub ? (
             !github ? (
               <p role="status">GitHub rankings unavailable.</p>
             ) : !devs.length ? (
@@ -331,12 +342,12 @@ export default async function Page({
             rank.
           </p>
           <p>
-            Top Dev uses the public GitHub API, ranked by followers, filtered
-            by the location developers set on GitHub. Choose All Cambodia or a
-            province or the capital.
+            Top Dev uses the public GitHub API. Cambodia developers, ranked
+            by followers. Top rank is global GitHub developers, ranked by
+            followers.
           </p>
           <p>
-            Top includes public learners who share their scores. League includes
+            RienCode includes public learners who share their scores. League includes
             Cambodia league members. Region adds up the scores of members who
             share their region. Choose a province or the capital to see local ranks.
           </p>

@@ -387,10 +387,15 @@
 .stand-backdrop i:nth-child(3){background-image:radial-gradient(circle,rgba(188,255,86,.75) 1px,transparent 1.6px),radial-gradient(circle,rgba(84,239,223,.8) 1px,transparent 1.5px);background-size:173px 149px,211px 181px;background-position:20px 30px,90px 70px;opacity:.34;transform:translate3d(calc(var(--mx)*22px),calc(var(--my)*16px),0);animation:stand-glints 9s linear infinite alternate}
 @keyframes stand-glints{to{transform:translate3d(calc(var(--mx)*22px + 18px),calc(var(--my)*16px + 12px),0)}}
 .standings-page .public-top,.standings-page .standings{position:relative;z-index:1}
-.stand-views{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stand-views{grid-template-columns:repeat(5,minmax(0,1fr))}
 .stand-views [data-view="github"]{--tab-color:#bcff56}
+.stand-views [data-view="global"]{--tab-color:#ffd166}
 @media(max-width:540px){.stand-views{grid-template-columns:repeat(2,minmax(0,1fr))}.stand-backdrop i:first-child{background-image:url('/strata-course-valley-mobile.webp')}}
 @media(prefers-reduced-motion:reduce){.stand-backdrop i{animation:none;transform:none}}
 
 .standings .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .standings-page .public-brand img{width:64px;height:36px;object-fit:contain}
+
+/* Top Dev simple one: full GitHub logo, no filter controls. */
+.stand-heading{display:flex;align-items:center;gap:10px}
+.stand-views [data-view="github"] svg,.stand-views [data-view="global"] svg{flex:none}

@@ -1,3 +1,15 @@
+## 2026-12-25 Top rank global GitHub tab (user)
+- Leaderboard tab **Top rank**: global GitHub developers from public GitHub API, ranked by followers, full GitHub logo, no filter. App rank stays default.
+
+## 2026-12-25 menu below computer hero (user, supersedes above-hero position)
+- Homepage main menu one centered line below the computer hero: Courses, Rank, Profile avatar (Sign in guest). No top menu.
+
+## 2026-12-25 app rank default (user)
+- Leaderboard default show is our RienCode app rank (`/leaderboard`, Top learners from real DB). Top Dev GitHub is a separate tab only, never the default. Local screenshot PC first, push on command.
+
+## 2026-12-25 Top Dev simple one (user, supersedes many filters)
+- Leaderboard Top Dev: keep simple one list only, full GitHub logo, no filter controls. Cambodia developers from public GitHub API, ranked by followers, cached 6 hours. Local screenshot PC first, push on command.
+
 ## 2026-12-25 centered menu + GitHub Top Dev (user)
 - Homepage main menu one centered line below headline, above computer hero: Courses, Rank, Profile avatar (Sign in guest). No top menu.
 - Leaderboard Top Dev tab: public GitHub API, ranked by followers, Cambodia region filter (All Cambodia/province/capital from GitHub location), cached server data. Preview black LiDAR horizon background style only, interactive pointer parallax, entire leaderboard. Local screenshot PC + PageSpeed first, push on command.

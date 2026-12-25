@@ -21,6 +21,12 @@ const saved = readPrivacy({ isPublic: true, showInRankings: true });
 assert.deepEqual(privacyChanges(saved, { ...saved, dashboardProgress: true }), {
   dashboardProgress: true,
 });
+assert.deepEqual(rankingFilters({}), {
+  view: "top",
+  city: "",
+  range: "all",
+});
+assert.equal(rankingLink("top"), "/leaderboard");
 assert.deepEqual(rankingFilters({ city: "Kep" }), {
   view: "region",
   city: "Kep",
@@ -48,6 +54,12 @@ assert.equal(
   rankingLink("github", "Phnom Penh"),
   "/leaderboard?view=github&city=Phnom+Penh",
 );
+assert.deepEqual(rankingFilters({ view: "global" }), {
+  view: "global",
+  city: "",
+  range: "all",
+});
+assert.equal(rankingLink("global"), "/leaderboard?view=global");
 assert.equal(inBand(10, "1-10"), true);
 assert.equal(inBand(11, "1-10"), false);
 assert.equal(inBand(null, "1-10"), false);
