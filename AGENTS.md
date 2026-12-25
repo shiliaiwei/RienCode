@@ -1,3 +1,6 @@
+## 2026-12-25 GitHub rank pagination (user)
+- Both GitHub ranks paginate: Top Dev Cambodia and Top rank global, **30 users per page**, Previous / Page / Next, more users with no app page cap (`?view=github&page=2`, `?view=global&page=2`). Ranks continue across pages (31, 61, ...). App rank stays default. GitHub Search API itself only serves its first 1000 matches, so Next stops at the last page GitHub can return. Local screenshot PC first, push on command.
+
 ## 2026-12-25 Top rank global GitHub tab (user)
 - Leaderboard tab **Top rank**: global GitHub developers from public GitHub API, ranked by followers, full GitHub logo, no filter. App rank stays default.
 

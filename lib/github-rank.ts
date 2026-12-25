@@ -8,7 +8,18 @@ export type GithubDev = {
   followers: number | null;
   repos: number | null;
 };
-export type GithubBoard = { total: number; rows: GithubDev[] };
+export type GithubBoard = {
+  total: number;
+  rows: GithubDev[];
+  page: number;
+  perPage: number;
+  hasNext: boolean;
+};
+// One page of GitHub users at a time, paginated without an app page cap.
+export const githubPerPage = 30;
+// GitHub Search only serves its first 1000 matches, so Next stops at the
+// last page GitHub can return instead of linking to a page that errors.
+const githubSearchLimit = 1000;
 
 const headers = {
   Accept: "application/vnd.github+json",
@@ -33,6 +44,7 @@ async function githubJson(url: string) {
 export async function readGithubDevs(
   region: string,
   global = false,
+  page = 1,
 ): Promise<GithubBoard> {
   const place = global ? "Global" : region || "Cambodia";
   const query = global ? "type:user followers:>0" : `location:"${place}" type:user`;
@@ -42,7 +54,8 @@ export async function readGithubDevs(
         q: query,
         sort: "followers",
         order: "desc",
-        per_page: "30",
+        per_page: String(githubPerPage),
+        page: String(page),
       }),
   );
   const items = Array.isArray(search.items) ? search.items : [];
@@ -74,14 +87,24 @@ export async function readGithubDevs(
     }),
   );
   rows.sort((a, b) => (b.followers ?? -1) - (a.followers ?? -1));
+  // Ranks continue across pages: page 2 starts at 31, page 3 at 61, and so
+  // on for as many pages as GitHub returns users for.
+  const offset = (page - 1) * githubPerPage;
   rows.forEach((row, index) => {
     row.rank =
       index && row.followers === rows[index - 1].followers
         ? rows[index - 1].rank
-        : index + 1;
+        : offset + index + 1;
   });
+  const total =
+    typeof search.total_count === "number" ? search.total_count : rows.length;
   return {
-    total: typeof search.total_count === "number" ? search.total_count : rows.length,
+    total,
     rows,
+    page,
+    perPage: githubPerPage,
+    hasNext:
+      rows.length > 0 &&
+      page * githubPerPage < Math.min(total, githubSearchLimit),
   };
 }

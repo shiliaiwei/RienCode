@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  CaretLeft,
+  CaretRight,
   Crown,
   MapPin,
   Trophy,
@@ -112,14 +114,14 @@ export default async function Page({
   searchParams: Promise<RankingParams>;
 }) {
   const filters = rankingFilters(await searchParams);
-  const { view, city, range } = filters;
+  const { view, city, range, page } = filters;
   const isGithub = view === "github" || view === "global";
   const [board, github, session] = await Promise.all([
     isGithub
       ? Promise.resolve(null)
       : readRankings(filters).catch(() => null),
     isGithub
-      ? readGithubDevs("", view === "global").catch(() => null)
+      ? readGithubDevs("", view === "global", page).catch(() => null)
       : Promise.resolve(null),
     auth().catch(() => null),
   ]);
@@ -138,6 +140,45 @@ export default async function Page({
           : city || "Regions";
   const best = all[0]?.score ?? 0;
   const bestFollowers = github?.rows[0]?.followers ?? 0;
+  const shownFrom = devs.length ? (page - 1) * (github?.perPage ?? 30) + 1 : 0;
+  const shownTo = shownFrom ? shownFrom + devs.length - 1 : 0;
+  // Both GitHub ranks paginate 30 users at a time with no app page cap:
+  // Next keeps loading more users while GitHub returns another page.
+  const pagination = isGithub && (github || page > 1) && (
+    <nav className="stand-pagination" aria-label="GitHub pages">
+      {page > 1 ? (
+        <Link
+          href={rankingLink(view, "", "all", page - 1)}
+          prefetch={false}
+          rel="prev"
+        >
+          <CaretLeft size={18} aria-hidden="true" />
+          Previous
+        </Link>
+      ) : (
+        <span aria-disabled="true">
+          <CaretLeft size={18} aria-hidden="true" />
+          Previous
+        </span>
+      )}
+      <strong aria-current="page">Page {format(page)}</strong>
+      {github?.hasNext ? (
+        <Link
+          href={rankingLink(view, "", "all", page + 1)}
+          prefetch={false}
+          rel="next"
+        >
+          Next
+          <CaretRight size={18} aria-hidden="true" />
+        </Link>
+      ) : (
+        <span aria-disabled="true">
+          Next
+          <CaretRight size={18} aria-hidden="true" />
+        </span>
+      )}
+    </nav>
+  );
   return (
     <div className="public-profile standings-page">
       <LeaderboardBackdrop />
@@ -192,11 +233,19 @@ export default async function Page({
           </div>
           <div>
             <dt>{isGithub ? "Shown" : "Total score"}</dt>
-            <dd>{isGithub ? (github ? format(github.rows.length) : "—") : board ? format(board.total) : "—"}</dd>
+            <dd>
+              {isGithub
+                ? shownFrom
+                  ? format(shownFrom) + "–" + format(shownTo)
+                  : "—"
+                : board
+                  ? format(board.total)
+                  : "—"}
+            </dd>
           </div>
           <div>
-            <dt>{isGithub ? "Top followers" : "Top score"}</dt>
-            <dd>{isGithub ? (github ? format(bestFollowers) : "—") : board ? format(best) : "—"}</dd>
+            <dt>{isGithub ? "Page" : "Top score"}</dt>
+            <dd>{isGithub ? format(page) : board ? format(best) : "—"}</dd>
           </div>
         </dl>
         {!isGithub && (range === "all" || range === "1-10") && (
@@ -333,6 +382,7 @@ export default async function Page({
               </ol>
             </>
           )}
+          {pagination}
         </section>
         <details className="stand-rules">
           <summary>How rankings work</summary>
@@ -344,7 +394,8 @@ export default async function Page({
           <p>
             Top Dev uses the public GitHub API. Cambodia developers, ranked
             by followers. Top rank is global GitHub developers, ranked by
-            followers.
+            followers. Both show 30 users per page. Use Previous and Next
+            for more users.
           </p>
           <p>
             RienCode includes public learners who share their scores. League includes

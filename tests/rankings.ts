@@ -5,6 +5,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { displayName, validUsername } from "../lib/identity";
 import { privacyChanges, readPrivacy } from "../lib/privacy";
 import { standingsQuery } from "../lib/ranking-query";
+import { readGithubDevs } from "../lib/github-rank";
 import {
   inBand,
   rankingFilters,
@@ -25,12 +26,14 @@ assert.deepEqual(rankingFilters({}), {
   view: "top",
   city: "",
   range: "all",
+  page: 1,
 });
 assert.equal(rankingLink("top"), "/leaderboard");
 assert.deepEqual(rankingFilters({ city: "Kep" }), {
   view: "region",
   city: "Kep",
   range: "all",
+  page: 1,
 });
 assert.deepEqual(
   rankingFilters({ view: "league", city: "Kep", range: ["11-50"] }),
@@ -38,6 +41,7 @@ assert.deepEqual(
     view: "league",
     city: "",
     range: "all",
+    page: 1,
   },
 );
 assert.equal(rankingFilters({ view: "region", city: "unknown" }).city, "");
@@ -49,6 +53,7 @@ assert.deepEqual(rankingFilters({ view: "github", city: "Siem Reap" }), {
   view: "github",
   city: "Siem Reap",
   range: "all",
+  page: 1,
 });
 assert.equal(
   rankingLink("github", "Phnom Penh"),
@@ -58,8 +63,25 @@ assert.deepEqual(rankingFilters({ view: "global" }), {
   view: "global",
   city: "",
   range: "all",
+  page: 1,
 });
 assert.equal(rankingLink("global"), "/leaderboard?view=global");
+// GitHub ranks paginate 30 at a time, both Cambodia and global, no page cap.
+assert.equal(rankingFilters({ view: "github", page: "2" }).page, 2);
+assert.equal(rankingFilters({ view: "global", page: "99" }).page, 99);
+assert.equal(rankingFilters({ view: "global", page: "0" }).page, 1);
+assert.equal(rankingFilters({ view: "global", page: "-3" }).page, 1);
+assert.equal(rankingFilters({ view: "global", page: "next" }).page, 1);
+assert.equal(rankingFilters({ view: "top", page: "2" }).page, 1);
+assert.equal(
+  rankingLink("github", "", "all", 2),
+  "/leaderboard?view=github&page=2",
+);
+assert.equal(
+  rankingLink("global", "", "all", 3),
+  "/leaderboard?view=global&page=3",
+);
+assert.equal(rankingLink("global", "", "all", 1), "/leaderboard?view=global");
 assert.equal(inBand(10, "1-10"), true);
 assert.equal(inBand(11, "1-10"), false);
 assert.equal(inBand(null, "1-10"), false);
@@ -157,4 +179,47 @@ async function rankings() {
     await client.close();
   }
 }
-rankings().then(() => console.log("Ranking and privacy checks passed."));
+async function githubPages() {
+  const urls: string[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = String(input);
+    urls.push(url);
+    const body = url.includes("/search/users")
+      ? {
+          total_count: 4848,
+          items: Array.from({ length: 30 }, (_, i) => ({
+            login: "dev" + i,
+          })),
+        }
+      : {
+          name: "Dev",
+          avatar_url: "https://avatars.githubusercontent.com/u/1?v=4",
+          location: "Cambodia",
+          followers: 100 - Number(url.split("dev")[1]),
+          public_repos: 1,
+        };
+    return new Response(JSON.stringify(body), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const page2 = await readGithubDevs("", false, 2);
+    assert.equal(page2.perPage, 30);
+    assert.equal(page2.rows.length, 30);
+    assert.equal(page2.rows[0].rank, 31);
+    assert.equal(page2.rows[29].rank, 60);
+    assert.equal(page2.hasNext, true);
+    assert.ok(urls[0].includes("per_page=30"));
+    assert.ok(urls[0].includes("page=2"));
+    const globalPage3 = await readGithubDevs("", true, 3);
+    assert.equal(globalPage3.rows[0].rank, 61);
+    assert.equal(globalPage3.hasNext, true);
+    // GitHub Search serves only its first 1000 matches: page 34 is last.
+    const last = await readGithubDevs("", false, 34);
+    assert.equal(last.hasNext, false);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+githubPages()
+  .then(rankings)
+  .then(() => console.log("Ranking and privacy checks passed."));

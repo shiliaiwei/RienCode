@@ -399,3 +399,10 @@
 /* Top Dev simple one: full GitHub logo, no filter controls. */
 .stand-heading{display:flex;align-items:center;gap:10px}
 .stand-views [data-view="github"] svg,.stand-views [data-view="global"] svg{flex:none}
+
+/* GitHub rank pagination: 30 users per page, Previous and Next. */
+.stand-pagination{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px 0 20px}
+.stand-pagination a,.stand-pagination span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:650;background:#081720f7;transition:border-color 200ms,color 200ms}
+.stand-pagination a:hover{border-color:var(--aqua);color:var(--aqua)}
+.stand-pagination span{opacity:.42}
+.stand-pagination strong{border:1px solid #00d5c8;border-radius:10px;padding:9px 14px;font-size:14px;background:#006fe8;color:#fff}
