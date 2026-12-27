@@ -118,7 +118,11 @@ export default function KumoShell({
       <div className="rc-shell">
         <Sidebar className="rc-sidebar">
           <SidebarHeader>
-            <Brand />
+            {path === "/profile" ? (
+              <a href="/" className="rc-brand" aria-label="Home">
+                <House size={24} /> Home
+              </a>
+            ) : <Brand />}
           </SidebarHeader>
           <SidebarContent>
             <SidebarMenu>
@@ -141,7 +145,7 @@ export default function KumoShell({
                 ))}
             </SidebarMenu>
           </SidebarContent>
-          {user?.level && (
+          {path !== "/profile" && user?.level && (
             <SidebarFooter>
               <div className="rc-side-user">
                 <MemberIdentity
@@ -182,7 +186,7 @@ export default function KumoShell({
             {user && (
               <>
                 <SettingsDialog direct={path === "/settings"} />
-                <Avatar photo={user.image} />
+                <Avatar photo={user.image} profile={path === "/profile"} />
               </>
             )}
           </header>

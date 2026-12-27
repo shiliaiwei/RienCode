@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { duration } from "@/lib/activity";
-import { levelTier } from "@/lib/league";
 import {
   bounds,
   clock,
@@ -134,7 +133,6 @@ type Props = Pick<
   | "history"
   | "lessonsDone"
   | "activity"
-  | "level"
   | "siteSeconds"
 >;
 export default function ProfileActivity({ data }: { data: Props }) {
@@ -148,52 +146,8 @@ export default function ProfileActivity({ data }: { data: Props }) {
         xp: data.xp,
       };
   const seconds = data.history.reduce((s, h) => s + h.seconds, 0);
-  const pct = data.xp % 100;
   return (
     <div className="pu-metrics">
-      <section className="pu-level">
-        <h3>Level {data.level}</h3>
-        <div className="pu-ring">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle
-              cx="60"
-              cy="60"
-              r="57"
-              fill="none"
-              stroke="#477779"
-              strokeDasharray="1 5"
-            />
-            <circle
-              cx="60"
-              cy="60"
-              r="50"
-              fill="none"
-              stroke="#183238"
-              strokeWidth="6"
-            />
-            <circle
-              cx="60"
-              cy="60"
-              r="50"
-              fill="none"
-              stroke="#65f4e5"
-              strokeWidth="6"
-              pathLength="100"
-              strokeDasharray={pct + " 100"}
-              strokeLinecap="round"
-              transform="rotate(-90 60 60)"
-            />
-          </svg>
-          <strong>
-            {data.xp.toLocaleString("en-US")}
-            <small>XP</small>
-          </strong>
-        </div>
-        <b>{levelTier(data.level).name}</b>
-        <small>
-          {100 - pct} XP to level {data.level + 1}
-        </small>
-      </section>
       <section className="pu-stats">
         <div className="pu-choice">
           {[false, true].map((w) => (

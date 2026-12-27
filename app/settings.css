@@ -129,12 +129,11 @@
   padding-bottom: 16px;
   border-bottom: 1px solid var(--rc-line);
 }
-.pref-identity > img {
+.pref-identity > .profile-frame {
   width: 72px;
   height: 72px;
-  object-fit: cover;
+  display: block;
   border-radius: 50%;
-  background: #000;
 }
 .pref-identity > div {
   margin-right: auto;
@@ -210,7 +209,6 @@
 .pref-avatars button {
   position: relative;
   aspect-ratio: 1;
-  background: black;
   padding: 3px;
   border-radius: 14px;
   border: 2px solid var(--rc-line);
@@ -378,7 +376,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
-  .pref-identity > img {
+  .pref-identity > .profile-frame {
     width: 50px;
     height: 50px;
   }

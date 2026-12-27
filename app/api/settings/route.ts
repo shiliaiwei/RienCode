@@ -8,6 +8,7 @@ import { assertSameOrigin, readJsonBody } from "@/lib/security";
 import { displayName } from "@/lib/identity";
 import { defaultUsername } from "@/lib/usernames";
 import { readPrivacy } from "@/lib/privacy";
+import { profileColor } from "@/lib/profile-color";
 import { defaults, profileFields } from "@/lib/settings";
 import { planUpdate } from "@/lib/settings-update";
 import { sessionCookie } from "@/lib/auth-session";
@@ -81,7 +82,10 @@ async function handleGET(req: Request) {
       leagueAlias: me.leagueAlias ?? "",
       leagueCity: me.leagueCity ?? "",
       leagueSchool: me.leagueSchool ?? "",
-      preferences: me.preferences ?? defaults,
+      preferences: {
+        ...(me.preferences ?? defaults),
+        profileColor: profileColor(me.preferences?.profileColor),
+      },
       hasPreferences: !!me.preferences,
       usage: me.settingsUsage,
       revision: me.settingsRevision,

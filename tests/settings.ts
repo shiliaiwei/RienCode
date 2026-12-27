@@ -7,6 +7,8 @@ import { eq } from "drizzle-orm";
 import { users } from "../lib/db/schema";
 import { universities, choices, validTags } from "../lib/profile-options";
 import { provinces } from "../lib/league";
+import { brandBlue, profileColor } from "../lib/profile-color";
+import { publicProfileFields } from "../lib/profile-query";
 import { planUpdate } from "../lib/settings-update";
 import {
   avatars,
@@ -67,6 +69,69 @@ async function test() {
         username: "dev",
       })
       .returning();
+    assert.equal(profileColor(me.preferences?.profileColor), brandBlue);
+    const masks = readFileSync("components/profile-avatars.css", "utf8");
+    for (const { src } of avatars) {
+      assert.ok(masks.includes(`img[src="${src}"]`), src);
+    }
+    const colorChange = planUpdate(
+      me,
+      {
+        preferences: { ...defaults, profileColor: "#00D5C8" },
+      },
+      now,
+    )?.patch;
+    assert.equal(colorChange?.preferences?.profileColor, "#00d5c8");
+    assert.equal(colorChange?.isPublic, undefined);
+    assert.equal(colorChange?.settingsUsage.preferences?.used, 1);
+    const [colored] = await client
+      .update(users)
+      .set(colorChange!)
+      .where(eq(users.id, me.id))
+      .returning();
+    assert.equal(colored.preferences?.profileColor, "#00d5c8");
+    assert.equal(colored.isPublic, false);
+    await db.exec(`INSERT INTO daily_practice (id, "userId", day, completed)
+      VALUES ('practice', 'owner', (now() AT TIME ZONE 'Asia/Phnom_Penh')::date::text, true)`);
+    const [card] = await client.select(publicProfileFields).from(users);
+    assert.equal(card.profileColor, "#00d5c8");
+    assert.equal(card.streak, 1);
+    assert.equal("preferences" in card, false);
+    assert.equal("email" in card, false);
+    assert.equal("leagueSchool" in card, false);
+    // A preferences edit from an older client must not reset the profile.
+    const otherEdit = planUpdate(
+      colored,
+      {
+        preferences: { ...defaults, profileColor: undefined, sound: false },
+      },
+      now,
+    )?.patch;
+    assert.equal(otherEdit?.preferences?.profileColor, "#00d5c8");
+    for (const value of [
+      false,
+      null,
+      ["#006fe8"],
+      "#xyzxyz",
+      "#94ac31",
+      "#000000",
+      "#123",
+      "#123456ff",
+      "red",
+      "#123456;display:none",
+    ]) {
+      assert.equal(profileColor(value), brandBlue);
+      assert.equal(
+        planUpdate(
+          me,
+          {
+            preferences: { ...defaults, profileColor: value },
+          },
+          now,
+        ),
+        null,
+      );
+    }
     for (const theoryTheme of theoryThemes) {
       const result = planUpdate(
         me,

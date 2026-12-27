@@ -1,4 +1,5 @@
 import { validUsername } from "./identity";
+import { isProfileColor, profileColor } from "./profile-color";
 import { provinces } from "./league";
 import { validTags, validSchool } from "./profile-options";
 import { privacyKeys } from "./privacy";
@@ -70,9 +71,19 @@ export function planUpdate(
   if (Object.hasOwn(body, "preferences")) {
     const p = body.preferences;
     if (!p || typeof p !== "object" || Array.isArray(p)) return null;
-    if (Object.keys(p).some(key => !["mode","goal","sound","notify","lang","theoryTheme"].includes(key))) return null;
-    const { mode, goal, sound, notify, lang, theoryTheme = me.preferences?.theoryTheme ?? "Brand" } = p as Record<string, unknown>;
+    if (Object.keys(p).some((key) => !Object.hasOwn(defaults, key)))
+      return null;
+    const {
+      mode,
+      goal,
+      sound,
+      notify,
+      lang,
+      theoryTheme = me.preferences?.theoryTheme ?? "Brand",
+      profileColor: color = profileColor(me.preferences?.profileColor),
+    } = p as Record<string, unknown>;
     if (
+      !isProfileColor(color) ||
       !isTheoryTheme(theoryTheme) ||
       (mode !== "light" && mode !== "dark") ||
       (lang !== "en" && lang !== "kh") ||
@@ -82,7 +93,15 @@ export function planUpdate(
       typeof notify !== "boolean"
     )
       return null;
-    const prefs = { theoryTheme, mode, goal, sound, notify, lang } as const;
+    const prefs = {
+      profileColor: profileColor(color),
+      theoryTheme,
+      mode,
+      goal,
+      sound,
+      notify,
+      lang,
+    } as const;
     if (
       !me.preferences ||
       Object.keys(defaults).some(
@@ -117,7 +136,10 @@ export function planUpdate(
       typeof s === "string"
         ? s.normalize("NFC").trim().replace(/\s+/gu, " ")
         : null;
-    if (Object.keys(p).some(key => !["alias","city","school"].includes(key))) return null;
+    if (
+      Object.keys(p).some((key) => !["alias", "city", "school"].includes(key))
+    )
+      return null;
     const { alias, city, school } = p as Record<string, unknown>;
     const a = clean(alias),
       c = clean(city),

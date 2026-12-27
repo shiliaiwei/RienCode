@@ -1,12 +1,12 @@
 "use client";
 import Link from "@/components/LearningLink";
 import { profileFields as fields } from "@/lib/settings";
-import { useEffect, useState, type CSSProperties } from "react";
-import { ArrowRight, BookmarkSimple, MapPin } from "@phosphor-icons/react";
-import MemberIdentity from "./MemberIdentity";
+import { useEffect, useState } from "react";
+import { ArrowRight, BookmarkSimple } from "@phosphor-icons/react";
+import ProfileCard, { profileStyle } from "./ProfileCard";
+import SettingsDialog from "./SettingsDialog";
 import TrackProgress from "./TrackProgress";
 import { TrackLogo } from "./LearningUI";
-import { levelTier } from "@/lib/league";
 import ProfileUnlocks from "./ProfileUnlocks";
 import ProfileActivity from "./ProfileActivity";
 import type { Collection } from "@/lib/collection";
@@ -14,6 +14,7 @@ import { address, lessonIndex, tracks } from "@/lib/path";
 import { lessonName } from "@/lib/course-view";
 export type ProfileData = {
   isPublic: boolean;
+  profileColor?: string;
   owner: string;
   siteSeconds: number;
   name: string;
@@ -64,36 +65,23 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
       localStorage.setItem(storage, JSON.stringify(list));
     } catch {}
   }
-  const current = levelTier(data.level);
   return (
-    <div className="rc-account">
-      <header className="rc-profile rc-panel">
-        <div
-          className="rc-profile-pic"
-          style={{ "--tier": current.color } as CSSProperties}
-        >
-          {data.image ? (
-            <img src={data.image} alt="" referrerPolicy="no-referrer" />
-          ) : (
-            (data.name || data.username).slice(0, 1).toUpperCase()
-          )}
-        </div>
-        <div className="rc-identity">
-          <MemberIdentity
-            name={data.name}
-            username={data.username}
-            level={data.level}
-            profile
-            linked={isPublic}
-          />
-          {data.location && (
-            <span className="rc-row">
-              <MapPin size={15} />
-              {data.location}
-            </span>
-          )}
-        </div>
-      </header>
+    <div
+      className="rc-account member-page"
+      style={profileStyle(data.profileColor)}
+    >
+      <ProfileCard
+        name={data.name}
+        username={data.username}
+        image={data.image}
+        location={data.location}
+        isPublic={isPublic}
+        level={data.level}
+        xp={data.xp}
+        streak={data.streak}
+        lessonsDone={data.lessonsDone}
+        controls={<SettingsDialog colorShortcut />}
+      />
       <div className="rc-titlebar">
         <div className="rc-segment" aria-label="Profile views" role="group">
           {tabs.map((t) => (

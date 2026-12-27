@@ -106,28 +106,12 @@ iframe {
 .public-top{max-width:960px;margin:0 auto 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .public-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:22px}.public-brand img{height:44px;width:auto}
 .public-top nav{display:flex;gap:18px;font-weight:700}.public-top nav a{color:#F1F1F1;text-decoration:none}.public-top nav a:hover{color:#00D5C8}
-.public-card{max-width:960px;margin:auto;background:#212121;border:1px solid #303030;outline:1px solid #303030;outline-offset:3px;border-radius:20px;padding:32px}
-.public-owner{color:#AAAAAA;margin:0 0 20px}.public-owner a{color:#3EA6FF}
-.public-head{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.public-avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;background:#272727}
-.public-initial{display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900}
-.public-head h1{font-size:34px;line-height:1.15;margin:0}.public-state{display:flex;align-items:center;gap:8px;color:#F1F1F1;font-weight:700}.public-state img{width:30px;height:20px;border-radius:4px;object-fit:cover}
-.public-summary{font-size:17px;line-height:1.6;color:#E5E5E5;max-width:70ch}.public-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.public-tags span{background:#272727;border:1px solid #3F3F3F;border-radius:999px;padding:7px 12px;font-weight:700}
-/* LiDAR public profile + leaderboard */
+/* Leaderboard */
 .public-profile{--rc-ink:#eef6fa;--rc-mute:#a1b6bb;--rc-surface:#0c161f;--rc-line:#22343f;--rc-select:#0b3458;--rc-sub:#101e29;--rc-accent:#64d9dd;position:relative;isolation:isolate;background:#02070b url('/lidar-terrain.webp') center top/cover fixed no-repeat}
 .public-profile::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,7,11,.42),rgba(2,7,11,.88) 58%,#02070b),repeating-radial-gradient(circle at 78% 12%,transparent 0 34px,rgba(0,213,200,.07) 35px 36px,transparent 37px 68px)}
-.public-card,.public-profile section,.public-profile .bg-kumo-base{background:rgba(5,18,24,.88)!important;border-color:rgba(0,213,200,.35)!important;backdrop-filter:blur(10px)}
-.public-card{box-shadow:none;overflow-wrap:anywhere}
-.public-collection{margin-top:28px}
-.public-collection h2{font:600 28px var(--display);margin-bottom:18px}
+.public-profile section,.public-profile .bg-kumo-base{background:rgba(5,18,24,.88)!important;border-color:rgba(0,213,200,.35)!important;backdrop-filter:blur(10px)}
 @media(max-width:640px){
-  .public-card{padding:18px}
   .public-top nav{gap:12px;font-size:14px;flex-wrap:wrap}
-  .profile-stat{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){.public-profile{background-attachment:scroll}}
 .cambodia-flag{border-radius:4px;display:inline-block;flex:none;object-fit:cover}
-.profile-identity{display:grid;gap:6px;text-align:left}
-.profile-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
-.profile-stat{background:#272727;border:1px solid #3F3F3F;border-radius:16px;padding:16px;color:#fff;font-weight:700}
-.profile-stat b{display:block;font-size:24px}
-@media(max-width:640px){.profile-stats{grid-template-columns:repeat(2,1fr)}}

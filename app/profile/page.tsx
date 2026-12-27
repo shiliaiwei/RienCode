@@ -32,6 +32,7 @@ async function loadProfile(uid: string): Promise<ProfileData | null> {
 
   return {
     owner: uid,
+    profileColor: u.preferences?.profileColor,
     image: u.image ?? "",
     siteSeconds: time?.seconds ?? 0,
     ...progress,

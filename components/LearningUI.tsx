@@ -11,12 +11,18 @@ export function Brand() {
     </Link>
   );
 }
-export function Avatar({ photo }: { photo?: string | null }) {
+export function Avatar({
+  photo,
+  profile = false,
+}: {
+  photo?: string | null;
+  profile?: boolean;
+}) {
   return (
     <Link
       href="/profile"
       prefetch={false}
-      className="rc-avatar"
+      className={profile && photo ? "rc-avatar profile-frame" : "rc-avatar"}
       aria-label="Profile"
       title="Profile"
     >

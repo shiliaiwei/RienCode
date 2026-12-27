@@ -1,4 +1,4 @@
-import { streakQuery } from "@/lib/daily";
+import { publicProfileFields } from "@/lib/profile-query";
 import { provinceOf } from "@/lib/league";
 import Link from "next/link";
 import { cache } from "react";
@@ -10,29 +10,14 @@ import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { readPublicProgress } from "@/lib/collection-query";
 import CollectionItems from "@/components/AchievementSystem";
-import MemberIdentity from "@/components/MemberIdentity";
+import { LayerCard } from "@cloudflare/kumo";
+import ProfileCard, { profileStyle } from "@/components/ProfileCard";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 const getUser = cache(async (username: string) => {
   if (!db || !validUsername(username)) return null;
   const [u] = await db
-    .select({
-      id: users.id,
-      username: users.username,
-      name: users.name,
-      image: users.image,
-      isPublic: users.isPublic,
-      showCollection: users.showCollection,
-      showRegion: users.showRegion,
-      summary: users.summary,
-      leagueCity: users.leagueCity,
-      location: users.location,
-      skills: users.skills,
-      interests: users.interests,
-      level: users.level,
-      xp: users.xp,
-      streak: streakQuery(users.id),
-    })
+    .select(publicProfileFields)
     .from(users)
     .where(sql`lower(${users.username})=${username.toLowerCase()}`)
     .limit(1);
@@ -68,83 +53,57 @@ export default async function PublicProfile({
   if (!u.isPublic && !owner) notFound();
   const stats = await readPublicProgress(db, u).catch(() => null);
   const name = u.name || u.username || username;
-  const state = u.showRegion && provinceOf(u.leagueCity || u.location || "");
+  const region = u.showRegion
+    ? provinceOf(u.leagueCity || u.location || "")
+    : "";
+  const tags = Array.from(
+    new Set(
+      [u.skills, u.interests]
+        .join(",")
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean),
+    ),
+  ).slice(0, 12);
   return (
-    <main className="public-profile">
-      <header className="public-top">
-        <Link href="/" className="public-brand">
-          <img src="/logo-primary.png" alt="RienCode" />
-          <strong>RienCode</strong>
+    <main
+      className="member-page member-public"
+      style={profileStyle(u.profileColor)}
+    >
+      <nav className="member-nav" aria-label="Main">
+        <Link href="/">Home</Link>
+        <Link href="/courses">Courses</Link>
+        <Link href="/leaderboard">Leaderboard</Link>
+        <Link href={session?.user?.id ? "/profile" : "/login"}>
+          {session?.user?.id ? "Profile" : "Sign in"}
         </Link>
-        <nav>
-          <Link href="/courses">Courses</Link>
-          <Link href="/leaderboard">Leaderboard</Link>
-          <Link href={owner ? "/profile" : "/login"}>
-            {owner ? "Profile" : "Sign in"}
-          </Link>
-        </nav>
-      </header>
-      <section className="public-card">
-        <div className="public-head">
-          {u.image ? (
-            <img className="public-avatar" src={u.image} alt={name} />
-          ) : (
-            <span className="public-avatar public-initial">
-              {name.slice(0, 1).toUpperCase()}
-            </span>
-          )}
-          <div className="profile-identity">
-            <MemberIdentity
-              name={name}
-              username={u.username}
-              level={u.level}
-              profile
-            />
-            {state && (
-              <span className="public-state">
-                {u.leagueCity && (
-                  <img src="/flags/cambodia.svg" alt="Cambodia flag" />
-                )}
-                {state}
-              </span>
-            )}
-          </div>
-        </div>
-        {u.summary && <p className="public-summary">{u.summary}</p>}
-        <div className="profile-stats">
-          <div className="profile-stat xp">
-            <b>{u.xp.toLocaleString()}</b>Total XP
-          </div>
-          <div className="profile-stat level">
-            <b>Level {u.level}</b>Current level
-          </div>
-          <div className="profile-stat lessons">
-            <b>{stats?.lessonsDone ?? "—"}</b>Lessons complete
-          </div>
-          <div className="profile-stat streak">
-            <b>{u.streak}</b>Day streak
-          </div>
-        </div>
-        {(u.skills || u.interests) && (
-          <div className="public-tags">
-            {[u.skills, u.interests]
-              .filter(Boolean)
-              .join(",")
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean)
-              .slice(0, 12)
-              .map((s) => (
-                <span key={s}>{s}</span>
+      </nav>
+      <ProfileCard
+        name={name}
+        username={u.username || username}
+        image={u.image}
+        location={region}
+        isPublic={u.isPublic}
+        level={u.level}
+        xp={u.xp}
+        streak={u.streak}
+        lessonsDone={stats?.lessonsDone}
+      />
+      {(u.summary || tags.length > 0) && (
+        <LayerCard className="member-details kumo-double">
+          <h2>About</h2>
+          {u.summary && <p dir="auto">{u.summary}</p>}
+          {tags.length > 0 && (
+            <ul>
+              {tags.map((tag) => (
+                <li key={tag}>{tag}</li>
               ))}
-          </div>
-        )}
-      </section>
+            </ul>
+          )}
+        </LayerCard>
+      )}
       {stats?.collection && (
-        <section
-          className="public-card public-collection"
-          aria-labelledby="collection-title"
-        >
+        <section aria-labelledby="collection-title">
           <h2 id="collection-title">Collection</h2>
           <CollectionItems items={stats.collection} />
         </section>

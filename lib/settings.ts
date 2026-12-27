@@ -1,3 +1,4 @@
+import { brandBlue } from "./profile-color";
 import type { Privacy } from "./privacy";
 
 export const avatars = [
@@ -58,6 +59,7 @@ export function isTheoryTheme(value: unknown): value is TheoryTheme {
 }
 
 export type Preferences = {
+  profileColor?: string;
   theoryTheme?: TheoryTheme;
   mode: "dark" | "light";
   lang: "en" | "kh";
@@ -66,6 +68,7 @@ export type Preferences = {
   notify: boolean;
 };
 export const defaults: Preferences = {
+  profileColor: brandBlue,
   theoryTheme: "Brand",
   mode: "dark",
   lang: "en",

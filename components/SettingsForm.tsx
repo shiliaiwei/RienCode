@@ -16,6 +16,8 @@ import {
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Picker, Province } from "./ProfileSelectors";
+import ProfileColorPicker from "./ProfileColorPicker";
+import "./profile-avatars.css";
 import NewPassword from "./NewPassword";
 import { validTags } from "@/lib/profile-options";
 import {
@@ -134,7 +136,7 @@ function Toggle({
   );
 }
 
-export default function SettingsForm() {
+export default function SettingsForm({ colorShortcut = false }: { colorShortcut?: boolean }) {
   const [saved, setSaved] = useState<Settings>();
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -182,18 +184,21 @@ export default function SettingsForm() {
         <LoadingLine label="Loading settings…" />
       </div>
     );
-  return <Editor saved={saved} onSave={setSaved} />;
+  return <Editor colorShortcut={colorShortcut} saved={saved} onSave={setSaved} />;
 }
 
 function Editor({
+  colorShortcut,
   saved,
   onSave,
 }: {
+  colorShortcut: boolean;
   saved: Settings;
   onSave: (value: Settings) => void;
 }) {
   const router = useRouter();
   const [panel, select] = useState<Panel>(() => {
+    if (colorShortcut) return "preferences";
     if (location.hash === "#privacy") return "privacy";
     try {
       if (sessionStorage.getItem("rc-security")) return "password";
@@ -432,11 +437,9 @@ function Editor({
               <>
                 <div className="pref-identity">
                   {saved.image ? (
-                    <img
-                      src={saved.image}
-                      referrerPolicy="no-referrer"
-                      alt="Current avatar"
-                    />
+                    <span className="profile-frame">
+                      <img src={saved.image} referrerPolicy="no-referrer" alt="Current avatar" />
+                    </span>
                   ) : (
                     <UserCircle size={48} />
                   )}
@@ -558,11 +561,9 @@ function Editor({
               <>
                 <div className="pref-identity">
                   {picture ? (
-                    <img
-                      src={picture}
-                      referrerPolicy="no-referrer"
-                      alt="Photo preview"
-                    />
+                    <span className="profile-frame">
+                      <img src={picture} referrerPolicy="no-referrer" alt="Photo preview" />
+                    </span>
                   ) : (
                     <UserCircle size={48} />
                   )}
@@ -596,6 +597,7 @@ function Editor({
                   {avatars.map(({ name, src }) => (
                     <button
                       type="button"
+                      className="profile-frame"
                       key={src}
                       disabled={!left}
                       aria-pressed={picture === src}
@@ -674,6 +676,10 @@ function Editor({
             )}
             {panel === "preferences" && (
               <>
+                <ProfileColorPicker
+                  value={prefs.profileColor}
+                  onChange={(profileColor) => pref({ profileColor })}
+                />
                 <h3>Preferences</h3>
                 <div className="pref-list">
                   <div>
