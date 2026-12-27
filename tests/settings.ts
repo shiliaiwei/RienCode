@@ -99,6 +99,15 @@ async function test() {
     assert.equal("preferences" in card, false);
     assert.equal("email" in card, false);
     assert.equal("leagueSchool" in card, false);
+    for (const isPublic of [true, false]) {
+      for (const showCollection of [true, false]) {
+        await client.update(users)
+          .set({ claimedLevel: 1, isPublic, showCollection })
+          .where(eq(users.id, me.id));
+        const [visible] = await client.select(publicProfileFields).from(users);
+        assert.equal(visible.claimedLevel, isPublic && showCollection ? 1 : 0);
+      }
+    }
     // A preferences edit from an older client must not reset the profile.
     const otherEdit = planUpdate(
       colored,
@@ -145,6 +154,7 @@ async function test() {
       { username: "login" },
       { email: "new@example.org" },
       { xp: 1 },
+      { claimedLevel: 10 },
       { image: "https://example.org/test" },
       { image: "provider" },
       { image: "/avatars/37.webp" },

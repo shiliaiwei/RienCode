@@ -40,6 +40,7 @@ async function loadProfile(uid: string): Promise<ProfileData | null> {
     name: u.name ?? "",
     xp: u.xp,
     level: u.level,
+    claimedLevel: u.claimedLevel,
     streak: u.streak,
     username: u.username ?? "",
     location: provinceOf(u.location ?? ""),

@@ -1,3 +1,7 @@
+import { badgeBand, badgeBands } from "../lib/level-badges";
+import { levelTier } from "../lib/league";
+import { homeScene } from "../lib/home-scene";
+
 import assert from "node:assert/strict";
 import {
   buildCollection,
@@ -149,4 +153,35 @@ for (const isPublic of [false, true])
     );
 console.log(
   "Profile collection, earned-only filters and privacy checks passed.",
+);
+
+// Labels continue to use the original membership thresholds. Only the
+// numeric badge changes colors every ten levels.
+assert.equal(levelTier(9).name, "Expert");
+assert.equal(levelTier(10).name, "Master");
+assert.equal(levelTier(100).name, "Master");
+assert.equal(badgeBands.length, 11);
+for (let i = 0; i <= 10; i++) {
+  const first = i === 0 ? 1 : i * 10;
+  assert.equal(badgeBand(first).min, first);
+  assert.equal(badgeBand(i * 10 + 9).min, first);
+}
+assert.equal(badgeBand(101).min, 100);
+assert.equal(badgeBand(1000).min, 100);
+
+const midnight = Date.parse("2026-12-26T17:00:00Z");
+const period = 24 * HOUR;
+assert.equal(homeScene(midnight - 1).next, midnight);
+assert.deepEqual(homeScene(midnight), homeScene(midnight + period - 1));
+assert.equal(homeScene(midnight).next, midnight + period);
+const scenes = Array.from(
+  { length: 60 },
+  (_, i) => homeScene(midnight + i * period).network,
+);
+assert.equal(scenes.filter(Boolean).length, 30);
+assert.ok(scenes.some((scene, i) => i && scene === scenes[i - 1]));
+assert.ok(
+  !scenes.some(
+    (scene, i) => i > 1 && scene === scenes[i - 1] && scene === scenes[i - 2],
+  ),
 );

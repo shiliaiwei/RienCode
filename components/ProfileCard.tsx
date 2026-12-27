@@ -12,6 +12,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { displayName } from "@/lib/identity";
 import { levelTier } from "@/lib/league";
 import { brandBlue, profileColor } from "@/lib/profile-color";
+import LevelBadge from "./LevelBadge";
 import ProfileArtwork from "./ProfileArtwork";
 import "@/app/kumo.css";
 import "./profile-card.css";
@@ -24,6 +25,7 @@ type Props = {
   location?: string;
   isPublic: boolean;
   level: number;
+  claimedLevel: number;
   xp: number;
   lessonsDone?: number;
   streak: number;
@@ -46,6 +48,7 @@ export default function ProfileCard({
   location,
   isPublic,
   level,
+  claimedLevel,
   xp,
   lessonsDone,
   streak,
@@ -70,11 +73,18 @@ export default function ProfileCard({
           {controls}
         </div>
         <div className="profile-person">
-          <div className="profile-photo profile-frame" aria-hidden="true">
-            {image ? (
-              <img src={image} alt="" referrerPolicy="no-referrer" />
-            ) : (
-              Array.from(display)[0]?.toUpperCase()
+          <div className="lb-avatar">
+            <div className="profile-photo profile-frame" aria-hidden="true">
+              {image ? (
+                <img src={image} alt="" referrerPolicy="no-referrer" />
+              ) : (
+                Array.from(display)[0]?.toUpperCase()
+              )}
+            </div>
+            {claimedLevel > 0 && (
+              <span className="lb-equipped" title={"Claimed level " + claimedLevel}>
+                <LevelBadge level={claimedLevel} />
+              </span>
             )}
           </div>
           <div className="profile-name">

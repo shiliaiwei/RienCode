@@ -13,6 +13,7 @@ import { attemptQuery } from "../lib/password";
 import { makePreview } from "../lib/workspace";
 import { timeCreditQuery } from "../lib/time-credit";
 import { validUsername } from "../lib/identity";
+import { claimLevelQuery, validClaim } from "../lib/level-claim";
 
 function req(origin?: string, site?: string, referer?: string) {
   return new Request("https://riencode.eu.cc/api/progress", {
@@ -53,6 +54,17 @@ async function test() {
       await pg.exec(readFileSync("drizzle/"+file, "utf8"));
     const database=drizzle(pg), execute=(q: ReturnType<typeof sql>) => database.execute(q);
     await pg.exec(`INSERT INTO "user" (id,email) VALUES ('a','a@example.test'),('b','b@example.test')`);
+    assert.ok(validClaim({ owner: "a", level: 1 }, "a"));
+    for (const invalid of [null, {}, { owner: "b", level: 1 }, { owner: "a", level: 0 },
+      { owner: "a", level: 1.5 }, { owner: "a", level: "1" }, { owner: "a", level: 1, xp: 10 }]) {
+      assert.equal(validClaim(invalid, "a"), false);
+    }
+    assert.equal((await execute(claimLevelQuery("a", 2))).rows.length, 0);
+    const concurrent = await Promise.all([execute(claimLevelQuery("a", 1)), execute(claimLevelQuery("a", 1))]);
+    assert.equal(concurrent.flatMap((r) => r.rows).length, 1);
+    assert.deepEqual((await pg.query('SELECT xp,level,"claimedLevel" FROM "user" ORDER BY id')).rows, [
+      { xp: 0, level: 1, claimedLevel: 1 }, { xp: 0, level: 1, claimedLevel: 0 },
+    ]);
     const id="html-valley-page";
     const files={html:"<h1>A</h1>",css:"",javascript:""};
     const fresh=await execute(draftWriteQuery("a",id,0,"one",files,files.html,true));
@@ -91,6 +103,15 @@ async function test() {
     assert.equal((await execute(timeCreditQuery("a","site","site",15,stamp))).rows[0].credit,0);
     assert.equal((await execute(timeCreditQuery("a","site","site",15,sql`TIMESTAMP '2026-12-24 00:00:20'`))).rows[0].credit,5);
     assert.equal((await execute(timeCreditQuery("b","site","site",15,stamp))).rows.length,0);
+    await pg.exec(`UPDATE "user" SET xp = 899, level = 10 WHERE id = 'a'`);
+    assert.equal((await execute(claimLevelQuery("a", 10))).rows.length, 0);
+    await pg.exec(`UPDATE "user" SET xp = 900 WHERE id = 'a'`);
+    assert.equal((await execute(claimLevelQuery("a", 9))).rows.length, 0);
+    assert.deepEqual((await execute(claimLevelQuery("a", 10))).rows, [{ claimedLevel: 10 }]);
+    await pg.exec(`UPDATE "user" SET xp = 1000, level = 11 WHERE id = 'a'`);
+    assert.equal((await execute(claimLevelQuery("a", 10))).rows.length, 0);
+    assert.deepEqual((await execute(claimLevelQuery("a", 11))).rows, [{ claimedLevel: 11 }]);
+    assert.equal((await execute(claimLevelQuery("b", 11))).rows.length, 0);
     for(let i=1;i<=3;i++) assert.equal((await execute(attemptQuery("security-fixture"))).rows[0].attempts,i);
     console.log("Security: CSRF, input validation, daily and quiz rewards, draft conflicts, cross-user isolation, duplicate reward protection and rate counters passed.");
   } finally { await pg.close(); }

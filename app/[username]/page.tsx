@@ -85,6 +85,7 @@ export default async function PublicProfile({
         location={region}
         isPublic={u.isPublic}
         level={u.level}
+        claimedLevel={stats?.collection ? u.claimedLevel : 0}
         xp={u.xp}
         streak={u.streak}
         lessonsDone={stats?.lessonsDone}

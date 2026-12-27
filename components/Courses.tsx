@@ -6,8 +6,10 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { trail } from "@/lib/course-trail";
 import { LazyCourseFinder, LazyCourseSignal } from "./CoursesLazy";
 
-// Sample layered contour lines on a fixed character grid.
-function AsciiTerrain({ phase }: { phase: number }) {
+// Keep the static contour samples out of the page's layout and hydration
+// work. Each course gets one lazy image, generated once from a fixed alphabet.
+const terrain = trail.map((_, index) => {
+  const phase = index * 1.4;
   const scale = "  .:-=+*#";
   const rows = Array.from({ length: 22 }, (_, y) =>
     Array.from({ length: 72 }, (_, x) => {
@@ -20,22 +22,12 @@ function AsciiTerrain({ phase }: { phase: number }) {
       return scale[Math.round(intensity * (scale.length - 1))];
     }).join(""),
   );
-  return (
-    <svg className="trail-ascii" viewBox="0 0 360 176" aria-hidden>
-      {rows.map((row, i) => (
-        <text
-          key={i}
-          x="0"
-          y={8 * (i + 1)}
-          textLength="360"
-          lengthAdjust="spacingAndGlyphs"
-        >
-          {row}
-        </text>
-      ))}
-    </svg>
+  const lines = rows.map((row, i) =>
+    `<text y="${8 * (i + 1)}" textLength="360" lengthAdjust="spacingAndGlyphs">${row}</text>`,
   );
-}
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176" fill="#52e6e0" style="font:8px monospace;white-space:pre">${lines.join("")}</svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+});
 
 export default function Courses({
   progress = [],
@@ -70,7 +62,13 @@ export default function Courses({
                   prefetch={false}
                 >
                   <MatrixArt>
-                    <AsciiTerrain phase={i * 1.4} />
+                    <img
+                      className="trail-ascii"
+                      src={terrain[i]}
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                    />
                     <Image
                       className="trail-logo"
                       alt=""

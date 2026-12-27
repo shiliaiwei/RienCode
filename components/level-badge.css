@@ -1,0 +1,76 @@
+.lb-crest,
+.lb-pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  isolation: isolate;
+  color: white;
+  font: 700 16px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.lb-crest {
+  container-type: inline-size;
+  width: min(100%, 158px);
+  aspect-ratio: 160 / 124;
+}
+.lb-crest svg {
+  width: 100%;
+}
+.lb-crest .lb-number {
+  position: absolute;
+  inset: 49% auto auto 50%;
+  transform: translate(-50%, -50%);
+  font-size: 20cqw;
+  letter-spacing: -0.045em;
+}
+.lb-pin {
+  min-height: 37px;
+  padding: 0 10px 0 40px;
+  min-width: 67px;
+  letter-spacing: -0.02em;
+}
+.lb-pin::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 6px 0 6px 10px;
+  border: 1px solid var(--lb-color);
+  border-radius: 30px;
+  background: linear-gradient(
+    155deg,
+    var(--lb-color),
+    var(--lb-base) 58%,
+    #10111a
+  );
+}
+.lb-pin svg {
+  position: absolute;
+  left: -8px;
+  width: 48px;
+  height: 37px;
+}
+.lb-pin .lb-number {
+  min-width: 18px;
+  text-align: center;
+}
+.lb-equipped {
+  position: absolute;
+  display: flex;
+  bottom: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+.lb-avatar {
+  position: relative;
+  flex: none;
+}
+@media (max-width: 700px) {
+  .lb-equipped {
+    bottom: -16px;
+    scale: 0.9;
+    transform-origin: left center;
+  }
+}

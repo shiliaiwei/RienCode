@@ -18,6 +18,8 @@ export const publicProfileFields = {
   skills: users.skills,
   interests: users.interests,
   level: users.level,
+  claimedLevel: sql<number>`case when ${users.isPublic} and ${users.showCollection}
+    then ${users.claimedLevel} else 0 end`.mapWith(Number),
   xp: users.xp,
   // A single-table Drizzle select drops column qualifiers. Inside
   // streakQuery a bare "id" refers to the practice row, not the learner.

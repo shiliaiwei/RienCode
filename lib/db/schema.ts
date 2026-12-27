@@ -12,6 +12,7 @@ export const users = pgTable("user", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   name: text("name"), email: text("email").unique(), emailVerified: timestamp("emailVerified", { mode: "date" }),
   image: text("image"), xp: integer("xp").notNull().default(0), level: integer("level").notNull().default(1),
+  claimedLevel: integer("claimedLevel").notNull().default(0),
   streak: integer("streak").notNull().default(0), username: text("username"), location: text("location"), summary: text("summary"), socials: text("socials"), interests: text("interests"), skills: text("skills"), toolstack: text("toolstack"), certifications: text("certifications"), isPublic: boolean("isPublic").notNull().default(false),
   showCollection: boolean("showCollection").notNull().default(false),
   showInRankings: boolean("showInRankings").notNull().default(false),

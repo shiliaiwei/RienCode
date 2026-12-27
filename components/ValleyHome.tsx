@@ -1,7 +1,9 @@
 import { FloatingHeader } from "./HomeMotion";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { Contours, StudioHero } from "./HomeScenes";
+import { Contours } from "./HomeScenes";
+import DailyHero from "./DailyHero";
+import { homeScene } from "@/lib/home-scene";
 
 export { Terrain } from "./HomeScenes";
 
@@ -44,7 +46,7 @@ export default function ValleyHome({
             </h1>
             <p>Build for the web with HTML, CSS and JavaScript.</p>
           </div>
-          <StudioHero />
+          <DailyHero initial={homeScene(Date.now()).network} />
         </section>
         {children}
       </main>

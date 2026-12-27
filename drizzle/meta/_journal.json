@@ -78,6 +78,13 @@
       "when": 1798060100000,
       "tag": "0010_activity_clock",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798350971979,
+      "tag": "0011_level_claim",
+      "breakpoints": true
     }
   ]
 }

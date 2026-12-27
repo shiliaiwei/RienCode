@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { duration } from "@/lib/activity";
+import ProfileLevels from "./ProfileLevels";
 import {
   bounds,
   clock,
@@ -133,9 +134,18 @@ type Props = Pick<
   | "history"
   | "lessonsDone"
   | "activity"
+  | "level"
+  | "claimedLevel"
+  | "owner"
   | "siteSeconds"
 >;
-export default function ProfileActivity({ data }: { data: Props }) {
+export default function ProfileActivity({
+  data,
+  onClaim,
+}: {
+  data: Props;
+  onClaim: (level: number) => void;
+}) {
   const [week, setWeek] = useState(false);
   const start = bounds(data.activity.asOf).week;
   const stats = week
@@ -148,6 +158,7 @@ export default function ProfileActivity({ data }: { data: Props }) {
   const seconds = data.history.reduce((s, h) => s + h.seconds, 0);
   return (
     <div className="pu-metrics">
+      <ProfileLevels data={data} onClaim={onClaim} />
       <section className="pu-stats">
         <div className="pu-choice">
           {[false, true].map((w) => (

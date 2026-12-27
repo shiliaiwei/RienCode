@@ -21,6 +21,7 @@ export type ProfileData = {
   image: string;
   xp: number;
   level: number;
+  claimedLevel: number;
   streak: number;
   lessonsDone: number;
   username: string;
@@ -49,6 +50,8 @@ const tabs = ["Overview", "Collection", "About", "Saved courses"] as const;
 export default function ProfileClient({ data }: { data: ProfileData }) {
   const [tab, pick] = useState<(typeof tabs)[number]>("Overview");
   const { isPublic } = data;
+  const [latestClaim, setClaim] = useState(0);
+  const claimedLevel = Math.max(data.claimedLevel, latestClaim);
   const storage = "riencode:fav-modules:" + data.owner;
   const [saved, favorite] = useState<string[]>([]);
   useEffect(() => {
@@ -77,6 +80,7 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
         location={data.location}
         isPublic={isPublic}
         level={data.level}
+        claimedLevel={claimedLevel}
         xp={data.xp}
         streak={data.streak}
         lessonsDone={data.lessonsDone}
@@ -94,7 +98,7 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
       {tab === "Overview" && (
         <>
           <div className="pu-board">
-            <ProfileActivity data={data} />
+            <ProfileActivity data={{ ...data, claimedLevel }} onClaim={setClaim} />
           </div>
           <h2>Course progress</h2>
           <TrackProgress done={data.courseDone} />
