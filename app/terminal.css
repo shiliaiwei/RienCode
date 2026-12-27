@@ -1,0 +1,129 @@
+/* One control vocabulary for native buttons, Kumo, and action links.
+   Component styles own placement, sizing and responsive behavior. */
+:root {
+  --cli-font: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --cli-blue: #006fe8;
+  --cli-cyan: #00d5c8;
+  --cli-ground: #050a0f;
+  --cli-panel: #0c161f;
+  --cli-rule: #22343f;
+  --cli-copy: #eef6fa;
+  --cli-muted: #9baeba;
+  --cli-focus: #64d9dd;
+  --cli-hover: #0067d9;
+}
+:root[data-mode="light"] :is(.rc-shell, .rc-settings, .login-card),
+.study[data-theory="Paper"] {
+  --cli-panel: #f2f7fa;
+  --cli-rule: #9baeba;
+  --cli-copy: #050a0f;
+  --cli-muted: #22343f;
+  --cli-focus: #0067d9;
+}
+:root [data-cli] {
+  touch-action: manipulation;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-mode] body [data-cli]:not([data-cli="tile"]) {
+  font-family: var(--cli-font);
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+:root[data-mode] body [data-cli]:lang(km) {
+  font-family: "Noto Sans Khmer", "Khmer UI", sans-serif;
+  letter-spacing: normal;
+}
+:root[data-mode] body [data-cli]:not(:is([data-cli="text"], [data-cli="tile"])) {
+  background: var(--key-fill, var(--cli-panel));
+  color: var(--key-ink, var(--cli-copy));
+  border: 1px solid var(--key-line, var(--cli-rule));
+  border-radius: 5px;
+  box-shadow: var(--key-edge, none);
+  outline: none;
+}
+:root body [data-cli]:is([data-cli="primary"], [data-cli="action"]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px 16px;
+  min-height: 44px;
+  height: auto;
+  line-height: 1.3;
+  font-size: 15px;
+  white-space: normal;
+  text-align: center;
+  --key-line: var(--cli-cyan);
+  --key-edge: inset 0 0 0 1px var(--cli-ground);
+}
+[data-cli="primary"] {
+  --key-fill: var(--cli-blue);
+  --key-ink: white;
+}
+[data-cli="nav"] {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 13px;
+  min-height: 44px;
+  font-size: 14px;
+}
+[data-cli="tab"], [data-cli="compact"] {
+  font-size: 14px;
+  padding: 7px 10px;
+  min-height: 44px;
+}
+[data-cli]:is([aria-current="page"], [aria-pressed="true"], [aria-expanded="true"]) {
+  --key-fill: var(--cli-blue);
+  --key-line: var(--cli-cyan);
+  --key-ink: white;
+  --key-edge: inset 0 -3px var(--cli-cyan);
+}
+[data-cli="tile"] {
+  border-radius: 6px;
+}
+@media (hover: hover) {
+  [data-cli]:not(:disabled):hover {
+    --key-line: var(--cli-cyan);
+    --key-edge: inset 3px 0 var(--cli-cyan);
+  }
+  [data-cli="primary"]:not(:disabled):hover {
+    --key-fill: var(--cli-hover);
+  }
+}
+:root[data-mode] body [data-cli]:focus-visible,
+:root body .trail-step:focus-visible,
+:root body .login-providers button:focus-visible {
+  outline: 2px solid var(--cli-focus);
+  outline-offset: 3px;
+}
+[data-cli]:is(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
+  --key-fill: var(--cli-panel);
+  --key-line: var(--cli-rule);
+  --key-ink: var(--cli-muted);
+  --key-edge: none;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root body [data-cli] {
+    transition: transform 120ms ease-out, border-color 140ms ease-out,
+      box-shadow 140ms ease-out, background-color 140ms ease-out;
+  }
+  :root body [data-cli]:not(:disabled):active {
+    transform: translateY(1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root body [data-cli], :root body [data-cli]::before,
+  .login-providers button img, .login-providers button svg {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-cli]:is([aria-current="page"], [aria-pressed="true"], [aria-expanded="true"]) {
+    --key-line: Highlight;
+    text-decoration: underline;
+  }
+}

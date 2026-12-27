@@ -204,6 +204,7 @@ export default function CollectionItems({
           );
           return onSelect ? (
             <button
+              data-cli="tile"
               key={r.id}
               type="button"
               className="pu-tile"

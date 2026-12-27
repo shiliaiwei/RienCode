@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Badge, Button, LayerCard, Text } from "@cloudflare/kumo";
 import { groups, lesson } from "@/lib/lessons";
 import KumoShell from "@/components/KumoShell";
-import { ArrowCounterClockwise, CaretRight, CheckCircle, Code, Eye, Lightbulb, Translate } from "@phosphor-icons/react";
+import { Code, Eye } from "@phosphor-icons/react";
 const Editor = dynamic(async () => {
   const monaco = await import("monaco-editor");
   const { loader, default: Ed } = await import("@monaco-editor/react");
@@ -41,11 +41,11 @@ export default function LearnScreen() {
           <div className="grid gap-3" lang={lang === "kh" ? "km" : "en"}>
             <div className="flex flex-wrap items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logos/html5.svg" alt="HTML5 logo" width={24} height={24} />
+              <img src="/logos/crt/html5.webp" alt="HTML5 logo" width={24} height={24} />
               <Badge variant="secondary">HTML, Lesson 1, {lesson.xp} XP</Badge>
               <span className="flex-1" />
-              <Button variant="ghost" size="sm" onClick={() => setLang(lang === "en" ? "kh" : "en")}>
-                <Translate size={16} />{lang === "en" ? <span lang="km">ខ្មែរ</span> : "English"}
+              <Button data-cli="compact" variant="ghost" size="sm" onClick={() => setLang(lang === "en" ? "kh" : "en")}>
+                {lang === "en" ? <span lang="km">ខ្មែរ</span> : "English"}
               </Button>
             </div>
             <Text as="h1" variant="heading" size="lg">{lang === "en" ? lesson.title : lesson.titleKh}</Text>
@@ -67,9 +67,9 @@ export default function LearnScreen() {
           <div className="flex items-center gap-2 border-b border-kumo-line px-3 py-2">
             <Code size={16} /><Text variant="heading">index.html</Text>
             <span className="flex-1" />
-            <Button variant="ghost" size="sm" onClick={() => setMsg(lesson.hint)}><Lightbulb size={16} />Hint</Button>
-            <Button variant="secondary" size="sm" onClick={() => setCode(lesson.starter)}><ArrowCounterClockwise size={16} />Reset</Button>
-            <Button variant="primary" size="sm" onClick={check}><CheckCircle size={16} />Check answer</Button>
+            <Button data-cli="compact" variant="ghost" size="sm" onClick={() => setMsg(lesson.hint)}>Hint</Button>
+            <Button data-cli="compact" variant="secondary" size="sm" onClick={() => setCode(lesson.starter)}>Reset</Button>
+            <Button data-cli="primary" variant="primary" size="sm" onClick={check}>Check answer</Button>
           </div>
           <div className="min-h-0 flex-1">
             <Editor height="100%" language="html" theme="vs-dark" value={code}
@@ -81,7 +81,7 @@ export default function LearnScreen() {
           <div className="flex items-center gap-2 border-b border-kumo-line px-3 py-2">
             <Eye size={16} /><Text variant="heading">Live Preview</Text>
             <span className="flex-1" />
-            <Button variant="secondary" size="sm">Next lesson<CaretRight size={16} /></Button>
+            <Button data-cli="action" variant="secondary" size="sm">Next lesson</Button>
           </div>
           <div className="min-h-0 flex-1"><iframe title="preview" sandbox="" referrerPolicy="no-referrer" srcDoc={makePreview({ html: code, css: "", javascript: "" }, "html", false)} /></div>
         </LayerCard>

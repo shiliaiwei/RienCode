@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 152" fill="none">
+  <defs>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".85" fill="#22343f"/>
+    </pattern>
+    <g id="pins">
+      <path stroke="#006fe8" d="M0 75h46l21-21h57M0 98h35l10-10h31l15-15h30M22 123h45l24-24h40" opacity=".7"/>
+      <path stroke="#00d5c8" d="M0 83h54l20-20h29m-59 44h31l17-17h26" opacity=".65"/>
+      <g stroke="#00d5c8" fill="#070e14">
+        <circle cx="103" cy="63" r="2.6"/><circle cx="44" cy="107" r="2.6"/><circle cx="22" cy="123" r="2.6"/>
+      </g>
+      <path stroke="#00d5c8" stroke-width="2.5" d="M16 29V15h14"/>
+    </g>
+  </defs>
+  <path d="M0 0h360v152H0z" fill="url(#dots)"/>
+  <g stroke="#22343f">
+    <circle cx="180" cy="82" r="87"/><circle cx="180" cy="82" r="98" stroke-dasharray="2 6" stroke-width="6"/>
+  </g>
+  <use href="#pins"/><use href="#pins" transform="translate(360) scale(-1 1)"/>
+</svg>

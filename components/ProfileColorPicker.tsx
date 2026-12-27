@@ -1,4 +1,3 @@
-import { Check } from "@phosphor-icons/react";
 import { brandBlue, brandCyan, profileColor } from "@/lib/profile-color";
 import ProfileArtwork from "./ProfileArtwork";
 import "./profile-card.css";
@@ -29,14 +28,13 @@ export default function ProfileColorPicker({
       <div className="profile-swatches">
         {presets.map(([name, hex]) => (
           <button
+            data-cli="tab"
             key={hex}
             type="button"
             aria-pressed={color === hex}
             onClick={() => onChange(hex)}
           >
-            <span style={{ backgroundColor: hex }}>
-              {color === hex && <Check size={16} aria-hidden />}
-            </span>
+            <span style={{ backgroundColor: hex }} />
             {name}
           </button>
         ))}

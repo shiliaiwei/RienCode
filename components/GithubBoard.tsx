@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { githubMetric, type GithubBoard as Board } from "@/lib/github-rank";
 import {
   githubSortLabels as sortLabels,
@@ -207,35 +206,33 @@ export default function GithubBoard({
           <nav className="stand-pagination" aria-label="Rank pages">
             {page > 1 ? (
               <Link
+                data-cli="compact"
                 href={rankingLink(view, "", page - 1, sort)}
                 prefetch={false}
                 rel="prev"
                 scroll={false}
               >
-                <CaretLeft size={18} aria-hidden="true" />
                 Previous
               </Link>
             ) : (
               <span aria-disabled="true">
-                <CaretLeft size={18} aria-hidden="true" />
                 Previous
               </span>
             )}
             <strong aria-current="page">Page {format(page)}</strong>
             {board?.hasNext ? (
               <Link
+                data-cli="compact"
                 href={rankingLink(view, "", page + 1, sort)}
                 prefetch={false}
                 rel="next"
                 scroll={false}
               >
                 Next
-                <CaretRight size={18} aria-hidden="true" />
               </Link>
             ) : (
               <span aria-disabled="true">
                 Next
-                <CaretRight size={18} aria-hidden="true" />
               </span>
             )}
           </nav>

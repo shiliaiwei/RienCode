@@ -2,11 +2,15 @@
 
 ## Primary design and learning rules
 
-Read [.agents/skills/lidar-wireframe/SKILL.md](.agents/skills/lidar-wireframe/SKILL.md) first for all visual work. It is the primary project design skill and supersedes conflicting historical visual notes below. Use the first-person hands and laptop scene without a table, cyan point clouds, fine white geometry, sparse lime accents, three interactive course cards, an isolated live playground and a contour footer.
+Use [RienCode Design](.agents/skills/rc/SKILL.md) for every visual change. Call it with `$rc`. These rules take priority over conflicting project history, reference images and older visual guides.
 
-**Mandatory artwork style (user): LiDAR programming aesthetic.** Every newly designed shape, image, illustration, 3D model, course graphic, achievement artwork or decorative visual across RienCode must follow the primary LiDAR skill. Tell any image or design agent to use the exact phrase "LiDAR programming aesthetic" and include its point-cloud, wireframe, contour, color and depth requirements in the brief. Preserve recognizable brand marks and their real colors, functional icons, user-supplied photos and existing UI accessibility. Do not fall back to unrelated abstract shapes or generic flat artwork.
+- Design and verify **mobile first**. Check touch and labels at 320–390 px before tablet and desktop.
+- Every button starts with a visible text label alone, including leaderboard tabs and filters. Add an icon only on explicit request for that specific control. No automatic command glyphs, arrows or icon-only buttons. Preserve previously requested Google and GitHub provider marks.
+- Use retro CRT terminals, PCB traces and technical diagrams, LiDAR wireframes and point clouds. Keep solid #006FE8 blue and #00D5C8 cyan on dark backgrounds. Vary hardware and programming subjects across placements. Shuffle interchangeable artwork without changing course order or controls. See [LiDAR](.agents/skills/lidar-wireframe/SKILL.md) for 3D geometry.
+- The homepage hero contains a random three-word heading and one computer illustration below it. No additional copy or controls. Keep Daily LiDAR in the footer.
+- Use the shared course collection on the homepage and in the catalog. Give each course one link with its CRT emblem, name, short description, lesson count, progress when available and a visible Free price. Preserve the RienCode mark and provider artwork.
 
-Use [.agents/skills/riencode-learning/SKILL.md](.agents/skills/riencode-learning/SKILL.md) for the learning journey. Keep course outlines and theory public. The homepage example is local and unsaved. Require server authentication for graded practice, keep the selected destination through sign-in and preserve personal progress. Follow [.agents/skills/security-holes/SKILL.md](.agents/skills/security-holes/SKILL.md) for security.
+Follow [RienCode Learning](.agents/skills/riencode-learning/SKILL.md) for public study and authenticated practice and [Security](.agents/skills/security-holes/SKILL.md) for security. Preserve lesson links, return destinations and personal progress. Test locally. Push or deploy only on explicit user instruction.
 
 Use this checklist alongside the primary skills before RienCode work.
 Full memory: `AGENTS.md` in this project root. This file is the short enforced checklist.
@@ -17,26 +21,25 @@ If a generic design habit conflicts with these rules, these rules win.
 - RienCode: learn HTML, CSS, JavaScript step by step, practice live on one screen, track progress, earn rewards.
 - One screen: Lesson | Code | Preview. No switching to practice.
 - Domain https://www.riencode.eu.cc — Repo `shiliaiwei/riencode` — English + Khmer, simple English.
-- HTML first, then CSS, then JavaScript. PC first, responsive phone.
+- HTML first, then CSS, then JavaScript. Phone first, then tablet and desktop.
 
 ## Must
 
 - Primary logo PNG (`public/logo-primary.png`, 2026-12-22, supersedes old wordmark): blue-to-cyan ribbon/code mark, tight transparent crop, RienCode text beside it in sidebar/login.
-- Brand 3 only (`#111827`, `#0B6DE0`, `#E11D48`) + white/gray. Solid colors only.
-- Real HTML5/CSS3/JavaScript logos in real colors (only color exception).
-- English Funnel Display headings + Familjen Grotesk body, no Inter. Khmer Google Sans only, every Khmer string `lang="km"`. JetBrains Mono code editor/snippets only, never UI.
-- Airbnb-inspired clean white layout: sticky white nav, category row, rounded hero, listing-style course cards.
-- Language switch: Primer Octicons GlobeIcon 24 language icon + `EN · ខ្មែរ`.
-- Icons minimal: Primer Octicons `@primer/octicons-react` 16/24 for category, star, language only.
-- One main CTA only: hero **Start Lesson 1**. Course card whole-card link, plain "View course" text.
+- Use the color roles in the project design skill. Use solid fills for every command and panel.
+- Use the CRT course artwork in public/logos/crt. Preserve original provider logos.
+- Keep Funnel Display headings, readable body copy, system monospace commands and the current editor font. Mark Khmer copy with `lang="km"` and keep its dedicated font.
+- Use varied computer and programming artwork, a compact sticky header and a responsive nine-course grid.
+- Label language choices with text such as `EN · ខ្មែរ`. Keep controls text-only by default.
+- Keep the hero free of actions. Use one link for each course card.
 - Monaco VS Code dark, line numbers, autocomplete, snippets, pretty print, sandbox iframe preview.
 - Lesson actions: Check answer, Hint, Reset, Next lesson, Auto save.
-- Screenshot PC first (plus phone), show user, wait approval before push.
+- Capture phone first, then desktop, show user, wait approval before push.
 - Verify typecheck + build + home 200 + `/learn` 200 public before reporting done.
 - Push only on user command: one batch, name repo `shiliaiwei/riencode`, watch CI + CodeQL + Dependabot/Secret Scanning to green, verify Vercel READY + live 200.
 
 - UI inspiration skill: `.agents/skills/ui-libraries-unslop/SKILL.md` (10 libraries + Scrolltide bookmark, inspiration only, 1 foundation per screen, license check, never paid assets or paid prompts).
-- Animation skill: `.agents/skills/animation-toolkit/SKILL.md` (10 tools: Lottie, Motion, Manim, Remotion Skills, Anime.js, Konva, Motion Canvas, Two.js, TweenJS, AffectUI; Motion first UI, 200ms, reduced motion, brand 3, license check).
+- Keep the terminal motion rules in the project design skill. For other animation techniques consult `.agents/skills/animation-toolkit/SKILL.md`.
 
 ## Never
 
@@ -48,7 +51,7 @@ If a generic design habit conflicts with these rules, these rules win.
 - No label pills/badges ("Free to start", "No login needed" pill, XP pill, course badges). Plain text only.
 - No CTA everywhere: no header "Start learning", no final CTA section, no repeated CTA buttons.
 - No header search pill. No stats strip. No hero "View course" link. No "Check answer" button in hero preview.
-- No eyebrow label over hero headline. No fake names, ratings, counts, or long marketing text.
+- Keep the three-word heading clear. Avoid invented ratings, counts or long marketing text.
 - No push, deploy, account creation, or file cleanup without explicit user command.
 - No secret in chat, code, docs, memory, or git. User pastes OAuth secrets in Vercel only.
 - No direct Vercel deploy. GitHub push only; Vercel auto-deploys.

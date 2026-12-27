@@ -1,3 +1,17 @@
+## Primary design and learning rules
+
+Use [RienCode Design](.agents/skills/rc/SKILL.md) for every visual change. Call it with `$rc`. These rules take priority over conflicting project history, reference images and older visual guides.
+
+- Design and verify **mobile first**. Check touch and labels at 320–390 px before tablet and desktop.
+- Every button starts with a visible text label alone, including leaderboard tabs and filters. Add an icon only on explicit request for that specific control. No automatic command glyphs, arrows or icon-only buttons. Preserve previously requested Google and GitHub provider marks.
+- Use retro CRT terminals, PCB traces and technical diagrams, LiDAR wireframes and point clouds. Keep solid #006FE8 blue and #00D5C8 cyan on dark backgrounds. Vary hardware and programming subjects across placements. Shuffle interchangeable artwork without changing course order or controls. See [LiDAR](.agents/skills/lidar-wireframe/SKILL.md) for 3D geometry.
+- The homepage hero contains a random three-word heading and one computer illustration below it. No additional copy or controls. Keep Daily LiDAR in the footer.
+- Use the shared course collection on the homepage and in the catalog. Give each course one link with its CRT emblem, name, short description, lesson count, progress when available and a visible Free price. Preserve the RienCode mark and provider artwork.
+
+Follow [RienCode Learning](.agents/skills/riencode-learning/SKILL.md) for public study and authenticated practice and [Security](.agents/skills/security-holes/SKILL.md) for security. Preserve lesson links, return destinations and personal progress. Test locally. Push or deploy only on explicit user instruction.
+
+## Project history
+
 ## 2026-12-25 League city replaces Top city (user, supersedes Top city tab / no League)
 - Leaderboard only four tabs: RienCode, **League city**, Top KH, Top global. Top city removed, moved into League city. Join league by province (Settings league alias + province); League city All Cambodia shows province totals, choosing a province shows that province league members by alias. Old `?view=region` links land on League city. Tab icons bigger **36px**, tab title **20px**, board title **30px**. Push, then Google PageSpeed check.
 
@@ -44,14 +58,6 @@
 
 ## 2026-12-23 email password login (user)
 - Email login uses a RienCode password set in Settings after a fresh verified Google/GitHub sign-in (15-128 chars), never the provider password. Login page says so and the 401 message sends first-time users to provider sign-in then Settings. Login limits count failures only and clear on success. A stored credential is the proof at login; do not re-require emailVerified there. Provider sign-in refreshes emailVerified by user id (stored email casing must not block it).
-
-## Primary design and learning rules
-
-Read [.agents/skills/lidar-wireframe/SKILL.md](.agents/skills/lidar-wireframe/SKILL.md) first for all visual work. It is the primary project design skill and supersedes conflicting historical visual notes below. Use the first-person hands and laptop scene without a table, cyan point clouds, fine white geometry, sparse lime accents, three interactive course cards, an isolated live playground and a contour footer.
-
-**Mandatory artwork style (user): LiDAR programming aesthetic.** Every newly designed shape, image, illustration, 3D model, course graphic, achievement artwork or decorative visual across RienCode must follow the primary LiDAR skill. Tell any image or design agent to use the exact phrase "LiDAR programming aesthetic" and include its point-cloud, wireframe, contour, color and depth requirements in the brief. Preserve recognizable brand marks and their real colors, functional icons, user-supplied photos and existing UI accessibility. Do not fall back to unrelated abstract shapes or generic flat artwork.
-
-Use [.agents/skills/riencode-learning/SKILL.md](.agents/skills/riencode-learning/SKILL.md) for the learning journey. Keep course outlines and theory public. The homepage example is local and unsaved. Require server authentication for graded practice, keep the selected destination through sign-in and preserve personal progress. Follow [.agents/skills/security-holes/SKILL.md](.agents/skills/security-holes/SKILL.md) for security.
 
 ## 2026-12-23 homepage hero caption (user)
 - Never show "Drag to rotate" or "Tap to scan" words on the homepage. Hero scene stays interactive with no caption text.

@@ -2,6 +2,7 @@ import PageActivity from "@/components/PageActivity";
 import "@fontsource-variable/dm-sans";
 import "./globals.css";
 import "./learning.css";
+import "./terminal.css";
 export const metadata = {
   icons: {
     icon: [{ url: "/favicon.ico" }],

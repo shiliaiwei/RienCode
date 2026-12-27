@@ -2,7 +2,8 @@ import { FloatingHeader } from "./HomeMotion";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Contours } from "./HomeScenes";
-import DailyHero from "./DailyHero";
+import DailyPreview from "./DailyPreview";
+import TerminalHero from "./TerminalHero";
 import { homeScene } from "@/lib/home-scene";
 
 export { Terrain } from "./HomeScenes";
@@ -33,24 +34,17 @@ export default function ValleyHome({
       <FloatingHeader>
         <Brand />
         <nav className="rc-main-menu" aria-label="Main">
-          <a href="#courses">Courses</a>
-          <a href="/leaderboard">Leaderboard</a>
+          <a data-cli="nav" href="/courses">Courses</a>
+          <a data-cli="nav" href="/leaderboard">Leaderboard</a>
           {account}
         </nav>
       </FloatingHeader>
       <main>
-        <section className="rc-intro" aria-labelledby="rc-title">
-          <div className="rc-headline">
-            <h1 id="rc-title">
-              Learn to <span>code.</span>
-            </h1>
-            <p>Build for the web with HTML, CSS and JavaScript.</p>
-          </div>
-          <DailyHero initial={homeScene(Date.now()).network} />
-        </section>
+        <TerminalHero />
         {children}
       </main>
       <footer className="rc-end">
+        <DailyPreview network={homeScene(Date.now()).network} />
         <Contours />
         <div className="rc-width">
           <Brand />
@@ -60,7 +54,7 @@ export default function ValleyHome({
             <a href="/legal/privacy">Privacy Policy</a>
             <a href="/legal/terms">Terms of Service</a>
           </nav>
-          <a className="rc-return" href="#top">
+          <a data-cli="nav" className="rc-return" href="#top">
             Back to top
           </a>
         </div>

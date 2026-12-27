@@ -1,11 +1,11 @@
 import { FloatingHeader } from "./HomeMotion";
 import Link from "@/components/LearningLink";
-import { User, UserCircle } from "@phosphor-icons/react/dist/ssr";
+import { UserCircle } from "@phosphor-icons/react/dist/ssr";
 import type { CSSProperties } from "react";
 import { type Track } from "@/lib/path";
 export function Brand() {
   return (
-    <Link href="/" className="rc-brand">
+    <Link href="/" className="rc-brand" aria-label="RienCode home">
       <img src="/logo-primary.png" alt="" />
       RienCode
     </Link>
@@ -47,7 +47,7 @@ export function TrackLogo({
       className="rc-language"
       width={size}
       height={size}
-      src={"/logos/" + track.symbol + ".svg"}
+      src={"/logos/crt/" + track.symbol + ".webp"}
     />
   );
 }
@@ -65,12 +65,14 @@ export function CourseHeader({
       <FloatingHeader>
         <Brand />
         <nav aria-label="Main">
-          <Link href="/courses">Courses</Link>
-          <Link href="/leaderboard">Leaderboard</Link>
+          <Link data-cli="nav" href="/courses">Courses</Link>
+          <Link data-cli="nav" href="/leaderboard">Leaderboard</Link>
           {profile ? (
             <Avatar photo={profile.image} />
           ) : (
             <Link
+              data-cli="nav"
+              prefetch={false}
               aria-label="Sign in"
               className="path-login"
               href={
@@ -80,7 +82,7 @@ export function CourseHeader({
                 )
               }
             >
-              <User size={21} />
+              Sign in
             </Link>
           )}
         </nav>
@@ -92,12 +94,10 @@ export function ProgressLine({
   value,
   total,
   label,
-  hue,
 }: {
   value: number;
   total: number;
   label: string;
-  hue?: string;
 }) {
   const pct = total ? Math.max(0, Math.min(100, (value / total) * 100)) : 0;
   return (
@@ -108,7 +108,7 @@ export function ProgressLine({
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={value}
-      style={{ "--fill": hue, "--pct": pct + "%" } as CSSProperties}
+      style={{ "--pct": pct + "%" } as CSSProperties}
     >
       <i />
     </div>

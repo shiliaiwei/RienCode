@@ -1,5 +1,4 @@
 import Link from "@/components/LearningLink";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { catalog, tracks } from "@/lib/path";
 import { ProgressLine, TrackLogo } from "./LearningUI";
 export default function TrackProgress({
@@ -23,13 +22,11 @@ export default function TrackProgress({
             <div className="rc-row">
               <TrackLogo track={t} size={28} />
               <strong>{t.name}</strong>
-              <ArrowUpRight size={18} />
             </div>
             <ProgressLine
               label={t.name + " lessons"}
               value={count}
               total={total}
-              hue={t.color}
             />
             <div className="rc-titlebar">
               <span>

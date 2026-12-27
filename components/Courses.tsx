@@ -1,111 +1,79 @@
-import { MatrixArt } from "./HomeMotion";
-import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import { trail } from "@/lib/course-trail";
-import { LazyCourseFinder, LazyCourseSignal } from "./CoursesLazy";
+import type { Summary } from "@/lib/course-view";
+import { courseOptions, trail } from "@/lib/course-trail";
+import { catalog, lessonId, tracks } from "@/lib/path";
+import CourseFinder from "./CourseFinder";
+import { LazyCourseSignal } from "./CoursesLazy";
+import "./course-shelf.css";
 
-// Keep the static contour samples out of the page's layout and hydration
-// work. Each course gets one lazy image, generated once from a fixed alphabet.
-const terrain = trail.map((_, index) => {
-  const phase = index * 1.4;
-  const scale = "  .:-=+*#";
-  const rows = Array.from({ length: 22 }, (_, y) =>
-    Array.from({ length: 72 }, (_, x) => {
-      const ridge =
-        12 + 4 * Math.sin(x / 10 + phase) + 2 * Math.cos(x / 5 - phase);
-      const depth = y - ridge;
-      const intensity =
-        Math.exp(-Math.abs(depth) / 5) *
-        (0.65 + 0.35 * Math.cos(depth * 2.6 + x / 12));
-      return scale[Math.round(intensity * (scale.length - 1))];
-    }).join(""),
-  );
-  const lines = rows.map((row, i) =>
-    `<text y="${8 * (i + 1)}" textLength="360" lengthAdjust="spacingAndGlyphs">${row}</text>`,
-  );
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176" fill="#52e6e0" style="font:8px monospace;white-space:pre">${lines.join("")}</svg>`;
-  return "data:image/svg+xml," + encodeURIComponent(svg);
-});
+type CollectionProps = { marks: Summary[] | null };
 
-export default function Courses({
-  progress = [],
-}: {
-  progress?: (number | null)[];
-}) {
+// Both pages receive the same server-rendered shelf. Only the search box
+// needs the searchable lesson titles in the browser.
+export function CourseShelf({ marks }: CollectionProps) {
+  const byLesson = new Map(marks?.map((mark) => [mark.lessonId, mark]));
+  const progress = new Map<string, number | null>(tracks.map(({ key }) => {
+    const lessons = catalog(key);
+    const saved = lessons.map((_, i) => byLesson.get(lessonId(key, i)));
+    const started = saved.some((mark) =>
+      mark && (mark.startedAt || mark.completed || mark.steps || mark.attempts)
+    );
+    const completed = saved.filter((mark) => mark?.completed).length;
+    return [key, started ? Math.round(completed * 100 / lessons.length) : null];
+  }));
+
   return (
-    <section
-      id="courses"
-      className="course-trail"
-      aria-labelledby="courses-heading"
-    >
+    <ol className="course-shelf" aria-label="Course collection">
+      {trail.map((course) => {
+        const percent = progress.get(course.key);
+        return (
+          <li key={course.key}>
+            <Link className="trail-step" href={course.href} prefetch={false}>
+              <span className="shelf-art">
+                <img
+                  src={`/logos/crt/${course.symbol}.webp`}
+                  width={256}
+                  height={256}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                />
+              </span>
+              <span className="shelf-info">
+                <strong>{course.name}</strong>
+                <span className="shelf-summary">{course.detail}</span>
+                <span className="shelf-count">
+                  {course.count} lessons
+                  {percent != null && <span> · {percent}% complete</span>}
+                </span>
+              </span>
+              <span className="shelf-price">{course.tier}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export default function Courses({ marks }: CollectionProps) {
+  return (
+    <section id="courses" className="course-trail" aria-labelledby="courses-heading">
       <div className="trail-title rc-width">
         <h2 id="courses-heading">
           Courses<span>.</span>
         </h2>
-        <LazyCourseFinder />
+        <CourseFinder courses={courseOptions} />
       </div>
       <div className="trail-landscape">
         <LazyCourseSignal count={trail.length} />
-        <ol className="trail-stops rc-width">
-          {trail.map((course, i) => {
-            const percent = progress[i];
-            return (
-              <li
-                key={course.key}
-                style={{ "--tone": course.color } as CSSProperties}
-              >
-                <Link
-                  className="trail-step"
-                  href={course.href}
-                  prefetch={false}
-                >
-                  <MatrixArt>
-                    <img
-                      className="trail-ascii"
-                      src={terrain[i]}
-                      loading="lazy"
-                      decoding="async"
-                      alt=""
-                    />
-                    <Image
-                      className="trail-logo"
-                      alt=""
-                      width={80}
-                      height={80}
-                      src={`/logos/${course.symbol}-original.svg`}
-                      draggable={false}
-                    />
-                  </MatrixArt>
-                  <span className="trail-name">{course.name}</span>
-                  <span className="trail-summary">{course.summary}</span>
-                  <span className="trail-price">
-                    Price <strong>{course.tier}</strong>
-                  </span>
-                  {percent != null && (
-                    <span className="trail-status">
-                      <span className="trail-progress" aria-hidden>
-                        <span style={{ width: percent + "%" }} />
-                      </span>
-                      {percent}% complete
-                    </span>
-                  )}
-                  <span className="trail-go">
-                    {percent === 100
-                      ? "Review course"
-                      : percent != null
-                        ? "Continue"
-                        : "Start course"}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+        <div className="rc-width">
+          <CourseShelf marks={marks} />
+        </div>
       </div>
-      <Link href="/courses" className="trail-catalog">
-        Course catalog <ArrowRight aria-hidden size={19} />
+      <Link href="/courses" className="trail-catalog" data-cli="action">
+        Course catalog
       </Link>
     </section>
   );

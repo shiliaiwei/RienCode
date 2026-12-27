@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { tokenize } from "@/lib/example-tokens";
 import type { Track } from "@/lib/path";
-import { ArrowCounterClockwise, Code } from "@phosphor-icons/react/dist/ssr";
+import { Code } from "@phosphor-icons/react/dist/ssr";
 import { filenames } from "@/lib/workspace";
 
 export default function LiveExample({
@@ -35,8 +35,8 @@ export default function LiveExample({
       <div className="rc-file">
         <Code size={19} />
         {filenames[language]}
-        <button onClick={() => setPlay((n) => n + 1)}>
-          <ArrowCounterClockwise size={16} /> Replay
+        <button data-cli="compact" onClick={() => setPlay((n) => n + 1)}>
+          Replay
         </button>
       </div>
       <pre className="live-code">

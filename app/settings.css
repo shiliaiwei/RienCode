@@ -19,24 +19,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 17px 26px;
-  color: #fff;
   border-bottom: 1px solid var(--rc-line);
-  background: #02090e url("/lidar-terrain.webp") center 57% / cover;
-  position: relative;
-  isolation: isolate;
-}
-.account-title:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    90deg,
-    #02090e 5%,
-    #02090e80 55%,
-    #02090e18 80%,
-    #02090eb0
-  );
+  background: var(--cli-panel);
+  color: var(--cli-copy);
 }
 .account-title h2 {
   font: 650 28px/1.2 var(--display);
@@ -44,11 +29,9 @@
   color: #fff;
 }
 .account-title button {
-  background: #061620;
-  color: white;
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
+  width: auto;
+  min-height: 44px;
+  padding-inline: 10px;
 }
 .pref-layout {
   display: grid;
@@ -218,7 +201,7 @@
   border-radius: 10px;
 }
 .pref-avatars button:hover {
-  border-color: #0080f0;
+  border-color: #006fe8;
 }
 .pref-avatars button[aria-pressed="true"] {
   border-color: #00d5c8;
@@ -342,7 +325,7 @@
   .pref-layout nav button {
     justify-content: center;
     padding: 6px 1px;
-    min-height: 36px;
+    min-height: 44px;
     font-size: 13px;
     gap: 4px;
   }
@@ -353,7 +336,7 @@
   .pref-layout nav .pref-exit {
     position: absolute;
     top: 10px;
-    right: 60px;
+    right: 89px;
     color: white;
     background: #061620;
     padding: 0 10px;

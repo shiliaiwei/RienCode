@@ -1,14 +1,10 @@
+import { randomInt } from "node:crypto";
+import { shuffledParts } from "@/lib/hardware";
+import RankingArtwork from "@/components/RankingArtwork";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  CaretLeft,
-  CaretRight,
-  GithubLogo,
-  MapPin,
-  Trophy,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+import { MapPin } from "@phosphor-icons/react/dist/ssr";
 import { auth } from "@/auth";
 import LiveRefresh from "@/components/LiveRefresh";
 import LeaderboardFilter from "@/components/LeaderboardFilter";
@@ -34,10 +30,10 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const views = [
-  ["top", "RienCode", Trophy],
-  ["league", "League city", UsersThree],
-  ["github", "Top KH", GithubLogo],
-  ["global", "Top global", GithubLogo],
+  ["top", "RienCode"],
+  ["league", "League city"],
+  ["github", "Top KH"],
+  ["global", "Top global"],
 ] as const;
 const format = (value: number) => value.toLocaleString("en-US");
 const destination = (item: Standing) =>
@@ -112,33 +108,31 @@ export default async function Page({
     <nav className="stand-pagination" aria-label="Rank pages">
       {page > 1 ? (
         <Link
+          data-cli="compact"
           href={rankingLink(view, city, page - 1, sort)}
           prefetch={false}
           rel="prev"
         >
-          <CaretLeft size={18} aria-hidden="true" />
           Previous
         </Link>
       ) : (
         <span aria-disabled="true">
-          <CaretLeft size={18} aria-hidden="true" />
           Previous
         </span>
       )}
       <strong aria-current="page">Page {format(page)}</strong>
       {hasNext ? (
         <Link
+          data-cli="compact"
           href={rankingLink(view, city, page + 1, sort)}
           prefetch={false}
           rel="next"
         >
           Next
-          <CaretRight size={18} aria-hidden="true" />
         </Link>
       ) : (
         <span aria-disabled="true">
           Next
-          <CaretRight size={18} aria-hidden="true" />
         </span>
       )}
     </nav>
@@ -154,35 +148,36 @@ export default async function Page({
           <strong>RienCode</strong>
         </Link>
         <nav>
-          <Link href="/courses">Courses</Link>
+          <Link data-cli="nav" href="/courses">Courses</Link>
           {session?.user?.id ? (
-            <Link href="/dashboard">Dashboard</Link>
+            <Link data-cli="nav" href="/dashboard">Dashboard</Link>
           ) : (
-            <Link href="/login?callbackUrl=%2Fleaderboard">Sign in</Link>
+            <Link data-cli="nav" href="/login?callbackUrl=%2Fleaderboard">Sign in</Link>
           )}
         </nav>
       </header>
       <LiveRefresh />
       <main className="standings">
-        <header className="stand-title">
-          <h1>Leaderboard</h1>
-          <span>
-            <img src="/flags/cambodia.svg" alt="" width={28} height={18} />
-            Cambodia
-          </span>
+        <header className="stand-title stand-masthead">
+          <div>
+            <span className="stand-country">Cambodia</span>
+            <h1>Leaderboard</h1>
+          </div>
+          <RankingArtwork
+            initial={shuffledParts(randomInt)}
+            slot={views.findIndex(([key]) => key === view)}
+          />
         </header>
         <nav className="stand-views" aria-label="Rankings">
-          {views.map(([key, label, Icon]) => (
+          {views.map(([key, label]) => (
             <Link
+              data-cli="tab"
               key={key}
               href={rankingLink(key)}
               data-view={key}
               aria-current={view === key ? "page" : undefined}
               scroll={false}
             >
-              {Icon && (
-                <Icon size={36} weight={view === key ? "fill" : "regular"} />
-              )}
               {label}
             </Link>
           ))}
@@ -191,6 +186,7 @@ export default async function Page({
           <div className="stand-league-tools">
             <LeaderboardFilter city={city} counts={board?.counts ?? {}} />
             <Link
+              data-cli="action"
               className="stand-join-league"
               href={
                 session?.user?.id
@@ -198,7 +194,6 @@ export default async function Page({
                   : "/login?callbackUrl=%2Fsettings"
               }
             >
-              <UsersThree size={24} weight="fill" aria-hidden="true" />
               Join league by province
             </Link>
           </div>
@@ -207,6 +202,7 @@ export default async function Page({
           <nav className="stand-sort" aria-label="GitHub rank filter">
             {githubSorts.map((key) => (
               <Link
+                data-cli="tab"
                 key={key}
                 href={rankingLink(view, "", 1, key)}
                 scroll={false}

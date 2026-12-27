@@ -36,6 +36,7 @@ function ActivityGrid({ activity }: { activity: ActivitySeries }) {
         <div className="pu-choice">
           {[true, false].map((h) => (
             <button
+              data-cli="tab"
               key={String(h)}
               aria-pressed={hourly === h}
               onClick={() => {
@@ -163,6 +164,7 @@ export default function ProfileActivity({
         <div className="pu-choice">
           {[false, true].map((w) => (
             <button
+              data-cli="tab"
               key={String(w)}
               aria-pressed={week === w}
               onClick={() => setWeek(w)}

@@ -29,7 +29,7 @@ export default function Policy({ notice = false }: { notice?: boolean }) {
     <div className="rc-public legal" id="top">
       <header>
         <Brand />
-        <a href="/login">Sign in</a>
+        <a data-cli="nav" href="/login">Sign in</a>
       </header>
       <main>
         <time dateTime={policyVersion}>Effective 23 December 2026</time>
@@ -82,7 +82,7 @@ export default function Policy({ notice = false }: { notice?: boolean }) {
         <a href="/legal/terms" aria-current={!notice ? "page" : undefined}>
           Terms of Service
         </a>
-        <a href="#top">Back to top</a>
+        <a data-cli="nav" href="#top">Back to top</a>
       </footer>
     </div>
   );

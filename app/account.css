@@ -27,9 +27,15 @@
   font-weight: 620;
   font-size: 16px;
 }
-.rc-top button {
-  width: 36px;
-  height: 36px;
+.rc-top button[data-cli] {
+  width: auto;
+  min-height: 44px;
+  padding: 5px 9px;
+}
+@media (max-width: 450px) {
+  .rc-shell .rc-top { gap: 7px; padding-inline: 10px; }
+  .rc-top button[data-cli] { font-size: 12px; padding-inline: 6px; }
+  .rc-top > strong { font-size: 14px; }
 }
 .rc-top button svg {
   width: 22px;
@@ -427,7 +433,7 @@
 }
 .rc-settings form button[type="submit"]:hover,
 .rc-account form button[type="submit"]:hover {
-  background: #0080f0;
+  background: #006fe8;
 }
 @media (max-width: 1100px) {
   .rc-numbers span {

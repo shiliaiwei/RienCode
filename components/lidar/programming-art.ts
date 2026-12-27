@@ -9,7 +9,7 @@ export function paintProgramming(canvas: HTMLCanvasElement, mode: Mode) {
   const w = canvas.width, h = canvas.height;
   g.setTransform(w / 1000, 0, 0, h / 560, 0, 0);
   g.fillStyle = "#000"; g.fillRect(0, 0, 1000, 560);
-  const cyan = "#45e9e8", pale = "#e8ffff", lime = "#c5ff63";
+  const cyan = "#45e9e8", pale = "#e8ffff", signal = "#00d5c8";
   let seed = 6127;
   const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const project = ([x,y,z]: Point) => {
@@ -34,7 +34,7 @@ export function paintProgramming(canvas: HTMLCanvasElement, mode: Mode) {
   }
   for(let i=0;i<17500;i++){
     const x=(rand()-.5)*1250,z=(rand()-.5)*670;
-    dot([x,terrain(x,z)+rand()*16,z],i%53===0?lime:cyan,.08+rand()*.5,.55+rand()*1.35);
+    dot([x,terrain(x,z)+rand()*16,z],i%53===0?signal:cyan,.08+rand()*.5,.55+rand()*1.35);
   }
   function panel(x:number,y:number,z:number,width:number,height:number,kind:number){
     const at=(u:number,v:number,d=0):Point=>[x+u*width,y+v*height,z+d+u*35];
@@ -51,25 +51,25 @@ export function paintProgramming(canvas: HTMLCanvasElement, mode: Mode) {
       line(a,[a[0],a[1],a[2]+9],cyan,.55);
     }
     line(at(0,.88),at(1,.88),cyan,.6);
-    for(let i=0;i<3;i++)dot(at(.05+i*.037,.94),i===0?lime:cyan,.9,2.8);
+    for(let i=0;i<3;i++)dot(at(.05+i*.037,.94),i===0?signal:cyan,.9,2.8);
     if(kind===0){
       for(let i=0;i<12;i++){
         const v=.79-i*.06,u=.1+(i%4)*.046;
         dot(at(.035,v),cyan,.45,1.5);
-        line(at(u,v),at(u+.11,v),i%4===0?lime:pale,.85,2);
+        line(at(u,v),at(u+.11,v),i%4===0?signal:pale,.85,2);
         line(at(u+.14,v),at(Math.min(.94,u+.24+rand()*.49),v),cyan,.63,1.8);
       }
     } else if(kind===1){
       shape(.07,.53,.86,.27,pale);shape(.10,.57,.35,.18,cyan);
-      for(let i=0;i<4;i++)line(at(.51,.72-i*.038),at(.88-i*.04,.72-i*.038),i===0?lime:cyan,.75);
-      for(let j=0;j<2;j++)for(let i=0;i<3;i++)shape(.07+i*.29,.29-j*.20,.26,.16,i===1?lime:cyan,.7);
+      for(let i=0;i<4;i++)line(at(.51,.72-i*.038),at(.88-i*.04,.72-i*.038),i===0?signal:cyan,.75);
+      for(let j=0;j<2;j++)for(let i=0;i<3;i++)shape(.07+i*.29,.29-j*.20,.26,.16,i===1?signal:cyan,.7);
     } else {
       const nodes=[[.15,.22],[.32,.64],[.48,.36],[.64,.72],[.84,.48],[.79,.13]];
       const links=[[0,1],[0,2],[1,2],[1,3],[2,3],[2,4],[2,5],[3,4],[4,5]];
       for(const [a,b] of links)line(at(nodes[a][0],nodes[a][1]),at(nodes[b][0],nodes[b][1]),cyan,.6);
       for(let i=0;i<nodes.length;i++){
-        const [u,v]=nodes[i];shape(u-.036,v-.036,.072,.072,i===2?lime:pale,.94);
-        dot(at(u,v),i===2?lime:cyan,1,4);
+        const [u,v]=nodes[i];shape(u-.036,v-.036,.072,.072,i===2?signal:pale,.94);
+        dot(at(u,v),i===2?signal:cyan,1,4);
       }
     }
     for(let i=0;i<600;i++)dot(at(rand(),rand()),cyan,.035+rand()*.14,.7);
@@ -88,7 +88,7 @@ export function paintProgramming(canvas: HTMLCanvasElement, mode: Mode) {
     for(let j=0;j<100;j++){
       const a=j*Math.PI/50,b=(j+1)*Math.PI/50;
       const p=(t:number):Point=>[r*Math.cos(t),-125,r*Math.sin(t)];
-      line(p(a),p(b),i===0?lime:cyan,.32-i*.025);
+      line(p(a),p(b),i===0?signal:cyan,.32-i*.025);
     }
   }
   g.globalAlpha=1;

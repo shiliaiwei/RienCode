@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Lightbulb, X } from "@phosphor-icons/react";
 
 type Quota = {
   unlimited: boolean;
@@ -118,6 +117,7 @@ export default function PracticeHint({
   return (
     <div className="ws-hint-wrap" ref={panel}>
       <button
+        data-cli="compact"
         className="ws-secondary"
         ref={trigger}
         onClick={request}
@@ -126,7 +126,7 @@ export default function PracticeHint({
         aria-label={"Hint " + label}
         title="Open one hint"
       >
-        <Lightbulb size={18} /> Hint{" "}
+        Hint{" "}
         <span>{quota?.unlimited ? "∞" : (quota?.remaining ?? "…")}</span>
       </button>
       {open && (
@@ -137,13 +137,14 @@ export default function PracticeHint({
           onCopy={(e) => e.preventDefault()}
         >
           <button
+            data-cli="compact"
             aria-label="Close hint"
             onClick={() => {
               show(false);
               trigger.current?.focus();
             }}
           >
-            <X size={16} />
+            Close
           </button>
           <strong>
             {busy

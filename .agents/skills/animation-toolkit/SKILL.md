@@ -76,5 +76,5 @@ license before commercial use; do not assume free at every team size.
   original RienCode code when license is unclear.
 - Verify states, not just the happy path: start, middle, end, reduced
   motion, phone width, no overflow.
-- Screenshot PC first, wait approval, push only on user command.
+- Screenshot phone first, wait approval, push only on user command.
   Full project memory: `AGENTS.md` and `RULES-SKILL.md` in project root.

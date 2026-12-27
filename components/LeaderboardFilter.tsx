@@ -1,6 +1,5 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { CaretDown } from "@phosphor-icons/react";
 import { countries } from "@/lib/league";
 import { rankingLink } from "@/lib/rankings";
 
@@ -16,7 +15,6 @@ export default function LeaderboardFilter({
   const router = useRouter();
   return (
     <label className="leaderboard-filter">
-      <img src={countries[0].flag} alt="" width={27} height={18} />
       <select
         aria-label="Province or capital"
         value={city}
@@ -38,7 +36,6 @@ export default function LeaderboardFilter({
           </optgroup>
         ))}
       </select>
-      <CaretDown aria-hidden size={17} weight="bold" />
     </label>
   );
 }

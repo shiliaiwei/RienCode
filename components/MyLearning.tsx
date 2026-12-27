@@ -3,13 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "@/components/LearningLink";
 import { address, practiceAddress, lessonIndex } from "@/lib/path";
 import { activities, duration, pageNames } from "@/lib/activity";
-import {
-  ArrowRight,
-  Trophy,
-  Fire,
-  CheckCircle,
-  Lightning,
-} from "@phosphor-icons/react";
+import { Trophy, Fire, CheckCircle, Lightning } from "@phosphor-icons/react";
 import type { DashboardData } from "@/lib/dashboard";
 import { Terrain } from "./ValleyHome";
 import TrackProgress from "./TrackProgress";
@@ -138,6 +132,7 @@ export default function MyLearning() {
             )
           )}
           <Link
+            data-cli="primary"
             className="rc-primary"
             href={
               target && next
@@ -155,8 +150,7 @@ export default function MyLearning() {
               : kh
                 ? "ជ្រើសរើសវគ្គសិក្សា"
                 : "Choose a course"}
-            <ArrowRight size={17} />
-          </Link>
+            </Link>
         </div>
         <Terrain />
       </div>
@@ -176,8 +170,7 @@ export default function MyLearning() {
           <div className="rc-titlebar">
             <h2>{kh ? "វឌ្ឍនភាពនៃវគ្គសិក្សា" : "Course progress"}</h2>
             <Link href="/profile" className="rc-row">
-              {kh ? "មើលប្រវត្តិរូប" : "View profile"} <ArrowRight size={16} />
-            </Link>
+              {kh ? "មើលប្រវត្តិរូប" : "View profile"} </Link>
           </div>
           <TrackProgress done={summary.courses} kh={kh} />
         </>

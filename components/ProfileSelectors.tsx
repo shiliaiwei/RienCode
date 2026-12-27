@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { CaretDown, Check, X } from "@phosphor-icons/react";
 import { provinces, provinceOf } from "@/lib/league";
 import {
   choices,
@@ -115,6 +114,7 @@ export function Picker({
         </small>
       </div>
       <button
+        data-cli="compact"
         ref={button}
         disabled={disabled}
         className="pref-select"
@@ -130,19 +130,19 @@ export function Picker({
               ? "Edit selection"
               : "Choose " + label.toLowerCase()}
         </span>
-        <CaretDown weight="bold" size={16} aria-hidden />
-      </button>
+        </button>
       {selected.length > 0 && (
         <div className="pref-tags">
           {selected.map((name, i) => (
             <button
+              data-cli="compact"
               type="button"
               disabled={disabled}
               key={i}
               onClick={() => remove(name)}
               aria-label={"Remove " + name}
             >
-              {school ? "Clear selection" : name} <X size={13} weight="bold" />
+              {school ? "Clear selection" : "Remove " + name}
             </button>
           ))}
         </div>
@@ -197,6 +197,7 @@ export function Picker({
               const active = selected.includes(name);
               return (
                 <button
+                  data-cli="tab"
                   key={name}
                   type="button"
                   aria-pressed={active}
@@ -206,13 +207,13 @@ export function Picker({
                   }
                   onClick={() => pick(name)}
                 >
-                  {active && <Check weight="bold" size={14} />}
+
                   {name} {alias && <small>{alias}</small>}
                 </button>
               );
             })}
           </div>
-          <button className="pref-done" type="button" onClick={close}>
+          <button data-cli="action" className="pref-done" type="button" onClick={close}>
             {school ? "Cancel" : "Done"}
           </button>
         </div>

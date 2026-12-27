@@ -29,21 +29,8 @@ export default async function LoginPage({
           />
           RienCode
         </Link>
-        <Link className="rc-read-free" href={lesson?.theory ?? "/courses"}>
-          {lesson ? "Read theory" : "Courses"}{" "}
-          <svg
-            aria-hidden
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M3 8h10M8 3l5 5-5 5" />
-          </svg>
+        <Link data-cli="nav" className="rc-read-free" href={lesson?.theory ?? "/courses"}>
+          {lesson ? "Read theory" : "Courses"}
         </Link>
       </header>
       <div className="login-stage">

@@ -52,7 +52,7 @@ show state, or reward.
 5. Motion: transform/opacity only, 200ms micro-interactions, scroll
    reveal once, parallax subtle, marquee slow. Always respect
    `prefers-reduced-motion`: static, everything readable.
-6. Screenshot PC first, then phone, review like a visitor, iterate.
+6. Screenshot phone first, then desktop, review like a visitor, iterate.
 
 ## Never
 

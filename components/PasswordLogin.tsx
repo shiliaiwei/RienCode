@@ -144,7 +144,7 @@ export default function PasswordLogin({ target }: { target: string }) {
           />
         </div>
         {message && <p role="alert">{message}</p>}
-        <button type="submit" disabled={disabled}>
+        <button data-cli="primary" type="submit" disabled={disabled}>
           {busy === "password" ? "Signing in…" : "Sign in"}
         </button>
       </form>

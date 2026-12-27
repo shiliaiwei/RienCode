@@ -21,7 +21,7 @@
   --rc-hover: #142934;
   --rc-line: #22343f;
   --rc-accent: #64d9dd;
-  --rc-good: #43dda1;
+  --rc-good: #49dba4;
   --rc-blue: #006fe8;
   --rc-rim: 0 0 0 3px #070e14, 0 0 0 4px #172731;
   --rc-track: #253947;
@@ -210,17 +210,13 @@ button:disabled {
   height: 100%;
   width: var(--pct);
   border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--fill, #00d5c8) 58%, #006fe8),
-    var(--fill, #00d5c8)
-  );
-  transition: width 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-  animation: rc-fill 0.6s ease-out;
+  background: var(--cli-cyan);
+  transform-origin: left;
+  animation: rc-fill 280ms ease-out;
 }
 @keyframes rc-fill {
   from {
-    width: 0;
+    transform: scaleX(0);
   }
 }
 .rc-loading {
@@ -240,13 +236,7 @@ button:disabled {
   display: block;
   width: 45%;
   height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #0080f0,
-    #00d5c8,
-    transparent
-  );
+  background: var(--cli-cyan);
   animation: rc-scan 1.35s ease-in-out infinite;
 }
 @keyframes rc-scan {

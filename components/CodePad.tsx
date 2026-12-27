@@ -9,7 +9,6 @@ import { javascript, javascriptLanguage } from "@codemirror/lang-javascript";
 import { oneDarkTheme } from "@codemirror/theme-one-dark";
 import { acceptCompletion, autocompletion, completeFromList } from "@codemirror/autocomplete";
 import { forceLinting, lintGutter, linter, type Diagnostic } from "@codemirror/lint";
-import { CheckCircle, WarningCircle, CaretUp, CaretDown, Eye, EyeSlash, ArrowRight, X } from "@phosphor-icons/react";
 import { checkCode, type CodeIssue } from "@/lib/code-diagnostics";
 import { pairedHTMLCompletion } from "@/lib/code-completion";
 import type { Language } from "@/lib/workspace";
@@ -227,31 +226,29 @@ export default function CodePad({
         <div className="ws-problems" aria-label="Code diagnostics">
           <div className="ws-problems-heading">
             <strong>Language checks</strong>
-            <button type="button" aria-label="Close language checks" onClick={() => setExpanded(false)}><X size={16}/></button>
+            <button data-cli="compact" type="button" aria-label="Close language checks" onClick={() => setExpanded(false)}>Close</button>
           </div>
           {issues.length ? issues.map(issue => (
             <div className={"ws-issue " + issue.severity} key={issue.id + issue.from}>
-              <button className="ws-issue-location" type="button" onClick={() => focusIssue(issue)} title="Go to this line">
-                <WarningCircle size={16}/> Ln {issue.line}
+              <button data-cli="text" className="ws-issue-location" type="button" onClick={() => focusIssue(issue)} title="Go to this line">
+                Ln {issue.line}
               </button>
               <span>{issue.message}</span>
-              {issue.replacement && <button type="button" title={"Replace with " + issue.replacement} onClick={() => correct(issue)}>Fix <ArrowRight size={13}/></button>}
-              <button type="button" title="Ignore this check" aria-label={"Ignore check at line " + issue.line} onClick={() => ignore(issue)}><EyeSlash size={16}/></button>
+              {issue.replacement && <button data-cli="compact" type="button" title={"Replace with " + issue.replacement} onClick={() => correct(issue)}>Fix</button>}
+              <button data-cli="compact" type="button" title="Ignore this check" aria-label={"Ignore check at line " + issue.line} onClick={() => ignore(issue)}>Ignore</button>
             </div>
           )) : <p>No language issues found.</p>}
-          {ignoredCount > 0 && <button type="button" className="ws-restore" onClick={restore}>Restore {ignoredCount} ignored {ignoredCount === 1 ? "check" : "checks"}</button>}
+          {ignoredCount > 0 && <button data-cli="text" type="button" className="ws-restore" onClick={restore}>Restore {ignoredCount} ignored {ignoredCount === 1 ? "check" : "checks"}</button>}
         </div>
       )}
       <div className={"ws-diagnostics" + (!paused && errors ? " has-errors" : !paused && warnings ? " has-warnings" : "")}>
-        <button type="button" className="ws-diagnostic-main" aria-expanded={expanded} disabled={paused} onClick={() => setExpanded(!expanded)}>
-          {paused ? <EyeSlash size={17}/> : first ? <WarningCircle size={17}/> : <CheckCircle size={17}/>}
+        <button data-cli="text" type="button" className="ws-diagnostic-main" aria-expanded={expanded} disabled={paused} onClick={() => setExpanded(!expanded)}>
           <strong>{paused ? "Checks hidden" : issues.length ? [errors ? errors + (errors === 1 ? " error" : " errors") : "", warnings ? warnings + (warnings === 1 ? " warning" : " warnings") : ""].filter(Boolean).join(" · ") : "Syntax clear"}</strong>
-          {!paused && (expanded ? <CaretDown size={14}/> : <CaretUp size={14}/>)}
         </button>
-        {!paused && first && <button type="button" className="ws-first-issue" onClick={() => { setExpanded(true); focusIssue(first); }} title={first.message}>Line {first.line} · {first.message}</button>}
-        {!paused && ignoredCount > 0 && !first && <button type="button" className="ws-restore" onClick={restore}>{ignoredCount} ignored · Restore</button>}
-        <button type="button" className="ws-diagnostic-toggle" aria-label={paused ? "Show language checks" : "Hide language checks"} title={paused ? "Show checks" : "Hide checks; keep coding"} aria-pressed={paused} onClick={togglePause}>
-          {paused ? <Eye size={18}/> : <EyeSlash size={18}/>}
+        {!paused && first && <button data-cli="text" type="button" className="ws-first-issue" onClick={() => { setExpanded(true); focusIssue(first); }} title={first.message}>Line {first.line} · {first.message}</button>}
+        {!paused && ignoredCount > 0 && !first && <button data-cli="text" type="button" className="ws-restore" onClick={restore}>{ignoredCount} ignored · Restore</button>}
+        <button data-cli="compact" type="button" className="ws-diagnostic-toggle" aria-label={paused ? "Show language checks" : "Hide language checks"} title={paused ? "Show checks" : "Hide checks; keep coding"} aria-pressed={paused} onClick={togglePause}>
+          {paused ? "Show" : "Hide"}
         </button>
       </div>
     </div>

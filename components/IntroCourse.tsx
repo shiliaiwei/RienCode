@@ -19,7 +19,7 @@ export default function IntroCourse({
           alt=""
           width={96}
           height={96}
-          src={"/course-map/" + symbol + ".webp"}
+          src={"/logos/crt/" + symbol + ".webp"}
         />
         <h1>{name}</h1>
         <ol>
@@ -50,8 +50,9 @@ export default function IntroCourse({
           <p>{item.why}</p>
         </details>
         <footer>
-          <Link href="/#courses">Course map</Link>
+          <Link data-cli="compact" href="/#courses">Course map</Link>
           <Link
+            data-cli="primary"
             className="rc-primary"
             href={
               step + 1 < lessons.length
@@ -65,8 +66,7 @@ export default function IntroCourse({
               ? "Next lesson"
               : next
                 ? "Learn " + next.name
-                : "All courses"}{" "}
-            →
+                : "All courses"}
           </Link>
         </footer>
       </div>

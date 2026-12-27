@@ -1,5 +1,6 @@
 import { address, catalog, practiceAddress, trackFor } from "./path";
-import { lessonName } from "./course-view";
+import { courseLink, lessonName } from "./course-view";
+import { introductoryLesson } from "./intro-courses";
 
 const accountPages = new Set([
   "/",
@@ -19,6 +20,30 @@ export function loginDestination(callback: unknown) {
   const fallback = { target: "/dashboard", lesson: null };
   if (typeof callback !== "string") return fallback;
   if (accountPages.has(callback)) return { target: callback, lesson: null };
+  // Only recreate known public lesson links from the lesson header.
+  const reading =
+    /^\/courses\/([a-z]+)\?lesson=([1-9]\d{0,2})(&mode=practice)?$/.exec(
+      callback,
+    );
+  if (reading) {
+    const [, key, number, practice] = reading;
+    const track = trackFor(key);
+    const index = Number(number) - 1;
+    if (track && catalog(key)[index]) {
+      return {
+        target: courseLink(track, index, practice ? "practice" : "theory"),
+        lesson: null,
+      };
+    }
+    const intro = !practice && introductoryLesson(key, number);
+    if (intro) {
+      return {
+        target: `/courses/${intro.course.key}?lesson=${intro.step + 1}`,
+        lesson: null,
+      };
+    }
+    return fallback;
+  }
   const path = /^\/(courses|learn)\/([a-z]+)(?:\/([1-9]\d{0,2}))?$/.exec(
     callback,
   );

@@ -2,17 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@cloudflare/kumo";
-import {
-  ArrowUpRight,
-  Camera,
-  Check,
-  Key,
-  ShieldCheck,
-  SignOut,
-  SlidersHorizontal,
-  Trophy,
-  UserCircle,
-} from "@phosphor-icons/react";
+import { UserCircle } from "@phosphor-icons/react";
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Picker, Province } from "./ProfileSelectors";
@@ -34,12 +24,12 @@ import { privacyChanges, type Preference } from "@/lib/privacy";
 import { LoadingLine } from "./LearningUI";
 
 const panels = [
-  ["profile", "Profile", UserCircle],
-  ["photo", "Photo", Camera],
-  ["privacy", "Privacy", ShieldCheck],
-  ["league", "League", Trophy],
-  ["preferences", "Preferences", SlidersHorizontal],
-  ["password", "Security", Key],
+  ["profile", "Profile"],
+  ["photo", "Photo"],
+  ["privacy", "Privacy"],
+  ["league", "League"],
+  ["preferences", "Preferences"],
+  ["password", "Security"],
 ] as const;
 type Panel = (typeof panels)[number][0];
 const visibility = [
@@ -405,25 +395,25 @@ function Editor({
   return (
     <div className="pref-layout">
       <nav aria-label="Settings sections">
-        {panels.map(([key, label, Icon]) => (
+        {panels.map(([key, label]) => (
           <button
+            data-cli="tab"
             type="button"
             key={key}
             disabled={busy}
             aria-pressed={key === panel}
             onClick={() => choose(key)}
           >
-            <Icon size={19} />
             {label}
           </button>
         ))}
         <button
+          data-cli="compact"
           type="button"
           className="pref-exit"
           disabled={busy}
           onClick={() => signOut({ redirectTo: "/" })}
         >
-          <SignOut size={19} />
           Sign out
         </button>
       </nav>
@@ -448,15 +438,16 @@ function Editor({
                     <span>@{saved.username}</span>
                   </div>
                   <Button
+                    data-cli="compact"
                     variant="secondary"
                     type="button"
                     onClick={() => choose("photo")}
                   >
-                    <Camera size={16} />
                     Change photo
                   </Button>
                   {saved.providerImage && (
                     <Button
+                      data-cli="compact"
                       variant="secondary"
                       type="button"
                       disabled={saved.image === saved.providerImage}
@@ -578,6 +569,7 @@ function Editor({
                   </div>
                   {saved.providerImage && (
                     <Button
+                      data-cli="compact"
                       type="button"
                       variant="secondary"
                       disabled={!left || picture === saved.providerImage}
@@ -608,7 +600,6 @@ function Editor({
                       }}
                     >
                       <img src={src} alt="" />
-                      {picture === src && <Check size={15} weight="bold" />}
                     </button>
                   ))}
                 </div>
@@ -659,6 +650,7 @@ function Editor({
                 </small>
                 {saved.leagueCity && (
                   <Button
+                    data-cli="compact"
                     variant="secondary"
                     type="button"
                     onClick={() =>
@@ -687,6 +679,7 @@ function Editor({
                     <div className="rc-segment">
                       {(["dark", "light"] as const).map((mode) => (
                         <button
+                          data-cli="tab"
                           key={mode}
                           type="button"
                           aria-pressed={prefs.mode === mode}
@@ -706,6 +699,7 @@ function Editor({
                     >
                       {theoryThemes.map((theoryTheme) => (
                         <button
+                          data-cli="tab"
                           key={theoryTheme}
                           type="button"
                           aria-pressed={
@@ -722,6 +716,7 @@ function Editor({
                     Dashboard language
                     <div className="rc-segment">
                       <button
+                        data-cli="tab"
                         type="button"
                         aria-pressed={prefs.lang === "en"}
                         onClick={() => pref({ lang: "en" })}
@@ -729,6 +724,7 @@ function Editor({
                         English
                       </button>
                       <button
+                        data-cli="tab"
                         type="button"
                         lang="km"
                         aria-pressed={prefs.lang === "kh"}
@@ -743,6 +739,7 @@ function Editor({
                     <div className="rc-segment">
                       {goals.map((goal) => (
                         <button
+                          data-cli="tab"
                           type="button"
                           key={goal}
                           aria-pressed={prefs.goal === goal}
@@ -783,8 +780,7 @@ function Editor({
                       }
                     >
                       {saved.provider === "github" ? "GitHub" : "Google"}{" "}
-                      security and 2FA <ArrowUpRight size={16} />
-                    </a>
+                      security and 2FA </a>
                   )}
                 </div>
                 <h3>{first ? "Set password" : "Change password"}</h3>
@@ -795,6 +791,7 @@ function Editor({
                       password within 15 minutes.
                     </small>
                     <Button
+                      data-cli="action"
                       variant="secondary"
                       type="button"
                       onClick={() => {
@@ -842,6 +839,7 @@ function Editor({
           <span role="status">{message}</span>
           {!blocked && (
             <Button
+              data-cli="primary"
               type="submit"
               variant="primary"
               disabled={disabled}

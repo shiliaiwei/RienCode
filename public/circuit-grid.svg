@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176" fill="none">
+  <defs>
+    <pattern id="pins" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r=".85" fill="#00d5c8" opacity=".28"/>
+    </pattern>
+    <g id="bus" stroke-width="1.15">
+      <path stroke="#006fe8" d="M-4 45H56L84 73H130M-4 51H54L82 79H130M-4 57H52L80 85H130M-4 109H64L82 91H130M-4 115H66L84 97H130"/>
+      <path stroke="#00d5c8" d="M-4 39H58L86 67H130M-4 121H68L86 103H130M8 81H36L52 97H64M129 109H90L56 143H24M96 36H110L130 56"/>
+      <g stroke="#00d5c8"><circle cx="24" cy="143" r="3"/><circle cx="96" cy="36" r="3"/><circle cx="64" cy="97" r="3"/></g>
+    </g>
+  </defs>
+  <path fill="url(#pins)" d="M0 0H360V176H0z"/>
+  <g opacity=".58"><use href="#bus"/><use href="#bus" transform="rotate(180 180 88)"/></g>
+</svg>

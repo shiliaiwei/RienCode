@@ -1,12 +1,12 @@
 
 import Link from "next/link";
-import { Badge, Button, LayerCard, Text } from "@cloudflare/kumo";
-import { Code, Play } from "@phosphor-icons/react/dist/ssr";
+import { Badge, LayerCard, Text } from "@cloudflare/kumo";
+import { Code } from "@phosphor-icons/react/dist/ssr";
 import KumoShell from "@/components/KumoShell";
 const projects=[
- {name:"Profile page",logo:"/logos/html5.svg",level:"HTML",text:"Build your own profile page with heading, paragraph, image and links."},
- {name:"Landing page",logo:"/logos/css3.svg",level:"CSS",text:"Style a landing page with Flex, Grid and responsive layout."},
- {name:"Quiz app",logo:"/logos/javascript.svg",level:"JavaScript",text:"Make a quiz app with buttons, score and live result."},
+ {name:"Profile page",logo:"/logos/crt/html5.webp",level:"HTML",text:"Build your own profile page with heading, paragraph, image and links."},
+ {name:"Landing page",logo:"/logos/crt/css3.webp",level:"CSS",text:"Style a landing page with Flex, Grid and responsive layout."},
+ {name:"Quiz app",logo:"/logos/crt/javascript.webp",level:"JavaScript",text:"Make a quiz app with buttons, score and live result."},
 ];
 export default async function Page(){return <KumoShell title="Projects"><div className="mx-auto grid w-full max-w-6xl gap-4 px-6 py-8">
 <Text as="h1" variant="heading" size="lg">Projects</Text>
@@ -15,5 +15,5 @@ export default async function Page(){return <KumoShell title="Projects"><div cla
   {/* eslint-disable-next-line @next/next/no-img-element */}<img src={p.logo} alt="" width={44} height={44}/>
   <Badge variant="secondary"><Code size={16}/> {p.level}</Badge>
   <Text variant="heading" size="lg">{p.name}</Text><Text variant="secondary">{p.text}</Text>
-  <div><Link href="/learn"><Button variant="secondary"><Play size={16}/>Start in lesson screen</Button></Link></div>
+  <div><Link href="/learn" data-cli="action">Open lesson</Link></div>
  </div></LayerCard>))}</div></div></KumoShell>}

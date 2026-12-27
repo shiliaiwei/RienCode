@@ -77,7 +77,7 @@ export function StudioHero() {
     };
   }, []);
   return <figure className="rc-view">
-    <div className="rc-hand-scene" data-ready={ready} ref={host} tabIndex={ready ? 0 : -1} role="group"
+    <div className="rc-hand-scene" data-ready={ready} ref={host} tabIndex={0} role="group"
       aria-label="Hands typing on a laptop above a mountain valley. Use arrow keys to rotate. Press Enter to scan.">
       <Image src="/lidar-hands.webp" alt="Two wireframe hands on a laptop surrounded by a cyan point cloud forest and holographic programming panels." width={1600} height={896} sizes="100vw" priority fetchPriority="high" draggable={false}/>
       <canvas ref={canvas} aria-hidden="true"/>

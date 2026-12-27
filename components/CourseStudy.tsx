@@ -14,7 +14,6 @@ import { CourseHeader } from "./LearningUI";
 import ReadingMark from "./ReadingMark";
 import Link from "./LearningLink";
 import Syllabus from "./Syllabus";
-import { ArrowRight, ArrowLeft, Code } from "@phosphor-icons/react/dist/ssr";
 
 export default async function CourseStudy({
   track,
@@ -48,6 +47,7 @@ export default async function CourseStudy({
     candidates[0];
   const { index, id } = current;
   const part = partFor(track.key, index);
+  const handsOn = practiceAddress(track.key, index);
 
   const drill = catalog(track.key)[index];
   const { definition, example } = mission(track.key, index, drill);
@@ -70,7 +70,7 @@ export default async function CourseStudy({
         <div className="study-bar">
           <Link className="study-language" href={"/courses/" + track.key}>
             <img
-              src={`/logos/${track.symbol}-original.svg`}
+              src={`/logos/crt/${track.symbol}.webp`}
               alt=""
               width={30}
               height={30}
@@ -87,11 +87,15 @@ export default async function CourseStudy({
             </span>
           </a>
           <Link
-            href={practiceAddress(track.key, index)}
+            data-cli="primary"
+            href={
+              user?.id
+                ? handsOn
+                : "/login?callbackUrl=" + encodeURIComponent(handsOn)
+            }
             prefetch={false}
             className="study-action"
           >
-            <Code size={19} />
             Hands-on
           </Link>
         </div>
@@ -141,19 +145,19 @@ export default async function CourseStudy({
             </div>
             <nav aria-label="Lessons">
               {index > 0 && (
-                <Link href={address(track.key, index - 1)}>
-                  <ArrowLeft size={17} /> Previous
+                <Link data-cli="compact" href={address(track.key, index - 1)}>
+                  Previous
                 </Link>
               )}
               <Link
+                data-cli="action"
                 href={
                   index + 1 < rows.length
                     ? address(track.key, index + 1)
                     : "/courses"
                 }
               >
-                {index + 1 < rows.length ? "Next lesson" : "All courses"}{" "}
-                <ArrowRight size={17} />
+                {index + 1 < rows.length ? "Next lesson" : "All courses"}
               </Link>
             </nav>
           </article>

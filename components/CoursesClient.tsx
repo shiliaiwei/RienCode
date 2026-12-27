@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "@/components/LearningLink";
-import { ArrowRight, BookmarkSimple } from "@phosphor-icons/react";
 
 import { tracks, catalog, address } from "@/lib/path";
 import { parts as topics, courseParts } from "@/lib/parts";
 import { courseLink, outline, type Summary } from "@/lib/course-view";
 import { pad } from "./PathUI";
+import type { Part } from "@/lib/hardware";
 
 import { ProgressLine } from "./LearningUI";
 
@@ -18,12 +18,17 @@ const paths = [
 ];
 const tabs = ["Courses", "Saved", "Paths", "Certifications"] as const;
 export default function CoursesClient({
+  children,
+  artwork,
   owner,
   marks,
 }: {
+  children: ReactNode;
+  artwork: Part[];
   owner?: string;
   marks: Summary[] | null;
 }) {
+  const [order] = useState(artwork);
   const [tab, change] = useState<(typeof tabs)[number]>("Courses");
 
   const [saved, setSaved] = useState<string[]>([]),
@@ -64,19 +69,26 @@ export default function CoursesClient({
   return (
     <>
       <header className="library-title">
+        <img className="library-art" alt="" width={144} height={96}
+          src={`/hardware/${order[tabs.indexOf(tab)]}-small.webp`} />
         <h1>
           Courses<span>.</span>
         </h1>
-        <p>Choose a language. Read a lesson, then try its hands-on missions.</p>
       </header>
       <div className="library-tabs" role="group" aria-label="Course views">
         {tabs.map((t) => (
-          <button key={t} aria-pressed={tab === t} onClick={() => change(t)}>
+          <button data-cli="tab" key={t} aria-pressed={tab === t} onClick={() => change(t)}>
             {t}
           </button>
         ))}
       </div>
       {marks === null && <p role="status">Account progress unavailable.</p>}
+      {tab === "Courses" && (
+        <>
+          {children}
+          <h2 className="library-parts">Course parts</h2>
+        </>
+      )}
       {(tab === "Courses" || tab === "Saved") && (
         <div className="library-grid">
           {tracks.map((track) => {
@@ -92,7 +104,7 @@ export default function CoursesClient({
                   prefetch={false}
                 >
                   <img
-                    src={`/logos/${track.symbol}-original.svg`}
+                    src={`/logos/crt/${track.symbol}.webp`}
                     alt=""
                     width={54}
                     height={54}
@@ -104,15 +116,12 @@ export default function CoursesClient({
                       lessons
                     </small>
                   </div>
-                  <ArrowRight size={20} />
-                  <p>{track.summary}</p>
                   {owner && marks && (
                     <div className="library-progress">
                       <ProgressLine
                         value={count}
                         total={lessons.length}
                         label={track.name}
-                        hue="#00d5c8"
                       />
                       <small>
                         {count} of {lessons.length} complete
@@ -142,6 +151,7 @@ export default function CoursesClient({
                           </div>
                         </Link>
                         <button
+                          data-cli="compact"
                           aria-label={"Save " + track.name + " " + name}
                           title={
                             saved.includes(id)
@@ -151,10 +161,7 @@ export default function CoursesClient({
                           aria-pressed={saved.includes(id)}
                           onClick={() => toggle(id)}
                         >
-                          <BookmarkSimple
-                            size={20}
-                            weight={saved.includes(id) ? "fill" : "regular"}
-                          />
+                          {saved.includes(id) ? "Saved" : "Save"}
                         </button>
                       </li>
                     );
@@ -189,14 +196,15 @@ export default function CoursesClient({
                 />
                 {enrolled.includes(p.name) ? (
                   <Link
+                    data-cli="action"
                     className="rc-action"
                     href={address(next.track.key, next.index)}
                   >
-                    {count === items.length ? "Review" : "Continue path"}{" "}
-                    <ArrowRight size={16} />
+                    {count === items.length ? "Review" : "Continue path"}
                   </Link>
                 ) : (
                   <button
+                    data-cli="action"
                     className="rc-action"
                     onClick={() => {
                       const joined = [...enrolled, p.name];
@@ -231,6 +239,7 @@ export default function CoursesClient({
                   {count} / {total} lessons
                 </span>
                 <Link
+                  data-cli="action"
                   href={count === total ? "/quiz" : "/courses/" + t.key}
                   className="rc-action"
                 >

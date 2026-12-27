@@ -4,7 +4,7 @@
 .workspace {
   --bg:#020709; --surface:#0a1419; --editor:#080f14;
   --stroke:#263b41; --quiet:#a2b7bf; --bright:#edf7f7;
-  --accent:#65f4e5; --success:#49dba4; --lime:#c5ff63;
+  --accent:#65f4e5; --success:#49dba4; --lime:#00d5c8;
   --blue:#006fe8; --error:#ff8793; --warn:#ffd49b;
   display:flex; flex-direction:column; isolation:isolate;
   background:var(--bg); color:var(--bright);
@@ -31,7 +31,7 @@
 .ws-timer { margin-left:auto; display:flex; align-items:center; gap:7px; color:var(--quiet); font-size:13px; flex:none }
 .ws-timer svg { color:var(--accent) }
 .ws-nav .rc-avatar { width:34px; height:34px; flex:none; margin:0 }
-.ws-nav > button { width:34px; padding:0; flex:none }
+.ws-nav > button { width:auto; padding:0 8px; flex:none; font-size:13px; min-height:44px }
 
 .ws-task { display:grid; grid-template-columns:clamp(105px,12vw,176px) minmax(0,1fr) clamp(253px,29vw,390px); align-items:center; gap:24px; flex:none; position:relative; margin:15px 20px 17px; padding:20px; border:1px solid #2a454b; outline:1px solid #101e22; outline-offset:3px; border-radius:15px; background:var(--surface) }
 .ws-scan-art { position:relative; display:grid; place-items:center; align-self:stretch; min-height:144px; border-right:1px solid #1d3338; overflow:hidden; isolation:isolate }
@@ -225,7 +225,7 @@
   .ws-timer { margin-left:0; font-size:11px; gap:3px }
   .ws-timer svg { width:14px }
   .ws-nav .rc-avatar { width:29px; height:29px }
-  .ws-nav > button { width:28px }
+  .ws-nav > button { font-size:12px; padding-inline:6px }
   .ws-task { grid-template-columns:66px minmax(0,1fr); margin:12px 11px 13px; padding:14px; gap:11px; align-items:start }
   .ws-scan-art { min-height:95px; border-right:none; align-self:start }
   .ws-scan-art .processor { width:100% }
@@ -250,7 +250,7 @@
   .ws-divider { cursor:row-resize; }
   .ws-divider::before { inset:-4px 0 }
   .ws-divider span { height:3px;width:43px }
-  .ws-tools { height:43px }
+  .ws-tools { height:47px }
   .ws-bar { height:28px }
   .ws-status { padding:6px 12px; min-height:34px; font-size:11px }
   .practice-code .cm-editor { font-size:13.5px }
@@ -277,3 +277,19 @@
 }
 
 .ws-conflict-actions { display:flex; gap:6px; flex-wrap:wrap; }
+
+/* Labelled commands stay readable as the learner resizes either pane. */
+.workspace .ws-tools button { min-height: 44px; font-size: 12px; }
+.workspace .ws-tools { flex-wrap: wrap; height: auto; min-height: 48px; padding: 2px; gap: 3px; }
+.workspace .ws-tabs { height: auto; gap: 2px; }
+.workspace .ws-reward-toast > button { font-size: 12px; padding: 4px 7px; }
+.workspace .ws-hint { padding-right: 76px; }
+@container (max-width: 490px) {
+  .workspace .ws-preview .ws-tools strong { margin-left: 6px; }
+  .workspace .ws-preview .ws-tools .ws-devices { order: 1; width: 100%; padding: 0; border: 0; gap: 3px; }
+  .workspace .ws-devices button { flex: 1; }
+  .workspace .ws-tools button { padding-inline: 7px; }
+}
+@container (max-width: 345px) {
+  .workspace .ws-tools button { padding-inline: 5px; }
+}

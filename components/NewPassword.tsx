@@ -1,6 +1,5 @@
 "use client";
 import { useRef, useState } from "react";
-import { Copy, Key } from "@phosphor-icons/react";
 
 const alphabet =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -59,13 +58,11 @@ export default function NewPassword() {
         />
       </label>
       <div className="pref-generator">
-        <button type="button" onClick={generate}>
-          <Key size={16} />
+        <button data-cli="compact" type="button" onClick={generate}>
           Generate password
         </button>
         {generated && (
-          <button type="button" onClick={copy}>
-            <Copy size={16} />
+          <button data-cli="compact" type="button" onClick={copy}>
             Copy
           </button>
         )}

@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, X } from "@phosphor-icons/react";
 import type { Unlock } from "@/lib/unlocks";
 import { filterCollection, type CollectionFilter } from "@/lib/collection";
 import type { ProfileData } from "./ProfileClient";
@@ -55,8 +54,8 @@ function Detail({ item, close }: { item: Unlock; close: () => void }) {
       }}
     >
       <section>
-        <button type="button" aria-label="Close reward" onClick={close}>
-          <X size={21} />
+        <button data-cli="compact" type="button" aria-label="Close reward" onClick={close}>
+          Close
         </button>
         <RewardArt id={item.id} />
         <small>
@@ -78,14 +77,13 @@ function Detail({ item, close }: { item: Unlock; close: () => void }) {
         {item.earned ? (
           <SaveArtwork item={item} />
         ) : (
-          <a className="pu-cta" href={item.href}>
+          <a data-cli="primary" className="pu-cta" href={item.href}>
             {item.href === "/courses"
               ? "Explore courses"
               : item.href === "/daily"
                 ? "Daily practice"
                 : "Go to practice"}{" "}
-            <ArrowRight />
-          </a>
+            </a>
         )}
       </section>
     </dialog>
@@ -135,6 +133,7 @@ export default function ProfileUnlocks({ data }: { data: ProfileData }) {
         <div className="pu-choice" role="group" aria-label="Filter collection">
           {filters.map((name) => (
             <button
+              data-cli="tab"
               key={name}
               aria-pressed={name === filter}
               onClick={() => setFilter(name)}
@@ -146,6 +145,7 @@ export default function ProfileUnlocks({ data }: { data: ProfileData }) {
       </div>
       {closest && (
         <button
+          data-cli="tile"
           type="button"
           className="pu-next"
           onClick={() => select(closest.id)}
@@ -165,8 +165,7 @@ export default function ProfileUnlocks({ data }: { data: ProfileData }) {
               aria-label={closest.name}
             />
           </span>
-          <ArrowRight size={19} />
-        </button>
+          </button>
       )}
       {count > 0 ? (
         <CollectionItems items={items} onSelect={select} />

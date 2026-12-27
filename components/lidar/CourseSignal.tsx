@@ -61,7 +61,7 @@ export default function CourseSignal({ count }: { count: number }) {
     <div className="trail-map" ref={map} aria-hidden="true">
       <canvas ref={surface} />
       <div className="trail-waves">
-        {Array.from({ length: count - 1 }, (_, i) => {
+        {Array.from({ length: Math.ceil(count / 3) - 1 }, (_, i) => {
           const id = prefix + "-wave-" + i;
           return (
             <div className="trail-crossing" key={i}>
@@ -92,7 +92,7 @@ export default function CourseSignal({ count }: { count: number }) {
                 <use
                   href={"#" + id}
                   className="trail-pulse"
-                  stroke="#c5ff63"
+                  stroke="#00d5c8"
                   strokeWidth="3"
                   strokeLinecap="round"
                   strokeDasharray="2 8 1 6 20 963"

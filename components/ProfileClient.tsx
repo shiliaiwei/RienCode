@@ -2,7 +2,6 @@
 import Link from "@/components/LearningLink";
 import { profileFields as fields } from "@/lib/settings";
 import { useEffect, useState } from "react";
-import { ArrowRight, BookmarkSimple } from "@phosphor-icons/react";
 import ProfileCard, { profileStyle } from "./ProfileCard";
 import SettingsDialog from "./SettingsDialog";
 import TrackProgress from "./TrackProgress";
@@ -89,7 +88,7 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
       <div className="rc-titlebar">
         <div className="rc-segment" aria-label="Profile views" role="group">
           {tabs.map((t) => (
-            <button key={t} aria-pressed={tab === t} onClick={() => pick(t)}>
+            <button data-cli="tab" key={t} aria-pressed={tab === t} onClick={() => pick(t)}>
               {t}
             </button>
           ))}
@@ -160,22 +159,20 @@ export default function ProfileClient({ data }: { data: ProfileData }) {
                   <TrackLogo track={track} />
                   <strong>{track.name}</strong>
                   <button
+                    data-cli="compact"
                     aria-label={"Save " + track.name}
                     aria-pressed={saved.includes(track.key)}
                     onClick={() => toggle(track.key)}
                   >
-                    <BookmarkSimple
-                      size={20}
-                      weight={saved.includes(track.key) ? "fill" : "regular"}
-                    />
+                    {saved.includes(track.key) ? "Saved" : "Save"}
                   </button>
                 </div>
                 <Link
+                  data-cli="text"
                   className="rc-row rc-text-link"
                   href={"/courses/" + track.key}
                 >
-                  View lessons <ArrowRight size={16} />
-                </Link>
+                  View lessons </Link>
               </section>
             ))}
         </div>

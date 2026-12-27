@@ -1,6 +1,8 @@
 import { existsSync } from "node:fs";
-import { trail, findCourses } from "../lib/course-trail";
-import { introductions } from "../lib/intro-courses";
+import { hardware, headlines, parts as devices, shuffledParts } from "../lib/hardware";
+import { createCourseSearch } from "../lib/course-search";
+import { trail, courseOptions } from "../lib/course-trail";
+import { introductoryLesson, introductions } from "../lib/intro-courses";
 import { parts, partFor, courseParts } from "../lib/parts";
 import { walkthrough } from "../lib/walkthrough";
 import assert from "node:assert/strict";
@@ -22,12 +24,35 @@ import {
   hintWindow,
 } from "../lib/hints";
 
+// The hero can pick any headline or item independently of the courses.
+assert.ok(headlines.length > 1);
+assert.equal(new Set(headlines).size, headlines.length);
+for (const headline of headlines) assert.equal(headline.split(" ").length, 3);
+const devicesAtStart = [...devices];
+for (const order of [shuffledParts(() => 0), shuffledParts((size) => size - 1)]) {
+  assert.deepEqual(new Set(order), new Set(devices));
+}
+assert.deepEqual(devices, devicesAtStart);
+for (const part of devices) {
+  assert.ok(hardware[part]);
+  assert.ok(existsSync(`public/hardware/${part}-small.webp`));
+  assert.ok(existsSync(part === "board"
+    ? "public/terminal-board-mobile.webp"
+    : `public/hardware/${part}.webp`));
+}
+for (const course of trail) {
+  assert.ok(existsSync(`public/logos/crt/${course.symbol}.webp`));
+  assert.equal(course.tier, "Free");
+  assert.ok(course.detail.length > 0 && course.detail.length <= 32);
+}
+
 const stops = [...tracks, ...introductions];
 assert.deepEqual(
   stops.map((course) => course.key),
   ["html", "css", "javascript", "c", "cpp", "python", "react", "rust", "php"],
 );
-assert.deepEqual(findCourses(""), trail);
+const findCourses = createCourseSearch(courseOptions);
+assert.deepEqual(findCourses(""), courseOptions);
 assert.deepEqual(
   trail.map((c) => c.key),
   stops.map((c) => c.key),
@@ -47,8 +72,15 @@ assert.equal(findCourses("borrow a name")[0].key, "rust");
 assert.deepEqual(findCourses("unknown subject"), []);
 for (const course of stops) {
   assert.ok(existsSync("public/course-map/" + course.symbol + ".webp"));
+  assert.ok(existsSync("public/logos/" + course.symbol + "-original.svg"));
 }
+assert.equal(introductoryLesson("unknown"), null);
 for (const course of introductions) {
+  assert.deepEqual(introductoryLesson(course.key), { course, step: 0 });
+  assert.deepEqual(introductoryLesson(course.key, "4"), { course, step: 3 });
+  for (const invalid of ["0", "1.5", "5", "no"]) {
+    assert.equal(introductoryLesson(course.key, invalid), null);
+  }
   assert.equal(course.lessons.length, 4);
   for (const lesson of course.lessons) {
     assert.ok(
@@ -137,6 +169,9 @@ for (const path of [
   "/settings",
   "/courses/html",
   "/learn/css/15",
+  "/courses/python?lesson=3",
+  "/courses/html?lesson=60",
+  "/courses/css?lesson=3&mode=practice",
 ]) {
   assert.equal(loginDestination(path).target, path);
 }
@@ -148,6 +183,10 @@ for (const value of [
   "/login",
   "/courses/unknown",
   "/learn/html/61",
+  "/courses/python?lesson=5",
+  "/courses/python?lesson=1&mode=practice",
+  "/courses/html?lesson=61",
+  "/courses/html?lesson=1&next=//example.org",
   "/courses/html/1",
   "/dashboard/practice/css/0",
   "/dashboard/practice/html/61",

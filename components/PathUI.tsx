@@ -2,8 +2,7 @@ import ProgrammingArt from "./ProgrammingArt";
 import Link from "./LearningLink";
 import type { Track } from "@/lib/path";
 import { Circuit, Processor } from "./lidar/Circuit";
-import { ArrowRight, LockSimple } from "@phosphor-icons/react/dist/ssr";
-import type { ReactNode, CSSProperties } from "react";
+import type { ReactNode } from "react";
 
 export const pad = (n: number) => String(n).padStart(2, "0");
 export function PathHero({
@@ -42,11 +41,10 @@ export function PathHero({
       <div className="path-hero-copy">
         <h1>{title ?? "The " + (track?.name ?? "Frontend") + " Path"}</h1>
         <p>{children}</p>
-        <Link className="rc-primary" href={href} prefetch={false}>
-          {locked && <LockSimple size={17} />}
+        <Link data-cli="primary" className="rc-primary" href={href} prefetch={false}>
+          {locked && "Locked · "}
           {action}
-          <ArrowRight size={19} />
-        </Link>
+          </Link>
       </div>
     </section>
   );
@@ -67,7 +65,6 @@ export function PartCard({
   return (
     <section
       className={compact ? "part-card compact-part" : "part-card"}
-      style={{ "--tone": track.color } as CSSProperties}
     >
       <div className="part-art">
         <Processor language={track.key} />

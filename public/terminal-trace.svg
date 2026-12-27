@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 196" fill="none">
+  <defs>
+    <pattern id="via" width="13" height="13" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#22343f"/>
+    </pattern>
+    <circle id="port" r="3" stroke="#00d5c8" fill="#050a0f" stroke-width="1.4"/>
+  </defs>
+  <path fill="url(#via)" d="M0 5h340v183H0z"/>
+  <g stroke="#22343f" stroke-width="1.4">
+    <path d="M0 72h62l46-46h63l32 32h72l15 15h47m-317 6h48l46-46h54l32 32h71l15 15h38M0 89h86l33-33h41l19 19h51l18 18h120"/>
+    <path d="M0 127h45l21-21h64l40 40h68l21-21h62m-321 9h49l21-21h57l40 40h76l21-21h80M78 150h30l28 28h129l38-38h56M43 60l45-45h97"/>
+    <path d="M319 45h16m-8-8v16M20 174h16m-8-8v16" stroke="#00d5c8"/>
+  </g>
+  <path stroke="#006fe8" stroke-width="1.7" d="M88 72l32-32h44l32 32h22m-82 28 39 39h54l23-23h69l13-13h47"/>
+  <path stroke="#00d5c8" stroke-width="1.2" d="M102 86l23-23h32l20 20h33l22 22h56"/>
+  <use href="#port" x="88" y="72"/><use href="#port" x="218" y="72"/>
+  <use href="#port" x="102" y="86"/><use href="#port" x="288" y="105"/>
+  <use href="#port" x="136" y="100"/><use href="#port" x="381" y="103"/>
+  <use href="#port" x="78" y="150"/><use href="#port" x="359" y="140"/>
+  <path stroke="#006fe8" stroke-width="3" d="M30 46l8-8m1 8 8-8m1 8 8-8m194 110 8-8m1 8 8-8m1 8 8-8"/>
+</svg>

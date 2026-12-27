@@ -293,3 +293,10 @@ echo remaining(12, 5) . " lessons left";`,
     ],
   },
 ];
+
+export function introductoryLesson(key: string, lesson: string = "1") {
+  const course = introductions.find((item) => item.key === key);
+  const step = Number(lesson) - 1;
+  if (!course || !Number.isInteger(step) || !course.lessons[step]) return null;
+  return { course, step };
+}

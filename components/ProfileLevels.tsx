@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { CaretRight, CheckCircle, LockSimple, X } from "@phosphor-icons/react";
+import { CheckCircle, LockSimple } from "@phosphor-icons/react";
 import { badgeBand, badgeBands } from "@/lib/level-badges";
 import LevelBadge from "./LevelBadge";
 import type { ProfileData } from "./ProfileClient";
@@ -17,6 +17,7 @@ function Levels({ data, action }: { data: Stats; action: ReactNode }) {
   return (
     <>
       <button
+        data-cli="compact"
         className="lb-browse"
         type="button"
         aria-haspopup="dialog"
@@ -26,8 +27,7 @@ function Levels({ data, action }: { data: Stats; action: ReactNode }) {
           ref.current?.showModal();
         }}
       >
-        Level {data.level} <CaretRight size={16} />
-      </button>
+        Level {data.level} </button>
       <dialog
         className="lb-catalog"
         ref={ref}
@@ -46,11 +46,12 @@ function Levels({ data, action }: { data: Stats; action: ReactNode }) {
               </small>
             </div>
             <button
+              data-cli="compact"
               type="button"
               aria-label="Close level badges"
               onClick={() => ref.current?.close()}
             >
-              <X size={20} />
+              Close
             </button>
           </header>
           {open && (
@@ -154,7 +155,7 @@ export default function ProfileLevels({ data, onClaim }: Props) {
             <CheckCircle size={18} /> Claimed
           </span>
         ) : (
-          <button type="button" onClick={claim} disabled={pending}>
+          <button data-cli="primary" type="button" onClick={claim} disabled={pending}>
             {pending ? "Claiming…" : label + level}
           </button>
         )}

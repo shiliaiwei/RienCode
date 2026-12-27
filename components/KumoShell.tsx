@@ -12,15 +12,14 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@cloudflare/kumo";
-import { GraduationCap, House, Trophy } from "@phosphor-icons/react";
 import { Avatar, Brand, ProgressLine } from "./LearningUI";
 import SettingsDialog from "./SettingsDialog";
 import MemberIdentity from "./MemberIdentity";
 
 const nav = [
-  { href: "/dashboard", label: "Dashboard", icon: House },
-  { href: "/courses", label: "Courses", icon: GraduationCap },
-  { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/courses", label: "Courses" },
+  { href: "/leaderboard", label: "Leaderboard" },
 ];
 type Account = {
   lang?: "en" | "kh";
@@ -105,7 +104,7 @@ export default function KumoShell({
   }
   return (
     <SidebarProvider
-      collapsible="icon"
+      collapsible="offcanvas"
       open={mobile ? undefined : open}
       onOpenChange={mobile ? undefined : setOpen}
       style={
@@ -120,9 +119,11 @@ export default function KumoShell({
           <SidebarHeader>
             {path === "/profile" ? (
               <a href="/" className="rc-brand" aria-label="Home">
-                <House size={24} /> Home
+                Home
               </a>
-            ) : <Brand />}
+            ) : (
+              <Brand />
+            )}
           </SidebarHeader>
           <SidebarContent>
             <SidebarMenu>
@@ -130,10 +131,10 @@ export default function KumoShell({
                 .filter(
                   (item) => item.href !== "/dashboard" || (authReady && user),
                 )
-                .map(({ href, label, icon: Icon }) => (
+                .map(({ href, label }) => (
                   <SidebarMenuButton
+                    data-cli="tab"
                     key={href}
-                    icon={<Icon size={36} />}
                     href={href}
                     active={path === href}
                     aria-label={label}
@@ -172,10 +173,9 @@ export default function KumoShell({
         </Sidebar>
         <div className="rc-stage">
           <header className="rc-top">
-            <SidebarTrigger
-              aria-label="Toggle sidebar"
-              title="Toggle sidebar"
-            />
+            <SidebarTrigger data-cli="compact" aria-label="Menu">
+              Menu
+            </SidebarTrigger>
             <strong>
               {user?.lang === "kh" && title === "Dashboard" ? (
                 <span lang="km">ផ្ទាំងគ្រប់គ្រង</span>

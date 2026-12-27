@@ -76,7 +76,7 @@ export function SaveArtwork({ item }: { item: Unlock }) {
   if (!item.earned) return null;
   return (
     <>
-      <button className="pu-cta" type="button" onClick={save}>
+      <button data-cli="primary" className="pu-cta" type="button" onClick={save}>
         Download PNG
       </button>
       {failed && <p role="alert">Image unavailable. Try again.</p>}

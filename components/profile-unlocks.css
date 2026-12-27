@@ -1,6 +1,6 @@
 .pu-board {
   --aqua: #65f4e5;
-  --lime: #c5ff63;
+  --lime: #00d5c8;
   --line: #203236;
   --muted: #acc0c4;
   container-type: inline-size;
@@ -223,7 +223,7 @@
 }
 .pu-board progress::-webkit-progress-value {
   border-radius: 20px;
-  background: linear-gradient(90deg, #008ed3, var(--aqua));
+  background: var(--cli-cyan);
 }
 .pu-board progress::-moz-progress-bar {
   background: var(--aqua);
@@ -238,10 +238,8 @@
   overflow: hidden;
   text-align: left;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse 25% 120% at 9% 75%, #07363790, transparent),
-    linear-gradient(115deg, #010404, #011315 85%, #071a1a);
-  border-color: #1b5354;
+  background: var(--cli-panel);
+  border-color: var(--cli-rule);
 }
 .pu-next .pu-art {
   width: 132px;
@@ -289,28 +287,12 @@
   text-align: center;
   overflow-wrap: anywhere;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at center 47%, #17202388, transparent 62%), #020405;
+  background: var(--cli-ground);
   overflow: hidden;
 }
 .pu-board .pu-tile[data-earned="true"] {
-  background:
-    radial-gradient(
-      ellipse at center 46%,
-      color-mix(in srgb, var(--base, #075c5c) 60%, transparent),
-      transparent 69%
-    ),
-    #010607;
-  border-color: color-mix(in srgb, var(--metal, #24aaa7) 42%, #06151b);
-}
-.pu-tile:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(#32b4aa 0.65px, transparent 1px) 0 0/10px 10px;
-  opacity: 0.38;
-  mask-image: linear-gradient(#0006, black 45%, transparent 72%);
-  z-index: -1;
+  background: var(--cli-panel);
+  border-color: var(--cli-cyan);
 }
 .pu-tile > svg {
   position: absolute;
@@ -360,23 +342,6 @@
   width: clamp(60px, 8cqw, 80px);
   aspect-ratio: 1;
   border-radius: 28%;
-}
-.pu-vault[data-earned="true"]::after {
-  content: "";
-  position: absolute;
-  inset: -40% auto -40% -60%;
-  width: 34%;
-  transform: skewX(-20deg);
-  background: linear-gradient(90deg, transparent, #ffffff45, transparent);
-  pointer-events: none;
-}
-@keyframes vault-shine {
-  from {
-    left: -60%;
-  }
-  to {
-    left: 135%;
-  }
 }
 .pu-records {
   color: var(--rc-ink);
@@ -482,9 +447,6 @@
   background: #0078e8;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pu-vault[data-earned="true"]::after {
-    animation: vault-shine 1.35s ease-in-out both;
-  }
   .pu-art,
   .pu-illustration .badge-art,
   .pu-gift {
@@ -723,8 +685,8 @@
 .lb-catalog header button {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: auto;
+  min-height: 44px;
   background: #142934;
   border-radius: 10px;
 }

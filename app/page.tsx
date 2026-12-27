@@ -1,11 +1,10 @@
-import { User } from "@phosphor-icons/react/dist/ssr";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import type { Metadata } from "next";
 import { Suspense, cache } from "react";
 import ValleyHome from "@/components/ValleyHome";
 import Courses from "@/components/Courses";
 import { courseProgress } from "@/lib/course-progress";
-import { tracks, catalog, lessonId } from "@/lib/path";
 import "./valley-home.css";
 import "./course-atlas.css";
 
@@ -23,12 +22,13 @@ const ownerId = cache(async () => (await owner())?.id);
 function SignIn() {
   return (
     <a
+      data-cli="nav"
       className="rc-account-link"
       href="/login"
       aria-label="Sign in"
       title="Sign in"
     >
-      <User size={21} aria-hidden />
+      Sign in
     </a>
   );
 }
@@ -58,26 +58,11 @@ async function AccountLink() {
 async function HomeCourses() {
   const owner = await ownerId();
   const marks = await courseProgress(owner);
-  const byLesson = new Map(marks?.map((mark) => [mark.lessonId, mark]));
-  const progress = tracks.map(({ key }) => {
-    const lessons = catalog(key);
-    const saved = lessons.map((_, i) => byLesson.get(lessonId(key, i)));
-    if (
-      !saved.some(
-        (mark) =>
-          mark &&
-          (mark.startedAt || mark.completed || mark.steps || mark.attempts),
-      )
-    )
-      return null;
-    return Math.round(
-      (100 * saved.filter((mark) => mark?.completed).length) / lessons.length,
-    );
-  });
-  return <Courses progress={progress} />;
+  return <Courses marks={marks} />;
 }
 
-export default function Page() {
+export default async function Page() {
+  await connection();
   return (
     <ValleyHome
       account={

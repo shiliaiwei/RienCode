@@ -71,10 +71,10 @@ export default async function PublicProfile({
       style={profileStyle(u.profileColor)}
     >
       <nav className="member-nav" aria-label="Main">
-        <Link href="/">Home</Link>
-        <Link href="/courses">Courses</Link>
-        <Link href="/leaderboard">Leaderboard</Link>
-        <Link href={session?.user?.id ? "/profile" : "/login"}>
+        <Link data-cli="nav" href="/">Home</Link>
+        <Link data-cli="nav" href="/courses">Courses</Link>
+        <Link data-cli="nav" href="/leaderboard">Leaderboard</Link>
+        <Link data-cli="nav" href={session?.user?.id ? "/profile" : "/login"}>
           {session?.user?.id ? "Profile" : "Sign in"}
         </Link>
       </nav>

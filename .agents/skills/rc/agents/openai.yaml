@@ -1,0 +1,4 @@
+interface:
+  display_name: "RienCode Design"
+  short_description: "Design mobile-first RienCode pages and varied hardware art"
+  default_prompt: "Use $rc to design a mobile-first RienCode page with text-only controls, varied technical illustrations and the shared solid palette."

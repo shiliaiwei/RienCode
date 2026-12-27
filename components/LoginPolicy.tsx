@@ -10,6 +10,7 @@ export default function LoginPolicy({ notice = false }: { notice?: boolean }) {
   return (
     <>
       <button
+        data-cli="text"
         className="policy-link"
         type="button"
         aria-haspopup="dialog"
@@ -24,7 +25,7 @@ export default function LoginPolicy({ notice = false }: { notice?: boolean }) {
       <dialog ref={ref} aria-labelledby={id} className="login-policy">
         <header>
           <h2 id={id}>{title}</h2>
-          <button type="button" onClick={() => ref.current?.close()}>
+          <button data-cli="compact" type="button" onClick={() => ref.current?.close()}>
             Close
           </button>
         </header>

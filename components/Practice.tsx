@@ -9,22 +9,7 @@ import { Theory, MissionList } from "./LessonGuide";
 import { Processor } from "./lidar/Circuit";
 import { partFor } from "@/lib/parts";
 import { courseLink, lessonName } from "@/lib/course-view";
-import {
-  BookOpen,
-  ArrowRight,
-  ArrowCounterClockwise,
-  CaretRight,
-  CheckCircle,
-  Clock,
-  CloudCheck,
-  Sparkle,
-  Code,
-  FileCode,
-  ShieldCheck,
-  Play,
-  Stop,
-  X,
-} from "@phosphor-icons/react";
+import { CaretRight, CheckCircle, Clock, CloudCheck, Sparkle, Code, ShieldCheck } from "@phosphor-icons/react";
 import {
   practiceAddress,
   lessonId,
@@ -173,7 +158,7 @@ export default function Practice({
           <div className="ws-task-note">
             {done ? <p>Both missions finished. Your progress is saved.</p> : (
               <>
-                <button type="button" className="ws-target-file" disabled={!ready} onClick={() => chooseFile(key)} title="Open the mission file"><FileCode size={16}/>{filenames[key]}</button>
+                <button data-cli="compact" type="button" className="ws-target-file" disabled={!ready} onClick={() => chooseFile(key)} title="Open the mission file">{filenames[key]}</button>
                 <p>{definition}</p>
               </>
             )}
@@ -181,14 +166,14 @@ export default function Practice({
           <div className="ws-actions">
             <Dialog.Root>
               <Dialog.Trigger render={p => (
-                <button {...p} className="ws-secondary ws-notes-button" aria-label="Lesson notes" title="Lesson notes">
-                  <BookOpen size={18} aria-hidden/><span>Notes</span>
+                <button data-cli="compact" {...p} className="ws-secondary ws-notes-button" aria-label="Lesson notes" title="Lesson notes">
+                  <span>Notes</span>
                 </button>
               )}/>
               <Dialog className="rc-notes rc-settings kumo-double-dialog">
                 <div className="rc-titlebar">
                   <Dialog.Title>{lessonName(drill)}</Dialog.Title>
-                  <Dialog.Close render={p => (<Button {...p} variant="ghost" aria-label="Close lesson"><X size={19}/></Button>)}/>
+                  <Dialog.Close render={p => (<Button data-cli="compact" {...p} variant="ghost" aria-label="Close lesson">Close</Button>)}/>
                 </div>
                 <Theory {...props}/>
                 <MissionList tasks={tasks} steps={steps}/>
@@ -216,13 +201,11 @@ export default function Practice({
           </div>
           <div className="ws-bonus"><Sparkle size={14}/><span>{done ? "Completion bonus earned" : "Complete both for a +5 XP bonus"}</span></div>
           {done ? (
-            <Link className="ws-next is-ready" href={nextHref}>
-              <span><small>{next ? "Next lesson" : "Course finished"}</small><strong>{next ? nextName : "View your collection"}</strong></span><ArrowRight size={20}/>
-            </Link>
+            <Link data-cli="primary" className="ws-next is-ready" href={nextHref}>
+              <span><small>{next ? "Next lesson" : "Course finished"}</small><strong>{next ? nextName : "View your collection"}</strong></span></Link>
           ) : (
             <div className="ws-next" title={nextName}>
-              <span><small>{next ? "Up next" : "Final lesson"}</small><strong>{nextName}</strong></span><ArrowRight size={17}/>
-            </div>
+              <span><small>{next ? "Up next" : "Final lesson"}</small><strong>{nextName}</strong></span></div>
           )}
         </div>
       </section>
@@ -237,7 +220,7 @@ export default function Practice({
             <strong>+{reward.xp} <small>XP</small></strong>
             <p>{reward.complete ? (next ? "Next: " + nextName : "Course complete") : "One mission closer."}</p>
           </div>
-          <button type="button" title="Dismiss reward" aria-label="Dismiss reward" onClick={() => setSplash(false)}><X size={17}/></button>
+          <button data-cli="compact" type="button" title="Dismiss reward" aria-label="Dismiss reward" onClick={() => setSplash(false)}>Dismiss</button>
         </aside>
       )}
       <WorkspacePreview
@@ -250,6 +233,7 @@ export default function Practice({
           <div className="ws-tabs" role="group" aria-label="Code files">
             {tracks.map((t) => (
               <button
+                data-cli="tab"
                 key={t.key}
                 aria-pressed={tab === t.key}
                 title={filenames[t.key]}
@@ -258,12 +242,6 @@ export default function Practice({
                   chooseFile(t.key);
                 }}
               >
-                <img
-                  alt=""
-                  width={17}
-                  height={17}
-                  src={"/logos/" + t.symbol + ".svg"}
-                />
                 <span className="ws-short">
                   {t.key === "javascript" ? "JS" : t.name}
                 </span>
@@ -272,6 +250,7 @@ export default function Practice({
             ))}
           </div>
           <button
+            data-cli="compact"
             title="Reset current file"
             aria-label="Reset current file"
             disabled={!ready}
@@ -284,9 +263,10 @@ export default function Practice({
               }
             }}
           >
-            <ArrowCounterClockwise size={17} />
+            Reset
           </button>
           <button
+            data-cli="compact"
             className="ws-run"
             disabled={!ready}
             title={
@@ -298,11 +278,6 @@ export default function Practice({
               record(runJS ? "stop" : "run");
             }}
           >
-            {runJS ? (
-              <Stop size={14} weight="fill" />
-            ) : (
-              <Play size={14} weight="fill" />
-            )}
             {runJS ? "Stop" : "Run JS"}
           </button>
         </div>
@@ -339,9 +314,10 @@ export default function Practice({
             </>
           )}
         </span>
-        {conflict && <div className="ws-conflict-actions"><button onClick={() => void resolveConflict(true)}>Keep my draft</button><button onClick={() => void resolveConflict(false)}>Load saved draft</button></div>}
+        {conflict && <div className="ws-conflict-actions"><button data-cli="compact" onClick={() => void resolveConflict(true)}>Keep my draft</button><button data-cli="compact" onClick={() => void resolveConflict(false)}>Load saved draft</button></div>}
         {sync === "Local only" && !conflict && (
           <button
+            data-cli="compact"
             onClick={() => {
               if (notice.startsWith("Changes")) retry();
               else window.location.reload();

@@ -1,15 +1,16 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { ArrowUpRight, List, MagnifyingGlass, X } from "@phosphor-icons/react";
-import { trail, findCourses } from "@/lib/course-trail";
+import { useMemo, useRef, useState } from "react";
+import { MagnifyingGlass } from "@phosphor-icons/react";
+import type { CourseOption } from "@/lib/course-trail";
+import { createCourseSearch } from "@/lib/course-search";
 
-type Stop = (typeof trail)[number];
-const label = (course: Stop) =>
+const label = (course: CourseOption) =>
   course.count + (course.intro ? " intro lessons" : " lessons");
 
-export default function CourseFinder() {
+export default function CourseFinder({ courses }: { courses: CourseOption[] }) {
+  const findCourses = useMemo(() => createCourseSearch(courses), [courses]);
   const [query, search] = useState("");
   const [opened, open] = useState(false);
   const [cursor, select] = useState(0);
@@ -92,24 +93,14 @@ export default function CourseFinder() {
             }
           }}
         />
-        {opened && (
-          <button
-            aria-label="Close course search"
-            onClick={() => {
-              close();
-              input.current?.focus();
-            }}
-          >
-            <X size={17} />
-          </button>
-        )}
       </div>
       <button
+        data-cli="compact"
         className="trail-all"
         aria-controls="course-options"
-        aria-expanded={opened && !query}
+        aria-expanded={opened}
         onClick={(e) => {
-          if (opened && !query) close();
+          if (opened) close();
           else {
             change("");
             if (e.detail && matchMedia("(pointer: coarse)").matches) {
@@ -118,8 +109,7 @@ export default function CourseFinder() {
           }
         }}
       >
-        <List size={20} aria-hidden />
-        All courses
+        {opened ? "Close" : "All courses"}
       </button>
       <div className="trail-options" hidden={!opened}>
         <div
@@ -143,14 +133,13 @@ export default function CourseFinder() {
                 onClick={close}
               >
                 <Image
-                  src={"/course-map/" + c.symbol + ".webp"}
+                  src={"/logos/crt/" + c.symbol + ".webp"}
                   width={38}
                   height={38}
                   alt=""
                 />
                 <strong>{c.name}</strong>
                 <small>{label(c)}</small>
-                <ArrowUpRight aria-hidden size={16} />
               </Link>
             ))}
         </div>
@@ -158,6 +147,7 @@ export default function CourseFinder() {
           <p role="status">
             No matching courses.{" "}
             <button
+              data-cli="text"
               onClick={() => {
                 change("");
                 input.current?.focus();

@@ -226,38 +226,9 @@
   height: 150px;
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(
-      ellipse at 50% 80%,
-      color-mix(in srgb, var(--tone) 15%, transparent),
-      transparent 71%
-    ),
-    #060d14;
+  background: var(--cli-ground) url("/circuit-grid.svg") center / cover no-repeat;
 }
-.part-art:before,
-.part-art:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  mask-image: linear-gradient(90deg, transparent, #000b, transparent);
-}
-.part-art:before {
-  background: radial-gradient(
-      color-mix(in srgb, var(--tone) 55%, transparent) 0.75px,
-      transparent 1px
-    )
-    0 0/7px 7px;
-}
-.part-art:after {
-  background: repeating-radial-gradient(
-    ellipse 60% 29% at 50% 79%,
-    transparent 0 12%,
-    color-mix(in srgb, var(--tone) 36%, transparent) 12.5% 13%,
-    transparent 14% 20%
-  );
-  mask-image: linear-gradient(transparent 36%, #000);
-}
+
 .part-art .processor {
   width: 156px;
 }
@@ -378,12 +349,9 @@
   height: 55px;
   border-radius: 50%;
   position: relative;
-  color: var(--tone);
-  border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
-  background: radial-gradient(
-    color-mix(in srgb, currentColor 24%, #05101b),
-    #06101b
-  );
+  color: var(--cli-cyan);
+  border: 1px solid var(--cli-rule);
+  background: var(--cli-panel);
 }
 .part-icon:after {
   content: "";
@@ -877,6 +845,7 @@
   }
   .intro-course aside img {
     width: 48px;
+    height: auto;
     float: left;
     margin-right: 10px;
   }
@@ -1029,7 +998,7 @@
 }
 .path-page .rc-home-head nav{gap:clamp(14px,3vw,36px)}
 .path-page .rc-home-head .rc-brand img{width:42px;height:auto}
-.path-page .rc-home-head[data-compact=true]{width:min(100%,570px);background:#101821f5;border-color:#40505d}
+.path-page .rc-home-head[data-compact=true]{background:var(--rc-page);border-color:#40505d}
 .path-page .rc-home-head :is(.rc-avatar,.path-login){display:grid;place-items:center;width:28px;height:28px}
 .path-page .rc-home-head a:hover,.study-content nav a:hover{color:var(--rc-accent)}
 .path-page .path-switch{justify-content:center;margin:20px 0 26px}
@@ -1056,7 +1025,7 @@
 .study-content h1 span{color:#a5c2e2}
 .study-content nav{margin-top:28px;border-top:1px solid var(--rc-line);padding-top:22px}
 .study-content nav a:last-child{margin-left:auto}
-@media(prefers-reduced-motion:no-preference){.path-page .rc-home-head{transition:width .4s,background .3s}}
+@media(prefers-reduced-motion:no-preference){.path-page .rc-home-head{transition:background-color .16s}}
 @media(max-width:800px){
 .study-scroll{max-height:55vh}
 .path-page .rc-home-head{height:54px;padding:0 8px;font-size:clamp(12px,3.6vw,16px)}
@@ -1309,13 +1278,13 @@
 .library-title h1{font:650 clamp(42px,5vw,66px)/1 var(--display);letter-spacing:-.055em}
 .library-title span,.library-tabs button[aria-pressed=true],.library-course button[aria-pressed=true]{color:var(--rc-accent)}
 .library-title p{margin-top:14px;font-size:18px;color:var(--rc-mute)}
-.library-tabs{display:flex;gap:clamp(16px,3vw,38px);border-bottom:1px solid var(--rc-line);margin-bottom:28px}
+.library-tabs{display:flex;flex-wrap:wrap;gap:clamp(16px,3vw,38px);border-bottom:1px solid var(--rc-line);margin-bottom:28px}
 .library-tabs button,.library-course button{cursor:pointer;border:0;background:none;color:var(--rc-mute);padding:0}
 .library-tabs button{padding:12px 0;font:600 clamp(14px,2vw,17px) var(--display);border-bottom:2px solid transparent}
 .library-tabs button[aria-pressed=true]{border-color:#00d5c8}
 .library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
 .library-course{border:1px solid var(--rc-line);border-radius:18px;overflow:hidden;background:#080d12}
-.library-cover{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:24px;background:linear-gradient(140deg,#102332,#0a131e);border-bottom:1px solid var(--rc-line)}
+.library-cover{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:24px;background:var(--cli-panel);border-bottom:1px solid var(--rc-line)}
 .library-cover h2{font:620 28px var(--display);letter-spacing:-.035em}
 .library-cover>svg{color:var(--rc-accent)}
 .library-cover p,.library-progress{grid-column:1/-1}
@@ -1324,15 +1293,14 @@
 .library-course ol{list-style:none;padding:0 18px;margin:0}
 .library-course li,.library-course li a{display:flex;align-items:center}
 .library-course li+li{border-top:1px solid #1b262e}
-.library-course li a{flex:1;gap:15px;padding:16px 0}
+.library-course li a{flex:1;gap:10px;padding:16px 8px 16px 0;min-width:0;overflow-wrap:anywhere}
 .library-course li a>span{font-size:13px;color:#829bab;font-variant-numeric:tabular-nums}
 .library-course strong{font:570 17px var(--display)}
-.library-course button{display:grid;place-items:center;width:36px;height:44px}
+.library-course button{display:grid;place-items:center;min-width:54px;height:44px;font-size:12px;padding:5px}
 .library-course :is(a,button):hover,.library-tabs button:hover{color:var(--rc-accent)}
 .study .study-bar{justify-content:flex-start}
 .study .study-language,.study .study-action{display:flex;align-items:center;gap:9px;font:620 19px var(--display)}
-.study .study-action{margin-left:auto;background:#0067d9;border:1px solid #3288f2;border-radius:10px;padding:10px 18px;color:white;font-size:16px}
-.study .study-action:hover{background:#005bbb}
+.study .study-action{margin-left:auto}
 .study .study-scroll h3{font:700 15px/1.35 var(--display);color:var(--rc-ink);margin-top:8px}
 .study .study-scroll a>span{display:flex;align-items:center;flex-shrink:0}
 .study .study-content nav a{display:inline-flex;padding:10px 16px;border:1px solid var(--rc-line);border-radius:10px;font-weight:600}
@@ -1351,4 +1319,51 @@
 .study .study-action{font-size:14px;padding:10px 12px}
 .study .study-jump{margin:0;padding:0}
 }
-@media(max-width:410px){.study .study-action svg{display:none}.study .study-content nav a{padding:10px}}
+@media(max-width:410px){.study .study-content nav a{padding:10px}}
+
+/* Keep touch targets visible when the terminal font is wider. */
+.path-page .rc-home-head { border-radius: 6px; }
+.path-page .rc-home-head nav { gap: 9px; }
+.path-page .rc-home-head .path-login { width: auto; height: 44px; white-space: nowrap; }
+.library-tabs { gap: 6px; border-bottom: 0; }
+.library-tabs button { padding: 10px 15px; font-size: 15px; }
+.study .study-content nav { flex-wrap: wrap; }
+@media(max-width:700px){
+  .path-page .rc-home-head { width: 100%; padding-inline: 0; }
+  .path-page .rc-home-head nav { gap: 4px; }
+  .path-page .rc-home-head nav [data-cli="nav"] { font-size: 12px; padding: 6px 5px; }
+  .library-tabs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .library-tabs button { font-size: 14px; padding-inline: 4px; }
+  .study .study-action[data-cli] { padding: 8px 10px; font-size: 14px; }
+  .study .study-content nav a[data-cli] { font-size: 13px; padding-inline: 9px; }
+}
+@media(max-width:370px){
+  .path-page .rc-home-head .rc-brand img { width: 22px; }
+  .path-page .rc-home-head .rc-brand { font-size: 15px; gap: 3px; }
+
+  .path-page .rc-home-head nav [data-cli="nav"] { padding-inline: 3px; }
+}
+
+.library-title { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 6px 12px; }
+.library-art { width: clamp(85px, 25vw, 150px); height: auto; grid-column: 2; grid-row: 1; mix-blend-mode: screen; }
+.library-title h1 { grid-row: 1; }
+.library-title p { grid-column: 1 / -1; margin-top: 4px; }
+@media (min-width: 600px) {
+  .library-art { grid-row: 1 / 3; }
+  .library-title p { grid-column: 1; }
+}
+@media (max-width: 415px) {
+  .path-page .rc-home-head .rc-brand { font-size: 0; gap: 0; }
+  .path-page .rc-home-head .rc-brand img { width: 36px; }
+  .path-page .rc-home-head nav { gap: 4px; flex-wrap: nowrap; }
+}
+.library .library-parts {
+  margin: clamp(30px, 6vw, 68px) 0 18px;
+  font: 650 clamp(28px, 4vw, 44px)/1.1 var(--display);
+  letter-spacing: -.04em;
+}
+.library .library-title { margin-block: clamp(16px, 3vw, 36px); }
+.library .library-art { grid-row: 1; }
+.library .library-course { border-radius: 6px; }
+.library .library-cover { grid-template-columns: auto 1fr; }
+.library .library-cover img { mix-blend-mode: screen; }

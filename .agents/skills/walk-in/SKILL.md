@@ -35,4 +35,4 @@ License: MIT, credit MotionSites. Adapted summary only. No copied assets, film, 
 - No label pills, no search pill, no stats strip, no icons everywhere, one CTA only at the end.
 - Courses public, no login wall. Minimap progress dots/line only.
 - `prefers-reduced-motion`: static stops, no scroll camera.
-- Local only, screenshot PC first, push only on user command.
+- Local only, screenshot phone first, push only on user command.

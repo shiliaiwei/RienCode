@@ -11,7 +11,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { displayName } from "@/lib/identity";
 import { levelTier } from "@/lib/league";
-import { brandBlue, profileColor } from "@/lib/profile-color";
+import { profileColor } from "@/lib/profile-color";
 import LevelBadge from "./LevelBadge";
 import ProfileArtwork from "./ProfileArtwork";
 import "@/app/kumo.css";
@@ -36,8 +36,7 @@ export function profileStyle(color?: string | null) {
   const accent = profileColor(color);
   return {
     "--pc-accent": accent,
-    // The brighter logo blue keeps the small wordmark legible on black.
-    "--pc-wordmark": accent === brandBlue ? "#0080f0" : accent,
+    "--pc-wordmark": accent,
   } as CSSProperties;
 }
 

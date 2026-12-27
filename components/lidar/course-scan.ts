@@ -97,7 +97,7 @@ export function drawCourseMap(canvas: HTMLCanvasElement) {
     const x = random() * width,
       y = random() * height;
     const size = random() ** 6 * 1.6 + 0.5;
-    ctx.fillStyle = random() < 0.05 ? "#c5ff6399" : "#83fff98c";
+    ctx.fillStyle = random() < 0.05 ? "#00d5c899" : "#83fff98c";
     ctx.fillRect(x, y, size, size);
   }
   canvas.dataset.drawn = "true";

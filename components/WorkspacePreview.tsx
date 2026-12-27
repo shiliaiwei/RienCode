@@ -7,22 +7,14 @@ import {
   type ReactNode,
   type CSSProperties,
 } from "react";
-import {
-  DeviceMobile,
-  Monitor,
-  ArrowsOutSimple,
-  ArrowsInSimple,
-  ArrowsHorizontal,
-  ArrowClockwise,
-} from "@phosphor-icons/react";
 import { makePreview, type Files, type Language } from "@/lib/workspace";
 import type { Action } from "@/lib/activity";
 
 type RecordAction = (name: Action) => void;
 const devices = [
-  ["fit", "Fit to panel", ArrowsHorizontal, 0],
-  ["desktop", "Desktop 1280px", Monitor, 1280],
-  ["mobile", "Phone 390px", DeviceMobile, 390],
+  ["fit", "Fit to panel", "Fit", 0],
+  ["desktop", "Desktop 1280px", "Desktop", 1280],
+  ["mobile", "Phone 390px", "Phone", 390],
 ] as const;
 
 function Preview({
@@ -74,8 +66,9 @@ function Preview({
           Preview
         </strong>
         <div className="ws-devices">
-          {devices.map(([name, label, Icon, size]) => (
+          {devices.map(([name, label, caption, size]) => (
             <button
+              data-cli="compact"
               key={name}
               aria-label={label}
               title={label}
@@ -85,11 +78,12 @@ function Preview({
                 record(name);
               }}
             >
-              <Icon size={18} />
+              {caption}
             </button>
           ))}
         </div>
         <button
+          data-cli="compact"
           aria-label="Refresh preview"
           title="Refresh preview"
           onClick={() => {
@@ -97,18 +91,15 @@ function Preview({
             record("reload");
           }}
         >
-          <ArrowClockwise size={17} />
+          Refresh
         </button>
         <button
+          data-cli="compact"
           aria-label={expanded ? "Restore editor" : "Expand preview"}
           title={expanded ? "Restore editor" : "Expand preview"}
           onClick={toggle}
         >
-          {expanded ? (
-            <ArrowsInSimple size={18} />
-          ) : (
-            <ArrowsOutSimple size={18} />
-          )}
+          {expanded ? "Restore" : "Expand"}
         </button>
       </div>
       <div className="ws-frame" ref={stage}>

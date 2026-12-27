@@ -41,7 +41,7 @@ layout, motion, and detail references. Never paste their look directly.
 - Never copy paid assets, paid kits, paid templates, or paid prompts
   (Scrolltide Yearly/Lifetime included). Rebuild the idea
   in original RienCode code when license is unclear.
-- Screenshot PC first, wait approval, push only on user command.
+- Screenshot phone first, wait approval, push only on user command.
   Full project memory: `AGENTS.md` and `RULES-SKILL.md` in project root.
 
 ## How to use
