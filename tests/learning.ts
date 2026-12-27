@@ -41,7 +41,7 @@ for (const part of devices) {
     : `public/hardware/${part}.webp`));
 }
 for (const course of trail) {
-  assert.ok(existsSync(`public/logos/crt/${course.symbol}.webp`));
+  assert.ok(existsSync(`public/logos/ascii/${course.symbol}.webp`));
   assert.equal(course.tier, "Free");
   assert.ok(course.detail.length > 0 && course.detail.length <= 32);
 }

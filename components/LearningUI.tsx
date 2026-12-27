@@ -47,7 +47,7 @@ export function TrackLogo({
       className="rc-language"
       width={size}
       height={size}
-      src={"/logos/crt/" + track.symbol + ".webp"}
+      src={"/logos/ascii/" + track.symbol + ".webp"}
     />
   );
 }

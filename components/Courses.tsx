@@ -31,7 +31,7 @@ export function CourseShelf({ marks }: CollectionProps) {
             <Link className="trail-step" href={course.href} prefetch={false}>
               <span className="shelf-art">
                 <img
-                  src={`/logos/crt/${course.symbol}.webp`}
+                  src={`/logos/ascii/${course.symbol}.webp`}
                   width={256}
                   height={256}
                   alt=""

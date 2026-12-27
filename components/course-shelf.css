@@ -29,13 +29,20 @@
   display: grid;
   place-items: center;
   height: clamp(94px, 27vw, 166px);
-  background: #070e14 url("/course-panel.svg") center / 100% 100% no-repeat;
+  background: #000 url("/logos/ascii/field.svg") center;
   border-bottom: 1px solid var(--cli-rule);
+}
+.shelf-art::after {
+  content: "";
+  position: absolute;
+  inset: clamp(7px, 1vw, 12px);
+  border-image: var(--language-frame) / clamp(9px, 1.1vw, 13px);
+  pointer-events: none;
 }
 .shelf-art img {
   position: absolute;
-  height: 86%;
-  width: 85%;
+  height: 87%;
+  width: 76%;
   object-fit: contain;
   mix-blend-mode: screen;
 }

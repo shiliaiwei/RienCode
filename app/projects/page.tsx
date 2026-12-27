@@ -4,9 +4,9 @@ import { Badge, LayerCard, Text } from "@cloudflare/kumo";
 import { Code } from "@phosphor-icons/react/dist/ssr";
 import KumoShell from "@/components/KumoShell";
 const projects=[
- {name:"Profile page",logo:"/logos/crt/html5.webp",level:"HTML",text:"Build your own profile page with heading, paragraph, image and links."},
- {name:"Landing page",logo:"/logos/crt/css3.webp",level:"CSS",text:"Style a landing page with Flex, Grid and responsive layout."},
- {name:"Quiz app",logo:"/logos/crt/javascript.webp",level:"JavaScript",text:"Make a quiz app with buttons, score and live result."},
+ {name:"Profile page",logo:"/logos/ascii/html5.webp",level:"HTML",text:"Build your own profile page with heading, paragraph, image and links."},
+ {name:"Landing page",logo:"/logos/ascii/css3.webp",level:"CSS",text:"Style a landing page with Flex, Grid and responsive layout."},
+ {name:"Quiz app",logo:"/logos/ascii/javascript.webp",level:"JavaScript",text:"Make a quiz app with buttons, score and live result."},
 ];
 export default async function Page(){return <KumoShell title="Projects"><div className="mx-auto grid w-full max-w-6xl gap-4 px-6 py-8">
 <Text as="h1" variant="heading" size="lg">Projects</Text>

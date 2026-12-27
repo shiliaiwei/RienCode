@@ -19,7 +19,7 @@ export default function IntroCourse({
           alt=""
           width={96}
           height={96}
-          src={"/logos/crt/" + symbol + ".webp"}
+          src={"/logos/ascii/" + symbol + ".webp"}
         />
         <h1>{name}</h1>
         <ol>

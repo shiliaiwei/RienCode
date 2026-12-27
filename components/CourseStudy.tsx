@@ -70,7 +70,7 @@ export default async function CourseStudy({
         <div className="study-bar">
           <Link className="study-language" href={"/courses/" + track.key}>
             <img
-              src={`/logos/crt/${track.symbol}.webp`}
+              src={`/logos/ascii/${track.symbol}.webp`}
               alt=""
               width={30}
               height={30}

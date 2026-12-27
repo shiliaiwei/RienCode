@@ -6,20 +6,20 @@ import { BookOpen, Cards, Code, MagnifyingGlass, Question, Sparkle } from "@phos
 
 const chips=["All","Cheatsheets","Guides","Glossary","Quizzes","Projects","Videos","Tools"];
 const items=[
- {title:"HTML Cheatsheet",cat:"Cheatsheets",logo:"/logos/crt/html5.webp",desc:"Tags, attributes, forms and semantic elements on one page.",level:"Beginner",time:"5 min"},
- {title:"CSS Cheatsheet",cat:"Cheatsheets",logo:"/logos/crt/css3.webp",desc:"Selectors, box model, flex, grid and responsive rules.",level:"Beginner",time:"5 min"},
- {title:"JavaScript Cheatsheet",cat:"Cheatsheets",logo:"/logos/crt/javascript.webp",desc:"Variables, functions, arrays, objects, DOM and events.",level:"Intermediate",time:"8 min"},
- {title:"HTML Beginner Guide",cat:"Guides",logo:"/logos/crt/html5.webp",desc:"Build your first web page step by step.",level:"Beginner",time:"20 min"},
- {title:"CSS Layout Guide",cat:"Guides",logo:"/logos/crt/css3.webp",desc:"Flex and grid layouts that work on phone and PC.",level:"Intermediate",time:"25 min"},
- {title:"JavaScript DOM Guide",cat:"Guides",logo:"/logos/crt/javascript.webp",desc:"Select elements, change text and handle clicks.",level:"Intermediate",time:"25 min"},
- {title:"Web Glossary",cat:"Glossary",logo:"/logos/crt/html5.webp",desc:"Simple meanings: tag, element, attribute, selector, function.",level:"Beginner",time:"10 min"},
- {title:"HTML Quiz",cat:"Quizzes",logo:"/logos/crt/html5.webp",desc:"Test tags, links, images, tables and forms.",level:"Beginner",time:"10 min"},
- {title:"CSS Quiz",cat:"Quizzes",logo:"/logos/crt/css3.webp",desc:"Test color, spacing, flex and grid.",level:"Intermediate",time:"10 min"},
- {title:"JavaScript Quiz",cat:"Quizzes",logo:"/logos/crt/javascript.webp",desc:"Test variables, loops, functions and arrays.",level:"Intermediate",time:"10 min"},
- {title:"Profile Page Project",cat:"Projects",logo:"/logos/crt/html5.webp",desc:"Build a personal profile page with HTML and CSS.",level:"Beginner",time:"45 min"},
- {title:"Quiz App Project",cat:"Projects",logo:"/logos/crt/javascript.webp",desc:"Build a working quiz app with JavaScript.",level:"Advanced",time:"90 min"},
- {title:"Code Editor Tools",cat:"Tools",logo:"/logos/crt/javascript.webp",desc:"Monaco editor shortcuts, snippets and pretty print.",level:"Beginner",time:"5 min"},
- {title:"Daily Practice",cat:"Videos",logo:"/logos/crt/css3.webp",desc:"One small challenge every day to keep your streak.",level:"Beginner",time:"10 min"},
+ {title:"HTML Cheatsheet",cat:"Cheatsheets",logo:"/logos/ascii/html5.webp",desc:"Tags, attributes, forms and semantic elements on one page.",level:"Beginner",time:"5 min"},
+ {title:"CSS Cheatsheet",cat:"Cheatsheets",logo:"/logos/ascii/css3.webp",desc:"Selectors, box model, flex, grid and responsive rules.",level:"Beginner",time:"5 min"},
+ {title:"JavaScript Cheatsheet",cat:"Cheatsheets",logo:"/logos/ascii/javascript.webp",desc:"Variables, functions, arrays, objects, DOM and events.",level:"Intermediate",time:"8 min"},
+ {title:"HTML Beginner Guide",cat:"Guides",logo:"/logos/ascii/html5.webp",desc:"Build your first web page step by step.",level:"Beginner",time:"20 min"},
+ {title:"CSS Layout Guide",cat:"Guides",logo:"/logos/ascii/css3.webp",desc:"Flex and grid layouts that work on phone and PC.",level:"Intermediate",time:"25 min"},
+ {title:"JavaScript DOM Guide",cat:"Guides",logo:"/logos/ascii/javascript.webp",desc:"Select elements, change text and handle clicks.",level:"Intermediate",time:"25 min"},
+ {title:"Web Glossary",cat:"Glossary",logo:"/logos/ascii/html5.webp",desc:"Simple meanings: tag, element, attribute, selector, function.",level:"Beginner",time:"10 min"},
+ {title:"HTML Quiz",cat:"Quizzes",logo:"/logos/ascii/html5.webp",desc:"Test tags, links, images, tables and forms.",level:"Beginner",time:"10 min"},
+ {title:"CSS Quiz",cat:"Quizzes",logo:"/logos/ascii/css3.webp",desc:"Test color, spacing, flex and grid.",level:"Intermediate",time:"10 min"},
+ {title:"JavaScript Quiz",cat:"Quizzes",logo:"/logos/ascii/javascript.webp",desc:"Test variables, loops, functions and arrays.",level:"Intermediate",time:"10 min"},
+ {title:"Profile Page Project",cat:"Projects",logo:"/logos/ascii/html5.webp",desc:"Build a personal profile page with HTML and CSS.",level:"Beginner",time:"45 min"},
+ {title:"Quiz App Project",cat:"Projects",logo:"/logos/ascii/javascript.webp",desc:"Build a working quiz app with JavaScript.",level:"Advanced",time:"90 min"},
+ {title:"Code Editor Tools",cat:"Tools",logo:"/logos/ascii/javascript.webp",desc:"Monaco editor shortcuts, snippets and pretty print.",level:"Beginner",time:"5 min"},
+ {title:"Daily Practice",cat:"Videos",logo:"/logos/ascii/css3.webp",desc:"One small challenge every day to keep your streak.",level:"Beginner",time:"10 min"},
 ];
 export default function ResourcesClient(){
   const [chip,setChip]=useState("All"); const [q,setQ]=useState(""); const [favs,setFavs]=useState<string[]>([]);

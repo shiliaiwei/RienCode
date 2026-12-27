@@ -133,7 +133,8 @@ export default function CourseFinder({ courses }: { courses: CourseOption[] }) {
                 onClick={close}
               >
                 <Image
-                  src={"/logos/crt/" + c.symbol + ".webp"}
+                  unoptimized
+                  src={"/logos/ascii/" + c.symbol + ".webp"}
                   width={38}
                   height={38}
                   alt=""

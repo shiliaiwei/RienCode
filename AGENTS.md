@@ -6,7 +6,7 @@ Use [RienCode Design](.agents/skills/rc/SKILL.md) for every visual change. Call 
 - Every button starts with a visible text label alone, including leaderboard tabs and filters. Add an icon only on explicit request for that specific control. No automatic command glyphs, arrows or icon-only buttons. Preserve previously requested Google and GitHub provider marks.
 - Use retro CRT terminals, PCB traces and technical diagrams, LiDAR wireframes and point clouds. Keep solid #006FE8 blue and #00D5C8 cyan on dark backgrounds. Vary hardware and programming subjects across placements. Shuffle interchangeable artwork without changing course order or controls. See [LiDAR](.agents/skills/lidar-wireframe/SKILL.md) for 3D geometry.
 - The homepage hero contains a random three-word heading and one computer illustration below it. No additional copy or controls. Keep Daily LiDAR in the footer.
-- Use the shared course collection on the homepage and in the catalog. Give each course one link with its CRT emblem, name, short description, lesson count, progress when available and a visible Free price. Preserve the RienCode mark and provider artwork.
+- Use the shared course collection on the homepage and in the catalog. Give each course one link with its black-and-white ASCII emblem, name, short description, lesson count, progress when available and a visible Free price. Preserve the RienCode mark and provider artwork.
 
 Follow [RienCode Learning](.agents/skills/riencode-learning/SKILL.md) for public study and authenticated practice and [Security](.agents/skills/security-holes/SKILL.md) for security. Preserve lesson links, return destinations and personal progress. Test locally. Push or deploy only on explicit user instruction.
 

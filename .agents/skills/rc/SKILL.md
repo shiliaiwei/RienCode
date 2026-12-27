@@ -15,7 +15,7 @@ Call this project skill with `$rc`. For example, `$rc Redesign the course list f
 
 ## Color roles
 
-Use flat fills. Keep every course on the same palette. Omit gradients, glass, bloom, blurred color washes, lime trims and heat-map ramps. Preserve the supplied brand mark, sign-in providers and user photos. Use the purpose-made CRT emblems to represent course technologies. Keep profile avatars on white.
+Use flat fills. Keep every course on the same palette. Omit gradients, glass, bloom, blurred color washes, lime trims and heat-map ramps. Preserve the supplied brand mark, sign-in providers and user photos. Give course emblems a black background, white ASCII-style marks and #00D5C8 corner brackets. Keep profile avatars on white.
 
 | Palette ID | Role | Color |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ Pair status colors with text or a symbol. Avoid per-language tints outside the a
 
 - Choose one three-word headline and one hardware subject on the server per new visit. Center the image below the text. Keep the hero free of extra copy, links, buttons, pins, auto-rotation and calls to action. Keep navigation in the header, search with courses and Daily LiDAR in the footer.
 - Share [the collection](../../../components/Courses.tsx) and [card styles](../../../components/course-shelf.css) between the homepage and catalog. Use two columns on phones and three on larger screens. Let an odd final item span the phone row.
-- Give each course its own [CRT emblem](../../../public/logos/crt/) with cyan edges, blue faces, legible symbols and fine scanlines. Use it consistently on the card, search results and learning screens. Preserve original files. The emblem is content, separate from the text-only price strip.
+- Give each course its own [ASCII emblem](../../../public/logos/ascii/) with a recognizable white silhouette on pure black. Use pixel steps, hash marks, dots and slash shading. Apply #00D5C8 only to the four corner brackets. Check the symbol at 22 px and at card size. Use it consistently on the card, search results and learning screens. Preserve original files. The emblem is content, separate from the text-only price strip.
 - A card is one link to the existing lesson route. Keep the title, a short outcome, actual lesson count, saved progress and a prominent Free label. Avoid checkout controls, artificial scarcity and invented ratings.
 
 ## Vary the subject by placement

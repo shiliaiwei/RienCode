@@ -104,7 +104,7 @@ export default function CoursesClient({
                   prefetch={false}
                 >
                   <img
-                    src={`/logos/crt/${track.symbol}.webp`}
+                    src={`/logos/ascii/${track.symbol}.webp`}
                     alt=""
                     width={54}
                     height={54}

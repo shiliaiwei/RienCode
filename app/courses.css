@@ -1315,7 +1315,7 @@
 .library-tabs{justify-content:space-between;gap:6px}
 .library-cover{padding:18px}
 .study .study-language{font-size:16px;gap:5px}
-.study .study-language img{width:23px}
+.study .study-language img{width:26px;height:26px;flex:none}
 .study .study-action{font-size:14px;padding:10px 12px}
 .study .study-jump{margin:0;padding:0}
 }
@@ -1366,4 +1366,3 @@
 .library .library-art { grid-row: 1; }
 .library .library-course { border-radius: 6px; }
 .library .library-cover { grid-template-columns: auto 1fr; }
-.library .library-cover img { mix-blend-mode: screen; }

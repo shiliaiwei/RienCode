@@ -134,6 +134,20 @@ button:disabled {
 .rc-empty button {
   color: var(--rc-accent);
 }
+/* Keep the ASCII art monochrome. The corners scale separately from the glyph. */
+:root {
+  --language-frame: url("/logos/ascii/corners.svg") 10;
+}
+img[src^="/logos/ascii/"]:not(.shelf-art img) {
+  box-sizing: border-box;
+  object-fit: contain;
+  background: black;
+  border: 2px solid transparent;
+  border-image: var(--language-frame) / 4px;
+}
+img[src^="/logos/ascii/"]:is([width="54"], [width="72"], [width="96"], [width="120"]) {
+  border-image-width: 7px;
+}
 .rc-language {
   flex: none;
   object-fit: contain;
